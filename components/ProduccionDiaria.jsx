@@ -146,7 +146,7 @@ export default function ProduccionDiaria({ sectorCode, sectorLabel, apiPath }) {
   return (
     <main style={st.main}>
       {toast && (
-        <div style={{ ...st.toast, background: toast.tipo === 'err' ? '#7f1d1d' : '#14532d', borderColor: toast.tipo === 'err' ? '#ef4444' : '#22c55e' }}>
+        <div style={{ ...st.toast, background: toast.tipo === 'err' ? 'var(--danger-bg)' : 'var(--ok-bg)', borderColor: toast.tipo === 'err' ? 'var(--danger)' : 'var(--ok)' }}>
           {toast.msg}
         </div>
       )}
@@ -159,7 +159,7 @@ export default function ProduccionDiaria({ sectorCode, sectorLabel, apiPath }) {
       </div>
 
       {loading ? (
-        <div style={{ padding: '3rem', textAlign: 'center', color: '#8899aa' }}>Cargando...</div>
+        <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--ink-muted)' }}>Cargando...</div>
       ) : (
         <>
           <section style={st.seccion}>
@@ -227,7 +227,7 @@ export default function ProduccionDiaria({ sectorCode, sectorLabel, apiPath }) {
           <section style={st.seccion}>
             <h3 style={st.tituloSeccion}>Carga de producción diaria de {sectorLabel}</h3>
             {productosSector.length === 0 ? (
-              <p style={{ color: '#8899aa', fontSize: '13px' }}>
+              <p style={{ color: 'var(--ink-muted)', fontSize: '13px' }}>
                 Todavía no hay productos marcados como producidos en {sectorLabel}. Se marcan desde Admin → Catálogo.
               </p>
             ) : (
@@ -252,7 +252,7 @@ export default function ProduccionDiaria({ sectorCode, sectorLabel, apiPath }) {
                             style={st.inputNum}
                           />
                         </td>
-                        <td style={{ ...st.td, color: '#8899aa', fontSize: '12px' }}>{p.base_unit}</td>
+                        <td style={{ ...st.td, color: 'var(--ink-muted)', fontSize: '12px' }}>{p.base_unit}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -263,12 +263,12 @@ export default function ProduccionDiaria({ sectorCode, sectorLabel, apiPath }) {
           )}
 
           {sinContabilizar.length > 0 && (
-            <section style={{ ...st.seccion, background: '#2a1a0d', border: '1px solid #f59e0b', borderRadius: '8px', padding: '12px 16px' }}>
-              <h3 style={{ ...st.tituloSeccion, color: '#fbbf24' }}>⚠ Sin contabilizar en stock ({sinContabilizar.length})</h3>
-              <p style={{ color: '#c8d8e8', fontSize: '12px', margin: '0 0 8px' }}>
+            <section style={{ ...st.seccion, background: 'var(--warn-bg)', border: '1px solid var(--warn)', borderRadius: '8px', padding: '12px 16px' }}>
+              <h3 style={{ ...st.tituloSeccion, color: 'var(--warn-ink)' }}>⚠ Sin contabilizar en stock ({sinContabilizar.length})</h3>
+              <p style={{ color: 'var(--ink)', fontSize: '12px', margin: '0 0 8px' }}>
                 Estos renglones quedaron guardados pero no movieron el stock. Revisalos con el encargado.
               </p>
-              <ul style={{ margin: 0, paddingLeft: '18px', color: '#e5e7eb', fontSize: '13px' }}>
+              <ul style={{ margin: 0, paddingLeft: '18px', color: 'var(--ink-2)', fontSize: '13px' }}>
                 {sinContabilizar.map((r, i) => (
                   <li key={i}><b>{r.producto}</b> ({r.tipo}{r.cantidad != null ? `, ${r.cantidad}` : ''}): {r.problema}</li>
                 ))}
@@ -294,21 +294,21 @@ export default function ProduccionDiaria({ sectorCode, sectorLabel, apiPath }) {
 
 const st = {
   main:          { flex: 1, padding: '1.5rem 2rem', maxWidth: '1100px', width: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column' },
-  titulo:        { color: 'white', fontSize: '1.3rem', fontWeight: '700', marginBottom: '1rem' },
-  fechaBar:      { display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '1.2rem', padding: '10px 14px', background: '#0d1a2a', borderRadius: '8px', border: '1px solid #1e3050' },
-  label:         { color: '#7a9bb8', fontSize: '12px', fontWeight: '600' },
-  inputFecha:    { background: '#162236', border: '1px solid #243550', borderRadius: '6px', color: '#c8d8e8', fontSize: '13px', padding: '5px 10px', outline: 'none' },
+  titulo:        { color: 'var(--ink)', fontSize: '1.3rem', fontWeight: '700', marginBottom: '1rem' },
+  fechaBar:      { display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '1.2rem', padding: '10px 14px', background: 'var(--surface)', borderRadius: '8px', border: '1px solid var(--surface-3)' },
+  label:         { color: 'var(--ink-2)', fontSize: '12px', fontWeight: '600' },
+  inputFecha:    { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink)', fontSize: '13px', padding: '5px 10px', outline: 'none' },
   seccion:       { marginBottom: '1.8rem' },
-  tituloSeccion: { color: 'white', fontSize: '14px', fontWeight: '700', marginBottom: '0.7rem' },
+  tituloSeccion: { color: 'var(--ink)', fontSize: '14px', fontWeight: '700', marginBottom: '0.7rem' },
   tabla:         { width: '100%', borderCollapse: 'collapse', fontSize: '13px' },
-  th:            { background: '#0f1c2e', color: '#4a7fa5', padding: '8px 10px', textAlign: 'left', fontSize: '11px', fontWeight: '700', letterSpacing: '.05em', textTransform: 'uppercase', borderBottom: '1px solid #243550' },
-  td:            { color: '#c8d8e8', padding: '6px 10px', borderBottom: '1px solid #1a2a3a' },
-  select:        { background: '#0f1c2e', border: '1px solid #243550', borderRadius: '5px', color: 'white', fontSize: '13px', padding: '5px 6px', width: '100%', outline: 'none' },
-  inputNum:      { background: '#0f1c2e', border: '1px solid #243550', borderRadius: '5px', color: 'white', fontSize: '14px', fontWeight: '600', padding: '4px 6px', width: '75px', textAlign: 'center', outline: 'none' },
-  inputText:     { background: '#0f1c2e', border: '1px solid #243550', borderRadius: '5px', color: 'white', fontSize: '13px', padding: '4px 6px', width: '100%', outline: 'none' },
-  textarea:      { background: '#0f1c2e', border: '1px solid #243550', borderRadius: '6px', color: 'white', fontSize: '13px', padding: '8px', width: '100%', outline: 'none', resize: 'vertical', marginTop: '4px' },
-  btnAgregar:    { marginTop: '8px', background: 'none', border: '1px dashed #243550', borderRadius: '6px', color: '#7a9bb8', fontSize: '12px', fontWeight: '600', padding: '6px 14px', cursor: 'pointer' },
-  btnQuitar:     { background: 'none', border: '1px solid #7f1d1d', borderRadius: '5px', color: '#ef4444', fontSize: '12px', padding: '3px 8px', cursor: 'pointer' },
-  btnGuardar:    { background: '#22c55e', border: 'none', borderRadius: '7px', color: 'white', fontSize: '13px', fontWeight: '700', padding: '10px 24px', cursor: 'pointer' },
-  toast:         { position: 'fixed', bottom: '24px', right: '24px', border: '1px solid', borderRadius: '8px', color: 'white', fontSize: '13px', fontWeight: '600', padding: '12px 20px', zIndex: 200 },
+  th:            { background: 'var(--bg)', color: 'var(--ink-muted)', padding: '8px 10px', textAlign: 'left', fontSize: '11px', fontWeight: '700', letterSpacing: '.05em', textTransform: 'uppercase', borderBottom: '1px solid var(--line)' },
+  td:            { color: 'var(--ink)', padding: '6px 10px', borderBottom: '1px solid var(--line-soft)' },
+  select:        { background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: '5px', color: 'var(--ink)', fontSize: '13px', padding: '5px 6px', width: '100%', outline: 'none' },
+  inputNum:      { background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: '5px', color: 'var(--ink)', fontSize: '14px', fontWeight: '600', padding: '4px 6px', width: '75px', textAlign: 'center', outline: 'none' },
+  inputText:     { background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: '5px', color: 'var(--ink)', fontSize: '13px', padding: '4px 6px', width: '100%', outline: 'none' },
+  textarea:      { background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink)', fontSize: '13px', padding: '8px', width: '100%', outline: 'none', resize: 'vertical', marginTop: '4px' },
+  btnAgregar:    { marginTop: '8px', background: 'none', border: '1px dashed var(--line)', borderRadius: '6px', color: 'var(--ink-2)', fontSize: '12px', fontWeight: '600', padding: '6px 14px', cursor: 'pointer' },
+  btnQuitar:     { background: 'none', border: '1px solid var(--danger-bg)', borderRadius: '5px', color: 'var(--danger)', fontSize: '12px', padding: '3px 8px', cursor: 'pointer' },
+  btnGuardar:    { background: 'var(--ok)', border: 'none', borderRadius: '7px', color: 'var(--on-solid)', fontSize: '13px', fontWeight: '700', padding: '10px 24px', cursor: 'pointer' },
+  toast:         { position: 'fixed', bottom: '24px', right: '24px', border: '1px solid', borderRadius: '8px', color: 'var(--ink)', fontSize: '13px', fontWeight: '600', padding: '12px 20px', zIndex: 200 },
 }

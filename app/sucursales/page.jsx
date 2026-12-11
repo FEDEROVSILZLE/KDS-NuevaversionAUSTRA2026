@@ -269,21 +269,21 @@ export default function SucursalesPage() {
 
   // ─── Loading ──────────────────────────────────────────────────────────────
   if (status === 'loading') return (
-    <div style={s.page}><p style={{ color: '#8899aa', margin: 'auto' }}>Cargando...</p></div>
+    <div style={s.page}><p style={{ color: 'var(--ink-muted)', margin: 'auto' }}>Cargando...</p></div>
   )
 
   const sucursalNombre = session?.user?.name || session?.user?.sector || '—'
   const totalItems     = carrito.reduce((sum, p) => sum + p.cantidad, 0)
 
   return (
-    <div style={{ ...s.page, background: modoRetiro ? '#1a0a0a' : '#0f1c2e' }}>
+    <div style={{ ...s.page, background: modoRetiro ? 'var(--danger-bg)' : 'var(--bg)' }}>
 
       {/* ── TOAST ── */}
       {toast && (
         <div style={{
           ...s.toast,
-          background:  toast.tipo === 'err' ? '#7f1d1d' : '#14532d',
-          borderColor: toast.tipo === 'err' ? '#ef4444' : '#22c55e',
+          background:  toast.tipo === 'err' ? 'var(--danger-bg)' : 'var(--ok-bg)',
+          borderColor: toast.tipo === 'err' ? 'var(--danger)' : 'var(--ok)',
         }}>
           {toast.msg}
         </div>
@@ -301,7 +301,7 @@ export default function SucursalesPage() {
             <select
               value={branchAdmin}
               onChange={e => { setBranchAdmin(e.target.value); setCarrito([]) }}
-              style={{ background: '#162236', color: 'white', border: '1px solid #243550', borderRadius: 6, padding: '4px 8px', fontSize: 13 }}
+              style={{ background: 'var(--surface)', color: 'var(--ink)', border: '1px solid var(--line)', borderRadius: 6, padding: '4px 8px', fontSize: 13 }}
             >
               <option value="">Admin: elegí sucursal…</option>
               {BRANCHES.map(b => <option key={b.code} value={b.code}>{b.name}</option>)}
@@ -321,8 +321,8 @@ export default function SucursalesPage() {
               key={cat.id}
               style={{
                 ...s.catCard,
-                borderColor: cat.esFabrica ? '#92400e' : '#243550',
-                background:  cat.esFabrica ? '#1c1000' : '#162236',
+                borderColor: cat.esFabrica ? 'var(--accent)' : 'var(--line)',
+                background:  cat.esFabrica ? 'var(--warn-bg)' : 'var(--surface)',
               }}
               onClick={() => abrirCategoria(cat)}
             >
@@ -349,7 +349,7 @@ export default function SucursalesPage() {
                 📋 Ver último pedido
               </button>
               <button
-                style={{ ...s.btnSecundario, borderColor: '#991b1b', color: '#fca5a5' }}
+                style={{ ...s.btnSecundario, borderColor: 'var(--danger)', color: 'var(--danger)' }}
                 onClick={iniciarRetiro}
               >
                 🔄 Retiro de mercadería
@@ -357,12 +357,12 @@ export default function SucursalesPage() {
             </>
           ) : (
             <>
-              <button style={{ ...s.btnPrimario, background: '#dc2626' }} onClick={() => setModalCarrito(true)}>
+              <button style={{ ...s.btnPrimario, background: 'var(--danger)' }} onClick={() => setModalCarrito(true)}>
                 🔄 Revisar retiro
                 {carrito.length > 0 && <span style={s.badge}>{totalItems}</span>}
               </button>
               <button
-                style={{ ...s.btnSecundario, borderColor: '#374151', color: '#6b7280' }}
+                style={{ ...s.btnSecundario, borderColor: 'var(--ink-muted)', color: 'var(--ink-muted)' }}
                 onClick={cancelarRetiro}
               >
                 ✕ Cancelar y volver
@@ -382,7 +382,7 @@ export default function SucursalesPage() {
               <div>
                 <h2 style={s.modalTitulo}>{catActiva.icon} {catActiva.label}</h2>
                 {catActiva.esFabrica && (
-                  <p style={{ color: '#fbbf24', fontSize: '12px', margin: '4px 0 0' }}>
+                  <p style={{ color: 'var(--warn-ink)', fontSize: '12px', margin: '4px 0 0' }}>
                     ⚠️ Entrega el día siguiente · Solo hasta las 14:30
                   </p>
                 )}
@@ -391,7 +391,7 @@ export default function SucursalesPage() {
             </div>
 
             {loadingProd ? (
-              <div style={{ padding: '3rem', textAlign: 'center', color: '#8899aa' }}>
+              <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--ink-muted)' }}>
                 Cargando productos...
               </div>
             ) : (
@@ -408,17 +408,17 @@ export default function SucursalesPage() {
                     <tbody>
                       {productos.length === 0 ? (
                         <tr>
-                          <td colSpan={3} style={{ ...s.td, color: '#8899aa', textAlign: 'center', padding: '2rem' }}>
+                          <td colSpan={3} style={{ ...s.td, color: 'var(--ink-muted)', textAlign: 'center', padding: '2rem' }}>
                             Sin productos en esta categoría
                           </td>
                         </tr>
                       ) : productos.map(p => (
                         <tr
                           key={p.id}
-                          style={{ background: p.cantidad > 0 ? '#0d2518' : 'transparent' }}
+                          style={{ background: p.cantidad > 0 ? 'var(--ok-bg)' : 'transparent' }}
                         >
                           <td style={s.td}>{p.nombre}</td>
-                          <td style={{ ...s.td, color: '#8899aa', fontSize: '12px' }}>{p.unidad}</td>
+                          <td style={{ ...s.td, color: 'var(--ink-muted)', fontSize: '12px' }}>{p.unidad}</td>
                           <td style={{ ...s.td, textAlign: 'center' }}>
                             <input
                               type="number"
@@ -464,7 +464,7 @@ export default function SucursalesPage() {
             </div>
 
             {carrito.length === 0 ? (
-              <div style={{ padding: '2rem', textAlign: 'center', color: '#8899aa' }}>
+              <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--ink-muted)' }}>
                 El {modoRetiro ? 'retiro' : 'carrito'} está vacío
               </div>
             ) : (
@@ -482,7 +482,7 @@ export default function SucursalesPage() {
                     {carrito.map(p => (
                       <tr key={p.id}>
                         <td style={s.td}>{p.nombre}</td>
-                        <td style={{ ...s.td, color: '#8899aa', fontSize: '12px' }}>{p.unidad}</td>
+                        <td style={{ ...s.td, color: 'var(--ink-muted)', fontSize: '12px' }}>{p.unidad}</td>
                         <td style={{ ...s.td, textAlign: 'center' }}>
                           <input
                             type="number"
@@ -510,7 +510,7 @@ export default function SucursalesPage() {
               <button
                 style={{
                   ...s.btnPrimario,
-                  background: enviando ? '#1d2f47' : (modoRetiro ? '#dc2626' : '#2196f3'),
+                  background: enviando ? 'var(--surface-3)' : (modoRetiro ? 'var(--danger)' : 'var(--info)'),
                   opacity: (enviando || !carrito.length) ? 0.6 : 1,
                   cursor:  (enviando || !carrito.length) ? 'not-allowed' : 'pointer',
                 }}
@@ -535,7 +535,7 @@ export default function SucursalesPage() {
             <div style={s.modalHeader}>
               <div>
                 <h2 style={s.modalTitulo}>📋 Pedidos de hoy</h2>
-                <p style={{ color: '#8899aa', fontSize: '12px', margin: '4px 0 0' }}>
+                <p style={{ color: 'var(--ink-muted)', fontSize: '12px', margin: '4px 0 0' }}>
                   {sucursalNombre} · {hoyARstr()}
                 </p>
               </div>
@@ -543,11 +543,11 @@ export default function SucursalesPage() {
             </div>
 
             {loadingUltimo ? (
-              <div style={{ padding: '2rem', textAlign: 'center', color: '#8899aa' }}>
+              <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--ink-muted)' }}>
                 Cargando...
               </div>
             ) : ultimosPedidos.length === 0 ? (
-              <div style={{ padding: '2rem', textAlign: 'center', color: '#8899aa' }}>
+              <div style={{ padding: '2rem', textAlign: 'center', color: 'var(--ink-muted)' }}>
                 Sin pedidos hoy
               </div>
             ) : (
@@ -564,10 +564,10 @@ export default function SucursalesPage() {
                     {ultimosPedidos.map((p, i) => (
                       <tr key={i}>
                         <td style={s.td}>{p.nombre}</td>
-                        <td style={{ ...s.td, textAlign: 'center', fontWeight: '600', color: '#7dd3fc' }}>
+                        <td style={{ ...s.td, textAlign: 'center', fontWeight: '600', color: 'var(--info)' }}>
                           {p.cantidad}
                         </td>
-                        <td style={{ ...s.td, color: '#8899aa', fontSize: '12px' }}>{p.unidad}</td>
+                        <td style={{ ...s.td, color: 'var(--ink-muted)', fontSize: '12px' }}>{p.unidad}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -588,32 +588,32 @@ export default function SucursalesPage() {
 
 // ─── Estilos (idénticos al original) ─────────────────────────────────────────
 const s = {
-  page:        { minHeight: '100vh', display: 'flex', flexDirection: 'column', fontFamily: 'system-ui, sans-serif', transition: 'background .4s' },
-  header:      { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 24px', borderBottom: '1px solid #1e3050', background: '#0d1a2a', flexShrink: 0 },
-  logoBlanco:  { color: 'white', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
-  logoCyan:    { color: '#2196f3', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
-  retiroBadge: { background: '#7f1d1d', color: '#fca5a5', fontSize: '10px', fontWeight: '700', letterSpacing: '.08em', padding: '2px 8px', borderRadius: '4px', border: '1px solid #dc2626' },
-  sucNombre:   { color: '#8899aa', fontSize: '13px' },
-  btnSalir:    { background: 'none', border: '1px solid #243550', borderRadius: '5px', color: '#8899aa', fontSize: '12px', padding: '4px 10px', cursor: 'pointer' },
+  page:        { minHeight: '100vh', display: 'flex', flexDirection: 'column', fontFamily: 'var(--font-ui)', transition: 'background .4s' },
+  header:      { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 24px', borderBottom: '1px solid var(--surface-3)', background: 'var(--surface)', flexShrink: 0 },
+  logoBlanco:  { color: 'var(--ink)', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
+  logoCyan:    { color: 'var(--info)', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
+  retiroBadge: { background: 'var(--danger-bg)', color: 'var(--danger)', fontSize: '10px', fontWeight: '700', letterSpacing: '.08em', padding: '2px 8px', borderRadius: '4px', border: '1px solid var(--danger)' },
+  sucNombre:   { color: 'var(--ink-muted)', fontSize: '13px' },
+  btnSalir:    { background: 'none', border: '1px solid var(--line)', borderRadius: '5px', color: 'var(--ink-muted)', fontSize: '12px', padding: '4px 10px', cursor: 'pointer' },
   main:        { flex: 1, padding: '1.5rem 2rem', maxWidth: '960px', width: '100%', margin: '0 auto' },
   grid:        { display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)', gap: '10px', marginBottom: '1.5rem' },
   catCard:     { border: '1px solid', borderRadius: '10px', padding: '1rem .5rem', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', transition: 'opacity .15s, transform .1s' },
-  catLabel:    { color: '#7a9bb8', fontSize: '10px', fontWeight: '600', letterSpacing: '.04em', textAlign: 'center', lineHeight: 1.3 },
-  fabricaBadge:{ background: '#451a03', color: '#fbbf24', fontSize: '9px', padding: '1px 5px', borderRadius: '3px', border: '1px solid #92400e' },
+  catLabel:    { color: 'var(--ink-2)', fontSize: '10px', fontWeight: '600', letterSpacing: '.04em', textAlign: 'center', lineHeight: 1.3 },
+  fabricaBadge:{ background: 'var(--warn-bg)', color: 'var(--warn-ink)', fontSize: '9px', padding: '1px 5px', borderRadius: '3px', border: '1px solid var(--accent)' },
   acciones:    { display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' },
-  btnPrimario: { background: '#2196f3', border: 'none', borderRadius: '7px', color: 'white', fontSize: '13px', fontWeight: '700', padding: '10px 20px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', letterSpacing: '.04em' },
-  btnSecundario:{ background: 'none', border: '1px solid #243550', borderRadius: '7px', color: '#7a9bb8', fontSize: '13px', fontWeight: '600', padding: '10px 20px', cursor: 'pointer', letterSpacing: '.04em' },
-  badge:       { background: 'white', color: '#2196f3', borderRadius: '50%', width: '20px', height: '20px', fontSize: '11px', fontWeight: '700', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  overlay:     { position: 'fixed', inset: 0, background: 'rgba(0,0,0,.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: '1rem' },
-  modal:       { background: '#162236', border: '1px solid #243550', borderRadius: '12px', width: '100%', maxWidth: '700px', maxHeight: '90vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' },
-  modalHeader: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', padding: '1.25rem 1.25rem .75rem', borderBottom: '1px solid #243550', flexShrink: 0 },
-  modalTitulo: { color: 'white', fontSize: '1rem', fontWeight: '700', margin: 0, letterSpacing: '.04em' },
-  modalFooter: { padding: '1rem 1.25rem', borderTop: '1px solid #243550', display: 'flex', justifyContent: 'flex-end', gap: '8px', flexShrink: 0 },
-  btnClose:    { background: 'none', border: 'none', color: '#8899aa', fontSize: '18px', cursor: 'pointer', padding: '0 4px', lineHeight: 1 },
+  btnPrimario: { background: 'var(--info)', border: 'none', borderRadius: '7px', color: 'var(--on-solid)', fontSize: '13px', fontWeight: '700', padding: '10px 20px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '8px', letterSpacing: '.04em' },
+  btnSecundario:{ background: 'none', border: '1px solid var(--line)', borderRadius: '7px', color: 'var(--ink-2)', fontSize: '13px', fontWeight: '600', padding: '10px 20px', cursor: 'pointer', letterSpacing: '.04em' },
+  badge:       { background: 'white', color: 'var(--info)', borderRadius: '50%', width: '20px', height: '20px', fontSize: '11px', fontWeight: '700', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  overlay:     { position: 'fixed', inset: 0, background: 'rgba(28,28,26,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: '1rem' },
+  modal:       { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '12px', width: '100%', maxWidth: '700px', maxHeight: '90vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' },
+  modalHeader: { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', padding: '1.25rem 1.25rem .75rem', borderBottom: '1px solid var(--line)', flexShrink: 0 },
+  modalTitulo: { color: 'var(--ink)', fontSize: '1rem', fontWeight: '700', margin: 0, letterSpacing: '.04em' },
+  modalFooter: { padding: '1rem 1.25rem', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end', gap: '8px', flexShrink: 0 },
+  btnClose:    { background: 'none', border: 'none', color: 'var(--ink-muted)', fontSize: '18px', cursor: 'pointer', padding: '0 4px', lineHeight: 1 },
   tabla:       { width: '100%', borderCollapse: 'collapse', fontSize: '13px' },
-  th:          { background: '#0f1c2e', color: '#4a7fa5', padding: '8px 12px', textAlign: 'left', fontSize: '11px', fontWeight: '700', letterSpacing: '.06em', textTransform: 'uppercase', borderBottom: '1px solid #243550', position: 'sticky', top: 0 },
-  td:          { color: '#c8d8e8', padding: '8px 12px', borderBottom: '1px solid #1a2a3a' },
-  inputCantidad:{ background: '#0f1c2e', border: '1px solid #243550', borderRadius: '5px', color: 'white', fontSize: '15px', fontWeight: '600', padding: '5px 8px', width: '75px', textAlign: 'center', outline: 'none' },
-  btnEliminar: { background: 'none', border: 'none', color: '#ef4444', cursor: 'pointer', fontSize: '14px' },
-  toast:       { position: 'fixed', bottom: '24px', right: '24px', border: '1px solid', borderRadius: '8px', color: 'white', fontSize: '13px', fontWeight: '600', padding: '12px 20px', zIndex: 200, letterSpacing: '.04em' },
+  th:          { background: 'var(--bg)', color: 'var(--ink-muted)', padding: '8px 12px', textAlign: 'left', fontSize: '11px', fontWeight: '700', letterSpacing: '.06em', textTransform: 'uppercase', borderBottom: '1px solid var(--line)', position: 'sticky', top: 0 },
+  td:          { color: 'var(--ink)', padding: '8px 12px', borderBottom: '1px solid var(--line-soft)' },
+  inputCantidad:{ background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: '5px', color: 'var(--ink)', fontSize: '15px', fontWeight: '600', padding: '5px 8px', width: '75px', textAlign: 'center', outline: 'none' },
+  btnEliminar: { background: 'none', border: 'none', color: 'var(--danger)', cursor: 'pointer', fontSize: '14px' },
+  toast:       { position: 'fixed', bottom: '24px', right: '24px', border: '1px solid', borderRadius: '8px', color: 'var(--ink)', fontSize: '13px', fontWeight: '600', padding: '12px 20px', zIndex: 200, letterSpacing: '.04em' },
 }

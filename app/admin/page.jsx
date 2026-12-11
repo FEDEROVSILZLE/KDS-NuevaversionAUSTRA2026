@@ -62,9 +62,9 @@ const STATUS_LABEL = {
   DELIVERED:'Entregado', CANCELLED:'Cancelado',
 }
 const STATUS_COLOR = {
-  DRAFT:'#4a7fa5', PENDING_CONFIRMATION:'#f59e0b', CONFIRMED_PARTIAL:'#a78bfa',
-  IN_PRODUCTION:'#38bdf8', READY_FOR_PICKUP:'#4ade80', DISPATCHED:'#34d399',
-  DELIVERED:'#22c55e', CANCELLED:'#6b7280',
+  DRAFT:'var(--ink-muted)', PENDING_CONFIRMATION:'var(--warn-ink)', CONFIRMED_PARTIAL:'var(--extra)',
+  IN_PRODUCTION:'var(--info)', READY_FOR_PICKUP:'var(--ok)', DISPATCHED:'var(--ok)',
+  DELIVERED:'var(--ok)', CANCELLED:'var(--ink-muted)',
 }
 const NAV_ITEMS = [
   { id:'catalogo', label:'📦 Catálogo & Stock' },
@@ -105,7 +105,7 @@ export default function AdminPage() {
   useEffect(() => { refreshPendingData() }, [refreshPendingData])
 
   if (status === 'loading') {
-    return <div style={s.page}><p style={{ color: '#8899aa', margin: 'auto' }}>Cargando...</p></div>
+    return <div style={s.page}><p style={{ color: 'var(--ink-muted)', margin: 'auto' }}>Cargando...</p></div>
   }
 
   function onModalSuccess() {
@@ -125,7 +125,7 @@ export default function AdminPage() {
           <select
             value=""
             onChange={e => { if (e.target.value) router.push(e.target.value) }}
-            style={{ background: '#162236', color: '#cbd5e1', border: '1px solid #243550', borderRadius: 6, padding: '4px 8px', fontSize: 12 }}
+            style={{ background: 'var(--surface)', color: 'var(--ink)', border: '1px solid var(--line)', borderRadius: 6, padding: '4px 8px', fontSize: 12 }}
           >
             <option value="">Ir a sector…</option>
             {Object.entries(SECTOR_HOME).filter(([code]) => code !== 'ADMIN').map(([code, ruta]) => (
@@ -209,13 +209,13 @@ function BarraCarga({ pendingCount, onAbrirMenu, onAgregar, onModificar, onAplic
             <button style={s.dropItem} onClick={() => { setAbierto(false); onModificar() }}>
               ✏️ Modificar artículo existente
             </button>
-            <div style={{ borderTop: '1px solid #1e3050', margin: '4px 0' }} />
+            <div style={{ borderTop: '1px solid var(--surface-3)', margin: '4px 0' }} />
             {pendingCount === 0 ? (
-              <button style={{ ...s.dropItem, color: '#4a7fa5', cursor: 'not-allowed' }} disabled>
+              <button style={{ ...s.dropItem, color: 'var(--ink-muted)', cursor: 'not-allowed' }} disabled>
                 ⏳ Sin cambios pendientes
               </button>
             ) : (
-              <button style={{ ...s.dropItem, color: '#4ade80', fontWeight: 700 }} onClick={() => { setAbierto(false); onAplicar() }}>
+              <button style={{ ...s.dropItem, color: 'var(--ok)', fontWeight: 700 }} onClick={() => { setAbierto(false); onAplicar() }}>
                 ✅ Aplicar cambios pendientes ({pendingCount})
               </button>
             )}
@@ -223,7 +223,7 @@ function BarraCarga({ pendingCount, onAbrirMenu, onAgregar, onModificar, onAplic
         )}
       </div>
       {pendingCount > 0 && (
-        <span style={{ color: '#fde68a', fontSize: 12 }}>
+        <span style={{ color: 'var(--warn-ink)', fontSize: 12 }}>
           {pendingCount} cambio{pendingCount !== 1 ? 's' : ''} pendiente{pendingCount !== 1 ? 's' : ''} sin aplicar
         </span>
       )}
@@ -298,14 +298,14 @@ function CamposProducto({ values, onChange, modoEdicion = false }) {
             ['is_produced_in_fraccionado', 'Fraccionado'],
             ['is_fractionable',        'Fraccionable'],
           ].map(([key, label]) => (
-            <label key={key} style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#c8d8e8', fontSize: 13, cursor: 'pointer', userSelect: 'none' }}>
-              <input type="checkbox" checked={!!values[key]} onChange={e => onChange(key, e.target.checked)} style={{ accentColor: '#F4C430', width: 14, height: 14 }} />
+            <label key={key} style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--ink)', fontSize: 13, cursor: 'pointer', userSelect: 'none' }}>
+              <input type="checkbox" checked={!!values[key]} onChange={e => onChange(key, e.target.checked)} style={{ accentColor: 'var(--warn)', width: 14, height: 14 }} />
               {label}
             </label>
           ))}
           {modoEdicion && (
-            <label style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#fca5a5', fontSize: 13, cursor: 'pointer', userSelect: 'none' }}>
-              <input type="checkbox" checked={!!values.is_active} onChange={e => onChange('is_active', e.target.checked)} style={{ accentColor: '#ef4444', width: 14, height: 14 }} />
+            <label style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--danger)', fontSize: 13, cursor: 'pointer', userSelect: 'none' }}>
+              <input type="checkbox" checked={!!values.is_active} onChange={e => onChange('is_active', e.target.checked)} style={{ accentColor: 'var(--danger)', width: 14, height: 14 }} />
               Activo (desmarcar = desactivar)
             </label>
           )}
@@ -443,7 +443,7 @@ function ModalEditarArticulo({ onClose, onSuccess }) {
         {/* Fase 1: buscar */}
         {!seleccionado && (
           <div style={col}>
-            <p style={{ color: '#8899aa', fontSize: 12, margin: 0 }}>Buscá el artículo que querés modificar:</p>
+            <p style={{ color: 'var(--ink-muted)', fontSize: 12, margin: 0 }}>Buscá el artículo que querés modificar:</p>
             <div style={{ display: 'flex', gap: 8 }}>
               <input
                 style={{ ...s.input, flex: 1 }}
@@ -458,21 +458,21 @@ function ModalEditarArticulo({ onClose, onSuccess }) {
               </button>
             </div>
             {resultados.length > 0 && (
-              <div style={{ border: '1px solid #243550', borderRadius: 8, overflow: 'auto', maxHeight: 300 }}>
+              <div style={{ border: '1px solid var(--line)', borderRadius: 8, overflow: 'auto', maxHeight: 300 }}>
                 {resultados.map(p => (
                   <button key={p.id} type="button"
                     style={{ ...s.dropItem, display: 'flex', alignItems: 'center', gap: 8, width: '100%' }}
                     onClick={() => seleccionar(p)}
                   >
-                    <span style={{ color: '#c8d8e8', flex: 1, textAlign: 'left' }}>{p.official_name}</span>
-                    <span style={{ color: '#4a7fa5', fontSize: 11 }}>{p.base_unit}</span>
-                    {!p.is_active && <span style={{ color: '#fca5a5', fontSize: 10, fontWeight: 700 }}>INACTIVO</span>}
+                    <span style={{ color: 'var(--ink)', flex: 1, textAlign: 'left' }}>{p.official_name}</span>
+                    <span style={{ color: 'var(--ink-muted)', fontSize: 11 }}>{p.base_unit}</span>
+                    {!p.is_active && <span style={{ color: 'var(--danger)', fontSize: 10, fontWeight: 700 }}>INACTIVO</span>}
                   </button>
                 ))}
               </div>
             )}
             {!buscando && buscar.length >= 2 && resultados.length === 0 && (
-              <p style={{ color: '#4a7fa5', fontSize: 12 }}>Sin resultados para "{buscar}".</p>
+              <p style={{ color: 'var(--ink-muted)', fontSize: 12 }}>Sin resultados para "{buscar}".</p>
             )}
           </div>
         )}
@@ -481,8 +481,8 @@ function ModalEditarArticulo({ onClose, onSuccess }) {
         {seleccionado && (
           <form onSubmit={handleSubmit} style={col}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <p style={{ color: '#7dd3fc', fontSize: 12, margin: 0 }}>
-                Editando: <strong style={{ color: '#F4C430' }}>{seleccionado.official_name}</strong>
+              <p style={{ color: 'var(--info)', fontSize: 12, margin: 0 }}>
+                Editando: <strong style={{ color: 'var(--warn-ink)' }}>{seleccionado.official_name}</strong>
               </p>
               <button type="button" style={{ ...s.btnGris, fontSize: 11, padding: '3px 8px' }}
                 onClick={() => { setSeleccionado(null); setExito(null); setError(null) }}>
@@ -547,14 +547,14 @@ function ModalAplicarPendientes({ onClose, onSuccess }) {
           <button style={s.btnCerrar} onClick={onClose} disabled={aplicando}>✕</button>
         </div>
 
-        {loading && <p style={{ color: '#4a7fa5' }}>Cargando pendientes...</p>}
+        {loading && <p style={{ color: 'var(--ink-muted)' }}>Cargando pendientes...</p>}
 
         {!loading && !resultado && (<>
           {pendientes.length === 0 ? (
-            <p style={{ color: '#8899aa' }}>No hay cambios pendientes en este momento.</p>
+            <p style={{ color: 'var(--ink-muted)' }}>No hay cambios pendientes en este momento.</p>
           ) : (<>
-            <p style={{ color: '#8899aa', fontSize: 12, marginBottom: 12 }}>
-              Se van a aplicar <strong style={{ color: 'white' }}>{pendientes.length}</strong> cambio{pendientes.length !== 1 ? 's' : ''} a core.products de forma atómica:
+            <p style={{ color: 'var(--ink-muted)', fontSize: 12, marginBottom: 12 }}>
+              Se van a aplicar <strong style={{ color: 'var(--ink)' }}>{pendientes.length}</strong> cambio{pendientes.length !== 1 ? 's' : ''} a core.products de forma atómica:
             </p>
             <div style={{ ...s.tablaWrap, maxHeight: '52vh', overflow: 'auto' }}>
               <table style={s.tabla}>
@@ -569,24 +569,24 @@ function ModalAplicarPendientes({ onClose, onSuccess }) {
                 <tbody>
                   {pendientes.map(p => (
                     <tr key={p.id}>
-                      <td style={{ ...s.td, color: '#F4C430', fontWeight: 600, whiteSpace: 'nowrap' }}>
+                      <td style={{ ...s.td, color: 'var(--warn-ink)', fontWeight: 600, whiteSpace: 'nowrap' }}>
                         {p.product_name}
-                        {!p.product_active && <span style={{ color: '#fca5a5', fontSize: 10, marginLeft: 6 }}>INACTIVO</span>}
+                        {!p.product_active && <span style={{ color: 'var(--danger)', fontSize: 10, marginLeft: 6 }}>INACTIVO</span>}
                       </td>
                       <td style={{ ...s.td, fontSize: 11 }}>
                         {Object.entries(p.payload).map(([key, val]) => (
                           <div key={key} style={{ marginBottom: 2 }}>
-                            <span style={{ color: '#4a7fa5' }}>{FIELD_LABELS[key] || key}: </span>
-                            <span style={{ color: '#F4C430', fontWeight: 600 }}>
+                            <span style={{ color: 'var(--ink-muted)' }}>{FIELD_LABELS[key] || key}: </span>
+                            <span style={{ color: 'var(--warn-ink)', fontWeight: 600 }}>
                               {val === null ? '—' : val === true ? 'sí' : val === false ? 'no' : String(val)}
                             </span>
                           </div>
                         ))}
                       </td>
-                      <td style={{ ...s.td, fontSize: 10, color: '#556677', whiteSpace: 'nowrap' }}>{tsAR(p.created_at)}</td>
+                      <td style={{ ...s.td, fontSize: 10, color: 'var(--ink-muted)', whiteSpace: 'nowrap' }}>{tsAR(p.created_at)}</td>
                       <td style={s.td}>
                         <button
-                          style={{ ...s.btnGris, fontSize: 10, padding: '2px 7px', color: '#fca5a5', border: '1px solid #ef444433' }}
+                          style={{ ...s.btnGris, fontSize: 10, padding: '2px 7px', color: 'var(--danger)', border: '1px solid #ef444433' }}
                           onClick={() => handleCancelar(p.id)}
                           disabled={aplicando}
                         >✕ Cancelar</button>
@@ -600,7 +600,7 @@ function ModalAplicarPendientes({ onClose, onSuccess }) {
             <div style={s.modalFooter}>
               <button style={s.btnGris} onClick={onClose} disabled={aplicando}>Cerrar</button>
               <button
-                style={{ ...s.btnAmarillo, background: '#0d2518', border: '1px solid #4ade80', color: '#4ade80' }}
+                style={{ ...s.btnAmarillo, background: 'var(--ok-bg)', border: '1px solid var(--ok)', color: 'var(--ok)' }}
                 onClick={handleAplicar}
                 disabled={aplicando || pendientes.length === 0}
               >
@@ -612,11 +612,11 @@ function ModalAplicarPendientes({ onClose, onSuccess }) {
 
         {resultado && (
           <div style={col}>
-            <div style={{ background: '#0d2518', border: '1px solid #4ade80', borderRadius: 8, padding: 16 }}>
-              <p style={{ color: '#4ade80', fontWeight: 700, fontSize: '1rem', margin: '0 0 8px' }}>✅ Aplicación completada</p>
-              <p style={{ color: '#c8d8e8', margin: '0 0 4px' }}>Aplicados correctamente: <strong>{resultado.applied}</strong></p>
+            <div style={{ background: 'var(--ok-bg)', border: '1px solid var(--ok)', borderRadius: 8, padding: 16 }}>
+              <p style={{ color: 'var(--ok)', fontWeight: 700, fontSize: '1rem', margin: '0 0 8px' }}>✅ Aplicación completada</p>
+              <p style={{ color: 'var(--ink)', margin: '0 0 4px' }}>Aplicados correctamente: <strong>{resultado.applied}</strong></p>
               {resultado.failed > 0 && (
-                <p style={{ color: '#fca5a5', margin: 0 }}>Fallidos: <strong>{resultado.failed}</strong> — marcados como FAILED en la cola (ver logs del servidor)</p>
+                <p style={{ color: 'var(--danger)', margin: 0 }}>Fallidos: <strong>{resultado.failed}</strong> — marcados como FAILED en la cola (ver logs del servidor)</p>
               )}
             </div>
             <div style={s.modalFooter}>
@@ -668,10 +668,10 @@ function SeccionCatalogo({ pendingProductIds = new Set(), onRefreshPending }) {
   const paginados    = productos.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA)
 
   function stockColor(st) {
-    if (st === 'BAJO')   return { color: '#fca5a5', bg: '#3b0a0a' }
-    if (st === 'EXCESO') return { color: '#fde68a', bg: '#2a1e00' }
-    if (st === 'OK')     return { color: '#4ade80', bg: '#0d2518' }
-    return { color: '#556677', bg: 'transparent' }
+    if (st === 'BAJO')   return { color: 'var(--danger)', bg: 'var(--danger-bg)' }
+    if (st === 'EXCESO') return { color: 'var(--warn-ink)', bg: 'var(--warn-bg)' }
+    if (st === 'OK')     return { color: 'var(--ok)', bg: 'var(--ok-bg)' }
+    return { color: 'var(--ink-muted)', bg: 'transparent' }
   }
 
   return (
@@ -743,12 +743,12 @@ function SeccionCatalogo({ pendingProductIds = new Set(), onRefreshPending }) {
                 const sc      = stockColor(p.stock_status)
                 const pending = pendingProductIds.has(p.id)
                 return (
-                  <tr key={p.id} style={{ background: pending ? '#161000' : 'transparent' }}>
+                  <tr key={p.id} style={{ background: pending ? 'var(--warn-bg)' : 'transparent' }}>
                     <td style={s.td}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                        <span style={{ color: '#e2eaf4', fontWeight: 500 }}>{p.nombre}</span>
+                        <span style={{ color: 'var(--ink)', fontWeight: 500 }}>{p.nombre}</span>
                         {pending && (
-                          <span style={{ background: '#2a1e00', color: '#fde68a', border: '1px solid #f59e0b55', borderRadius: 4, fontSize: 9, fontWeight: 700, padding: '1px 5px', whiteSpace: 'nowrap' }}>
+                          <span style={{ background: 'var(--warn-bg)', color: 'var(--warn-ink)', border: '1px solid #f59e0b55', borderRadius: 4, fontSize: 9, fontWeight: 700, padding: '1px 5px', whiteSpace: 'nowrap' }}>
                             ⏳ cambio pendiente
                           </span>
                         )}
@@ -763,15 +763,15 @@ function SeccionCatalogo({ pendingProductIds = new Set(), onRefreshPending }) {
                         {p.fracionable   && <span style={s.flag}>frac</span>}
                       </div>
                     </td>
-                    <td style={{ ...s.td, color: '#8899aa', fontSize: 11 }}>{p.condition || '—'}</td>
-                    <td style={{ ...s.td, color: '#8899aa', fontSize: 12 }}>{p.unidad}</td>
-                    {modoAlertas && <td style={{ ...s.td, color: '#7dd3fc', fontSize: 12 }}>{p.sector_name}</td>}
-                    <td style={{ ...s.td, textAlign: 'right', fontWeight: 700, color: p.stock_qty !== null ? '#e2eaf4' : '#243550' }}>
+                    <td style={{ ...s.td, color: 'var(--ink-muted)', fontSize: 11 }}>{p.condition || '—'}</td>
+                    <td style={{ ...s.td, color: 'var(--ink-muted)', fontSize: 12 }}>{p.unidad}</td>
+                    {modoAlertas && <td style={{ ...s.td, color: 'var(--info)', fontSize: 12 }}>{p.sector_name}</td>}
+                    <td style={{ ...s.td, textAlign: 'right', fontWeight: 700, color: p.stock_qty !== null ? 'var(--ink)' : 'var(--ink-faint)' }}>
                       {p.stock_qty !== null ? p.stock_qty : '—'}
                     </td>
                     {!modoAlertas && (
                       <td
-                        style={{ ...s.td, textAlign: 'right', color: p.stock_units === null ? '#243550' : (p.conversion_factor ? '#7dd3fc' : '#f59e0b'), fontSize: 12 }}
+                        style={{ ...s.td, textAlign: 'right', color: p.stock_units === null ? 'var(--ink-faint)' : (p.conversion_factor ? 'var(--info)' : 'var(--warn-ink)'), fontSize: 12 }}
                         title={p.stock_units !== null && !p.conversion_factor ? 'Cantidad contada a mano con el conversor, sin factor de conversión oficial cargado en el catálogo' : undefined}
                       >
                         {p.stock_units !== null ? p.stock_units : '—'}
@@ -779,23 +779,23 @@ function SeccionCatalogo({ pendingProductIds = new Set(), onRefreshPending }) {
                       </td>
                     )}
                     {(sectorId && !modoAlertas) && (
-                      <td style={{ ...s.td, textAlign: 'right', color: '#8899aa', fontSize: 12 }}>
+                      <td style={{ ...s.td, textAlign: 'right', color: 'var(--ink-muted)', fontSize: 12 }}>
                         {p.reorder_point !== null ? p.reorder_point : '—'}
                       </td>
                     )}
                     <td style={{ ...s.td, textAlign: 'center' }}>
                       {p.stock_status
                         ? <span style={{ background: sc.bg, color: sc.color, borderRadius: 4, padding: '2px 7px', fontSize: 10, fontWeight: 700 }}>{p.stock_status}</span>
-                        : <span style={{ color: '#243550', fontSize: 10 }}>—</span>}
+                        : <span style={{ color: 'var(--ink)', fontSize: 10 }}>—</span>}
                     </td>
                     {(sectorId || modoAlertas) && (
-                      <td style={{ ...s.td, fontSize: 10, color: '#556677' }}>
+                      <td style={{ ...s.td, fontSize: 10, color: 'var(--ink-muted)' }}>
                         {p.last_updated ? tsAR(p.last_updated) : '—'}
-                        {p.last_movement && <div style={{ color: '#445566', marginTop: 1 }}>{p.last_movement}</div>}
+                        {p.last_movement && <div style={{ color: 'var(--ink-muted)', marginTop: 1 }}>{p.last_movement}</div>}
                       </td>
                     )}
-                    <td style={{ ...s.td, textAlign: 'center', color: '#4a7fa5', fontSize: 11 }}>{p.codigo_tango || ''}</td>
-                    <td style={{ ...s.td, textAlign: 'center', color: '#4a7fa5', fontSize: 11 }}>
+                    <td style={{ ...s.td, textAlign: 'center', color: 'var(--ink-muted)', fontSize: 11 }}>{p.codigo_tango || ''}</td>
+                    <td style={{ ...s.td, textAlign: 'center', color: 'var(--ink-muted)', fontSize: 11 }}>
                       {p.conversion_factor ? `${p.conversion_factor} kg` : ''}
                     </td>
                   </tr>
@@ -807,7 +807,7 @@ function SeccionCatalogo({ pendingProductIds = new Set(), onRefreshPending }) {
         {totalPags > 1 && (
           <div style={s.paginacion}>
             <button style={s.btnGris} disabled={pagina === 0} onClick={() => setPagina(v => v - 1)}>← Anterior</button>
-            <span style={{ color: '#8899aa', fontSize: 12 }}>Pág. {pagina + 1} / {totalPags} · {productos.length} productos</span>
+            <span style={{ color: 'var(--ink-muted)', fontSize: 12 }}>Pág. {pagina + 1} / {totalPags} · {productos.length} productos</span>
             <button style={s.btnGris} disabled={pagina >= totalPags - 1} onClick={() => setPagina(v => v + 1)}>Siguiente →</button>
           </div>
         )}
@@ -842,10 +842,10 @@ function SeccionEstado() {
     const pend  = sec.items_pendientes ?? 0
     const listos = sec.items_listos    ?? 0
     const horas  = sec.promedio_horas_espera ?? 0
-    if (pend === 0)  return { border: '#22c55e', bg: '#0d2518', dot: '#22c55e', label: 'Sin pendientes' }
-    if (horas > 4)   return { border: '#ef4444', bg: '#3b0a0a', dot: '#ef4444', label: 'Demorado' }
-    if (listos > 0)  return { border: '#f59e0b', bg: '#2a1e00', dot: '#f59e0b', label: 'En progreso' }
-    return              { border: '#f59e0b', bg: '#2a1e00', dot: '#f59e0b', label: 'Pendiente' }
+    if (pend === 0)  return { border: 'var(--ok)', bg: 'var(--ok-bg)', dot: 'var(--ok)', label: 'Sin pendientes' }
+    if (horas > 4)   return { border: 'var(--danger)', bg: 'var(--danger-bg)', dot: 'var(--danger)', label: 'Demorado' }
+    if (listos > 0)  return { border: 'var(--warn)', bg: 'var(--warn-bg)', dot: 'var(--warn-ink)', label: 'En progreso' }
+    return              { border: 'var(--warn)', bg: 'var(--warn-bg)', dot: 'var(--warn-ink)', label: 'Pendiente' }
   }
 
   return (
@@ -869,14 +869,14 @@ function SeccionEstado() {
               <div key={sec.sector} style={{ background: c.bg, border: `1px solid ${c.border}`, borderRadius: 10, padding: '14px 16px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
                   <span style={{ width: 10, height: 10, borderRadius: '50%', background: c.dot, flexShrink: 0, boxShadow: `0 0 6px ${c.dot}` }} />
-                  <span style={{ color: 'white', fontWeight: 700, fontSize: 13 }}>{sec.sector}</span>
+                  <span style={{ color: 'var(--ink)', fontWeight: 700, fontSize: 13 }}>{sec.sector}</span>
                   <span style={{ marginLeft: 'auto', color: c.dot, fontSize: 10, fontWeight: 600 }}>{c.label}</span>
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
-                  <MetricaMini label="Items pend." valor={sec.items_pendientes ?? 0} color={sec.items_pendientes > 0 ? '#fca5a5' : '#4ade80'} />
-                  <MetricaMini label="Listos"      valor={sec.items_listos     ?? 0} color="#4ade80" />
-                  <MetricaMini label="En prod."    valor={sec.ordenes_en_produccion ?? 0} color="#7dd3fc" />
-                  <MetricaMini label="Hs espera"   valor={sec.promedio_horas_espera != null ? `${sec.promedio_horas_espera}h` : '—'} color={sec.promedio_horas_espera > 4 ? '#fca5a5' : '#8899aa'} />
+                  <MetricaMini label="Items pend." valor={sec.items_pendientes ?? 0} color={sec.items_pendientes > 0 ? 'var(--danger)' : 'var(--ok)'} />
+                  <MetricaMini label="Listos"      valor={sec.items_listos     ?? 0} color="var(--ok)" />
+                  <MetricaMini label="En prod."    valor={sec.ordenes_en_produccion ?? 0} color="var(--info)" />
+                  <MetricaMini label="Hs espera"   valor={sec.promedio_horas_espera != null ? `${sec.promedio_horas_espera}h` : '—'} color={sec.promedio_horas_espera > 4 ? 'var(--danger)' : 'var(--ink-muted)'} />
                 </div>
               </div>
             )
@@ -902,10 +902,10 @@ function SeccionEstado() {
                 </thead>
                 <tbody>
                   {data.pedidosActivos.map(p => {
-                    const sc = STATUS_COLOR[p.status] || '#8899aa'
+                    const sc = STATUS_COLOR[p.status] || 'var(--ink-muted)'
                     return (
                       <tr key={p.id}>
-                        <td style={{ ...s.td, color: '#F4C430', fontFamily: 'monospace', fontSize: 12 }}>{p.order_number}</td>
+                        <td style={{ ...s.td, color: 'var(--warn-ink)', fontFamily: 'var(--font-num)', fontSize: 12 }}>{p.order_number}</td>
                         <td style={s.td}>{p.branch_name || p.branch_code}</td>
                         <td style={{ ...s.td, fontSize: 12 }}>{fechaAR(p.requested_delivery_date)}</td>
                         <td style={s.td}>
@@ -914,9 +914,9 @@ function SeccionEstado() {
                           </span>
                         </td>
                         <td style={{ ...s.td, textAlign: 'center' }}>{p.total_items}</td>
-                        <td style={{ ...s.td, textAlign: 'center', color: '#4ade80' }}>{p.confirmed_items}</td>
-                        <td style={{ ...s.td, fontSize: 11, color: '#8899aa' }}>{p.sectors_involved || '—'}</td>
-                        <td style={{ ...s.td, textAlign: 'right', fontSize: 12, color: p.hours_since_created > 8 ? '#fca5a5' : '#8899aa' }}>
+                        <td style={{ ...s.td, textAlign: 'center', color: 'var(--ok)' }}>{p.confirmed_items}</td>
+                        <td style={{ ...s.td, fontSize: 11, color: 'var(--ink-muted)' }}>{p.sectors_involved || '—'}</td>
+                        <td style={{ ...s.td, textAlign: 'right', fontSize: 12, color: p.hours_since_created > 8 ? 'var(--danger)' : 'var(--ink-muted)' }}>
                           {p.hours_since_created != null ? `${p.hours_since_created}h` : '—'}
                         </td>
                       </tr>
@@ -933,18 +933,18 @@ function SeccionEstado() {
             <p style={s.subSeccion}>Actividad reciente (últimas 8 hs)</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               {data.actividad.map((ev, i) => {
-                const cPrev = STATUS_COLOR[ev.previous_status] || '#556677'
-                const cNew  = STATUS_COLOR[ev.new_status]      || '#8899aa'
+                const cPrev = STATUS_COLOR[ev.previous_status] || 'var(--ink-muted)'
+                const cNew  = STATUS_COLOR[ev.new_status]      || 'var(--ink-muted)'
                 const meta  = ev.metadata || {}
                 const label = meta.order_number || meta.branch_code || ev.entity_type
                 return (
-                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '5px 10px', background: '#0d1a2a', borderRadius: 6, fontSize: 12 }}>
-                    <span style={{ color: '#4a7fa5', flexShrink: 0, fontSize: 11 }}>{tsAR(ev.changed_at)}</span>
-                    <span style={{ color: '#F4C430', fontFamily: 'monospace', fontSize: 11, flexShrink: 0 }}>{label}</span>
+                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '5px 10px', background: 'var(--surface)', borderRadius: 6, fontSize: 12 }}>
+                    <span style={{ color: 'var(--ink-muted)', flexShrink: 0, fontSize: 11 }}>{tsAR(ev.changed_at)}</span>
+                    <span style={{ color: 'var(--warn-ink)', fontFamily: 'var(--font-num)', fontSize: 11, flexShrink: 0 }}>{label}</span>
                     <span style={{ color: cPrev, flexShrink: 0 }}>{STATUS_LABEL[ev.previous_status] || ev.previous_status || '·'}</span>
-                    <span style={{ color: '#4a7fa5', flexShrink: 0 }}>→</span>
+                    <span style={{ color: 'var(--ink-muted)', flexShrink: 0 }}>→</span>
                     <span style={{ color: cNew, fontWeight: 600, flexShrink: 0 }}>{STATUS_LABEL[ev.new_status] || ev.new_status}</span>
-                    {meta.branch_name && <span style={{ color: '#556677', marginLeft: 'auto', flexShrink: 0 }}>{meta.branch_name}</span>}
+                    {meta.branch_name && <span style={{ color: 'var(--ink-muted)', marginLeft: 'auto', flexShrink: 0 }}>{meta.branch_name}</span>}
                   </div>
                 )
               })}
@@ -958,8 +958,8 @@ function SeccionEstado() {
 
 function MetricaMini({ label, valor, color }) {
   return (
-    <div style={{ background: '#0f1c2e', borderRadius: 6, padding: '5px 8px' }}>
-      <div style={{ color: '#4a7fa5', fontSize: 9, fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase' }}>{label}</div>
+    <div style={{ background: 'var(--bg)', borderRadius: 6, padding: '5px 8px' }}>
+      <div style={{ color: 'var(--ink-muted)', fontSize: 9, fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase' }}>{label}</div>
       <div style={{ color, fontWeight: 700, fontSize: 18, marginTop: 1 }}>{valor}</div>
     </div>
   )
@@ -1040,7 +1040,7 @@ function SeccionPedidos() {
       {loading && <div style={s.cargando}>Cargando pedidos...</div>}
 
       {!loading && data && (<>
-        <p style={{ color: '#8899aa', fontSize: 12, margin: '4px 0' }}>
+        <p style={{ color: 'var(--ink-muted)', fontSize: 12, margin: '4px 0' }}>
           {data.total} resultado{data.total !== 1 ? 's' : ''}
           {data.total > data.por_pagina && ` · página ${data.pagina + 1}`}
         </p>
@@ -1062,23 +1062,23 @@ function SeccionPedidos() {
             </thead>
             <tbody>
               {data.rows.length === 0 ? (
-                <tr><td colSpan={8} style={{ ...s.td, textAlign: 'center', color: '#556677', padding: '2rem' }}>Sin resultados</td></tr>
+                <tr><td colSpan={8} style={{ ...s.td, textAlign: 'center', color: 'var(--ink-muted)', padding: '2rem' }}>Sin resultados</td></tr>
               ) : data.rows.map(row => {
-                const sc         = STATUS_COLOR[row.status] || '#8899aa'
+                const sc         = STATUS_COLOR[row.status] || 'var(--ink-muted)'
                 const entityType = tab === 'sucursal' ? 'branch_order' : 'internal_order'
                 const abierto    = detalle?.id === row.id
                 return (
                   <>
-                    <tr key={row.id} style={{ background: abierto ? '#0d1a2a' : 'transparent', cursor: 'pointer' }}
+                    <tr key={row.id} style={{ background: abierto ? 'var(--surface)' : 'transparent', cursor: 'pointer' }}
                       onClick={() => verDetalle(row.id, entityType)}>
-                      <td style={{ ...s.td, color: '#F4C430', fontFamily: 'monospace', fontSize: 12 }}>{row.order_number}</td>
+                      <td style={{ ...s.td, color: 'var(--warn-ink)', fontFamily: 'var(--font-num)', fontSize: 12 }}>{row.order_number}</td>
                       {tab === 'sucursal' ? <>
                         <td style={s.td}>{row.branch_name || row.branch_code}</td>
                         <td style={{ ...s.td, fontSize: 12 }}>{fechaAR(row.requested_delivery_date)}</td>
                       </> : <>
                         <td style={{ ...s.td, fontSize: 12 }}>{row.from_sector?.name || '—'}</td>
                         <td style={{ ...s.td, fontSize: 12 }}>{row.to_sector?.name || '—'}</td>
-                        <td style={{ ...s.td, fontSize: 11, color: '#8899aa' }}>{row.order_type}</td>
+                        <td style={{ ...s.td, fontSize: 11, color: 'var(--ink-muted)' }}>{row.order_type}</td>
                       </>}
                       <td style={s.td}>
                         <span style={{ color: sc, background: sc + '22', border: `1px solid ${sc}55`, borderRadius: 4, padding: '1px 7px', fontSize: 11, fontWeight: 600 }}>
@@ -1086,12 +1086,12 @@ function SeccionPedidos() {
                         </span>
                       </td>
                       <td style={{ ...s.td, textAlign: 'center' }}>{row.total_items}</td>
-                      <td style={{ ...s.td, fontSize: 11, color: '#8899aa' }}>{tsAR(row.created_at)}</td>
-                      <td style={{ ...s.td, textAlign: 'center', color: '#4a7fa5', fontSize: 13 }}>{abierto ? '▲' : '▼'}</td>
+                      <td style={{ ...s.td, fontSize: 11, color: 'var(--ink-muted)' }}>{tsAR(row.created_at)}</td>
+                      <td style={{ ...s.td, textAlign: 'center', color: 'var(--ink-muted)', fontSize: 13 }}>{abierto ? '▲' : '▼'}</td>
                     </tr>
                     {abierto && (
                       <tr key={row.id + '-det'}>
-                        <td colSpan={8} style={{ padding: 0, borderBottom: '2px solid #1e3050' }}>
+                        <td colSpan={8} style={{ padding: 0, borderBottom: '2px solid var(--surface-3)' }}>
                           <FilaDetalle detalle={detalle} loading={loadingDet} />
                         </td>
                       </tr>
@@ -1105,7 +1105,7 @@ function SeccionPedidos() {
         {data.total > data.por_pagina && (
           <div style={s.paginacion}>
             <button style={s.btnGris} disabled={pagina === 0} onClick={() => cargar(pagina - 1)}>← Anterior</button>
-            <span style={{ color: '#8899aa', fontSize: 12 }}>Pág. {pagina + 1} · {data.total} resultados</span>
+            <span style={{ color: 'var(--ink-muted)', fontSize: 12 }}>Pág. {pagina + 1} · {data.total} resultados</span>
             <button style={s.btnGris} disabled={(pagina + 1) * data.por_pagina >= data.total} onClick={() => cargar(pagina + 1)}>Siguiente →</button>
           </div>
         )}
@@ -1117,14 +1117,14 @@ function SeccionPedidos() {
 function FilaDetalle({ detalle, loading }) {
   if (loading || !detalle.data) {
     return (
-      <div style={{ padding: '16px 24px', color: '#4a7fa5', fontSize: 13 }}>
+      <div style={{ padding: '16px 24px', color: 'var(--ink-muted)', fontSize: 13 }}>
         {detalle.error ? `⚠ ${detalle.error}` : 'Cargando detalle...'}
       </div>
     )
   }
   const { pedido, historia } = detalle.data
   return (
-    <div style={{ padding: '16px 24px', background: '#0a1520', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
+    <div style={{ padding: '16px 24px', background: 'var(--surface)', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
       <div>
         <p style={s.subSeccion}>Items ({pedido.items.length})</p>
         <table style={{ ...s.tabla, fontSize: 12 }}>
@@ -1139,15 +1139,15 @@ function FilaDetalle({ detalle, loading }) {
           </thead>
           <tbody>
             {pedido.items.map(it => {
-              const sc  = STATUS_COLOR[it.estado] || '#8899aa'
+              const sc  = STATUS_COLOR[it.estado] || 'var(--ink-muted)'
               const qty = it.producido ?? it.confirmado
               return (
                 <tr key={it.id}>
                   <td style={s.td}>{it.producto}</td>
                   <td style={{ ...s.td, textAlign: 'right' }}>{it.pedido} {it.unidad}</td>
-                  <td style={{ ...s.td, textAlign: 'right', color: '#4ade80' }}>{qty != null ? `${qty} ${it.unidad}` : '—'}</td>
+                  <td style={{ ...s.td, textAlign: 'right', color: 'var(--ok)' }}>{qty != null ? `${qty} ${it.unidad}` : '—'}</td>
                   <td style={s.td}><span style={{ color: sc, fontSize: 10, fontWeight: 600 }}>{STATUS_LABEL[it.estado] || it.estado}</span></td>
-                  {it.sector && <td style={{ ...s.td, color: '#8899aa', fontSize: 11 }}>{it.sector}</td>}
+                  {it.sector && <td style={{ ...s.td, color: 'var(--ink-muted)', fontSize: 11 }}>{it.sector}</td>}
                 </tr>
               )
             })}
@@ -1157,21 +1157,21 @@ function FilaDetalle({ detalle, loading }) {
       <div>
         <p style={s.subSeccion}>Historial de estados</p>
         {historia.length === 0 ? (
-          <p style={{ color: '#556677', fontSize: 12 }}>Sin registros en audit.</p>
+          <p style={{ color: 'var(--ink-muted)', fontSize: 12 }}>Sin registros en audit.</p>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
             {historia.map((ev, i) => {
-              const cNew = STATUS_COLOR[ev.new_status] || '#8899aa'
+              const cNew = STATUS_COLOR[ev.new_status] || 'var(--ink-muted)'
               return (
                 <div key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', flexShrink: 0 }}>
                     <span style={{ width: 8, height: 8, borderRadius: '50%', background: cNew, marginTop: 4 }} />
-                    {i < historia.length - 1 && <span style={{ width: 1, height: 20, background: '#1e3050' }} />}
+                    {i < historia.length - 1 && <span style={{ width: 1, height: 20, background: 'var(--surface-3)' }} />}
                   </div>
                   <div>
                     <span style={{ color: cNew, fontWeight: 600, fontSize: 12 }}>{STATUS_LABEL[ev.new_status] || ev.new_status}</span>
-                    {ev.previous_status && <span style={{ color: '#4a7fa5', fontSize: 11, marginLeft: 6 }}>← {STATUS_LABEL[ev.previous_status] || ev.previous_status}</span>}
-                    <div style={{ color: '#556677', fontSize: 10, marginTop: 2 }}>{tsAR(ev.changed_at)}{ev.changed_by ? ` · ${ev.changed_by}` : ''}</div>
+                    {ev.previous_status && <span style={{ color: 'var(--ink-muted)', fontSize: 11, marginLeft: 6 }}>← {STATUS_LABEL[ev.previous_status] || ev.previous_status}</span>}
+                    <div style={{ color: 'var(--ink-muted)', fontSize: 10, marginTop: 2 }}>{tsAR(ev.changed_at)}{ev.changed_by ? ` · ${ev.changed_by}` : ''}</div>
                   </div>
                 </div>
               )
@@ -1220,9 +1220,9 @@ function SeccionDashboard() {
       {data && (<>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 10 }}>
           {data.kpis.map(k => (
-            <div key={k.metrica} style={{ background: '#162236', border: '1px solid #243550', borderRadius: 8, padding: '12px 16px' }}>
-              <div style={{ color: '#4a7fa5', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: 4 }}>{k.metrica}</div>
-              <div style={{ color: 'white', fontWeight: 700, fontSize: 28 }}>{k.valor}</div>
+            <div key={k.metrica} style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 8, padding: '12px 16px' }}>
+              <div style={{ color: 'var(--ink-muted)', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: 4 }}>{k.metrica}</div>
+              <div style={{ color: 'var(--ink)', fontWeight: 700, fontSize: 28 }}>{k.valor}</div>
             </div>
           ))}
         </div>
@@ -1244,12 +1244,12 @@ function SeccionDashboard() {
                 <tbody>
                   {data.produccion.map((r, i) => (
                     <tr key={i}>
-                      <td style={{ ...s.td, fontSize: 12, color: '#F4C430', fontFamily: 'monospace' }}>{fechaAR(r.fecha)}</td>
+                      <td style={{ ...s.td, fontSize: 12, color: 'var(--warn-ink)', fontFamily: 'var(--font-num)' }}>{fechaAR(r.fecha)}</td>
                       <td style={s.td}>{r.sector}</td>
                       <td style={{ ...s.td, textAlign: 'center' }}>{r.ordenes_completadas}</td>
                       <td style={{ ...s.td, textAlign: 'center' }}>{r.items_producidos}</td>
-                      <td style={{ ...s.td, textAlign: 'right', color: '#7dd3fc' }}>{r.cantidad_total != null ? Number(r.cantidad_total).toFixed(1) : '—'}</td>
-                      <td style={{ ...s.td, textAlign: 'right', color: '#8899aa', fontSize: 12 }}>{r.minutos_promedio_produccion != null ? `${Number(r.minutos_promedio_produccion).toFixed(0)} min` : '—'}</td>
+                      <td style={{ ...s.td, textAlign: 'right', color: 'var(--info)' }}>{r.cantidad_total != null ? Number(r.cantidad_total).toFixed(1) : '—'}</td>
+                      <td style={{ ...s.td, textAlign: 'right', color: 'var(--ink-muted)', fontSize: 12 }}>{r.minutos_promedio_produccion != null ? `${Number(r.minutos_promedio_produccion).toFixed(0)} min` : '—'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1273,17 +1273,17 @@ function SeccionDashboard() {
                 </thead>
                 <tbody>
                   {data.remitos.map((r, i) => {
-                    const sc = r.status === 'DELIVERED' ? '#4ade80' : r.status === 'IN_TRANSIT' ? '#38bdf8' : '#8899aa'
+                    const sc = r.status === 'DELIVERED' ? 'var(--ok)' : r.status === 'IN_TRANSIT' ? 'var(--info)' : 'var(--ink-muted)'
                     return (
                       <tr key={i}>
-                        <td style={{ ...s.td, color: '#F4C430', fontFamily: 'monospace', fontSize: 11 }}>{r.shipment_number}</td>
-                        <td style={{ ...s.td, fontSize: 11, color: '#8899aa' }}>{r.shipment_type}</td>
+                        <td style={{ ...s.td, color: 'var(--warn-ink)', fontFamily: 'var(--font-num)', fontSize: 11 }}>{r.shipment_number}</td>
+                        <td style={{ ...s.td, fontSize: 11, color: 'var(--ink-muted)' }}>{r.shipment_type}</td>
                         <td style={s.td}>{r.branch_name || r.branch_code}</td>
                         <td style={s.td}><span style={{ color: sc, fontSize: 11, fontWeight: 600 }}>{r.status}</span></td>
                         <td style={{ ...s.td, textAlign: 'center' }}>{r.total_items}</td>
-                        <td style={{ ...s.td, fontSize: 11, color: '#8899aa' }}>{tsAR(r.dispatched_at)}</td>
-                        <td style={{ ...s.td, fontSize: 11, color: '#4ade80' }}>{r.delivered_at ? tsAR(r.delivered_at) : '—'}</td>
-                        <td style={{ ...s.td, textAlign: 'right', fontSize: 11, color: '#8899aa' }}>{r.delivery_hours != null ? `${Number(r.delivery_hours).toFixed(1)}h` : '—'}</td>
+                        <td style={{ ...s.td, fontSize: 11, color: 'var(--ink-muted)' }}>{tsAR(r.dispatched_at)}</td>
+                        <td style={{ ...s.td, fontSize: 11, color: 'var(--ok)' }}>{r.delivered_at ? tsAR(r.delivered_at) : '—'}</td>
+                        <td style={{ ...s.td, textAlign: 'right', fontSize: 11, color: 'var(--ink-muted)' }}>{r.delivery_hours != null ? `${Number(r.delivery_hours).toFixed(1)}h` : '—'}</td>
                       </tr>
                     )
                   })}
@@ -1309,14 +1309,14 @@ function SeccionDashboard() {
                 <tbody>
                   {data.stockMovimientos.map((m, i) => (
                     <tr key={i}>
-                      <td style={{ ...s.td, fontSize: 11, color: '#4a7fa5', fontFamily: 'monospace' }}>{tsAR(m.created_at)}</td>
+                      <td style={{ ...s.td, fontSize: 11, color: 'var(--ink-muted)', fontFamily: 'var(--font-num)' }}>{tsAR(m.created_at)}</td>
                       <td style={{ ...s.td, fontSize: 12 }}>{m.sector}</td>
                       <td style={s.td}>{m.producto}</td>
-                      <td style={{ ...s.td, fontSize: 11, color: '#a78bfa' }}>{m.tipo_movimiento}</td>
-                      <td style={{ ...s.td, textAlign: 'right', fontWeight: 700, color: '#7dd3fc' }}>{m.cantidad} {m.unidad}</td>
-                      <td style={{ ...s.td, textAlign: 'right', color: '#556677', fontSize: 12 }}>{m.stock_antes}</td>
-                      <td style={{ ...s.td, textAlign: 'right', color: '#4ade80', fontSize: 12 }}>{m.stock_despues}</td>
-                      <td style={{ ...s.td, fontSize: 11, color: '#556677' }}>{m.usuario || '—'}</td>
+                      <td style={{ ...s.td, fontSize: 11, color: 'var(--extra)' }}>{m.tipo_movimiento}</td>
+                      <td style={{ ...s.td, textAlign: 'right', fontWeight: 700, color: 'var(--info)' }}>{m.cantidad} {m.unidad}</td>
+                      <td style={{ ...s.td, textAlign: 'right', color: 'var(--ink-muted)', fontSize: 12 }}>{m.stock_antes}</td>
+                      <td style={{ ...s.td, textAlign: 'right', color: 'var(--ok)', fontSize: 12 }}>{m.stock_despues}</td>
+                      <td style={{ ...s.td, fontSize: 11, color: 'var(--ink-muted)' }}>{m.usuario || '—'}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1338,74 +1338,74 @@ const col = { display: 'flex', flexDirection: 'column', gap: 16 }
 
 const s = {
   // Layout
-  page:          { minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#0f1c2e', fontFamily: 'system-ui, sans-serif' },
-  header:        { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 24px', borderBottom: '1px solid #1e3050', background: '#0d1a2a', flexShrink: 0 },
-  logoBlanco:    { color: 'white', fontSize: '1rem', fontWeight: 700, letterSpacing: '.06em' },
-  logoAmarillo:  { color: '#F4C430', fontSize: '1rem', fontWeight: 700, letterSpacing: '.06em' },
-  headerSub:     { color: '#4a7fa5', fontSize: 12, marginLeft: 4 },
-  userLabel:     { color: '#8899aa', fontSize: 13 },
-  btnSalir:      { background: 'none', border: '1px solid #243550', borderRadius: 5, color: '#8899aa', fontSize: 12, padding: '4px 10px', cursor: 'pointer' },
+  page:          { minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg)', fontFamily: 'var(--font-ui)' },
+  header:        { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 24px', borderBottom: '1px solid var(--surface-3)', background: 'var(--surface)', flexShrink: 0 },
+  logoBlanco:    { color: 'var(--ink)', fontSize: '1rem', fontWeight: 700, letterSpacing: '.06em' },
+  logoAmarillo:  { color: 'var(--warn-ink)', fontSize: '1rem', fontWeight: 700, letterSpacing: '.06em' },
+  headerSub:     { color: 'var(--ink-muted)', fontSize: 12, marginLeft: 4 },
+  userLabel:     { color: 'var(--ink-muted)', fontSize: 13 },
+  btnSalir:      { background: 'none', border: '1px solid var(--line)', borderRadius: 5, color: 'var(--ink-muted)', fontSize: 12, padding: '4px 10px', cursor: 'pointer' },
   shell:         { display: 'flex', flex: 1, minHeight: 0 },
-  sidebar:       { width: 210, flexShrink: 0, background: '#0d1a2a', borderRight: '1px solid #1e3050', padding: '20px 12px', display: 'flex', flexDirection: 'column', gap: 4 },
-  sidebarTitulo: { color: '#4a7fa5', fontSize: 10, fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', margin: '0 0 8px', paddingLeft: 8 },
-  navBtn:        { background: 'none', border: 'none', borderRadius: 7, color: '#7a9bb8', fontSize: 13, fontWeight: 500, padding: '9px 12px', cursor: 'pointer', textAlign: 'left' },
-  navBtnActivo:  { background: '#162236', color: '#F4C430', fontWeight: 700, border: '1px solid #243550' },
+  sidebar:       { width: 210, flexShrink: 0, background: 'var(--surface)', borderRight: '1px solid var(--surface-3)', padding: '20px 12px', display: 'flex', flexDirection: 'column', gap: 4 },
+  sidebarTitulo: { color: 'var(--ink-muted)', fontSize: 10, fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', margin: '0 0 8px', paddingLeft: 8 },
+  navBtn:        { background: 'none', border: 'none', borderRadius: 7, color: 'var(--ink-2)', fontSize: 13, fontWeight: 500, padding: '9px 12px', cursor: 'pointer', textAlign: 'left' },
+  navBtnActivo:  { background: 'var(--surface)', color: 'var(--warn-ink)', fontWeight: 700, border: '1px solid var(--line)' },
   main:          { flex: 1, padding: '1.5rem 2rem', overflowY: 'auto' },
 
   // Barra de carga
-  barra:         { background: '#0a1520', borderBottom: '1px solid #1e3050', padding: '6px 24px', display: 'flex', alignItems: 'center', gap: 14, flexShrink: 0 },
-  btnMenu:       { background: '#162236', border: '1px solid #243550', borderRadius: 6, color: '#c8d8e8', fontSize: 13, fontWeight: 600, padding: '5px 14px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 },
-  badgePending:  { background: '#F4C430', color: '#0f1c2e', borderRadius: '50%', fontSize: 10, fontWeight: 900, width: 16, height: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  dropdown:      { position: 'absolute', top: 'calc(100% + 4px)', left: 0, background: '#162236', border: '1px solid #243550', borderRadius: 8, zIndex: 200, minWidth: 280, display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: '0 8px 24px rgba(0,0,0,.5)' },
-  dropItem:      { background: 'none', border: 'none', color: '#c8d8e8', fontSize: 13, padding: '10px 16px', cursor: 'pointer', textAlign: 'left', transition: 'background .1s' },
+  barra:         { background: 'var(--surface)', borderBottom: '1px solid var(--surface-3)', padding: '6px 24px', display: 'flex', alignItems: 'center', gap: 14, flexShrink: 0 },
+  btnMenu:       { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 6, color: 'var(--ink)', fontSize: 13, fontWeight: 600, padding: '5px 14px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 },
+  badgePending:  { background: 'var(--warn)', color: 'var(--ink)', borderRadius: '50%', fontSize: 10, fontWeight: 900, width: 16, height: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  dropdown:      { position: 'absolute', top: 'calc(100% + 4px)', left: 0, background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 8, zIndex: 200, minWidth: 280, display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: '0 8px 24px rgba(0,0,0,.5)' },
+  dropItem:      { background: 'none', border: 'none', color: 'var(--ink)', fontSize: 13, padding: '10px 16px', cursor: 'pointer', textAlign: 'left', transition: 'background .1s' },
 
   // Secciones
   seccionHeader: { marginBottom: 4 },
-  seccionTitulo: { color: 'white', fontSize: '1.2rem', fontWeight: 700, margin: 0 },
-  seccionSub:    { color: '#8899aa', fontSize: 12, marginTop: 4 },
-  subSeccion:    { color: '#4a7fa5', fontSize: 11, fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', margin: '4px 0 6px' },
+  seccionTitulo: { color: 'var(--ink)', fontSize: '1.2rem', fontWeight: 700, margin: 0 },
+  seccionSub:    { color: 'var(--ink-muted)', fontSize: 12, marginTop: 4 },
+  subSeccion:    { color: 'var(--ink-muted)', fontSize: 11, fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', margin: '4px 0 6px' },
 
   // Controles
-  controlesBar:  { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', background: '#0d1a2a', border: '1px solid #1e3050', borderRadius: 8, padding: '10px 14px' },
-  select:        { background: '#162236', border: '1px solid #243550', borderRadius: 6, color: '#c8d8e8', fontSize: 13, padding: '6px 10px', cursor: 'pointer', outline: 'none' },
-  inputBuscar:   { background: '#162236', border: '1px solid #243550', borderRadius: 6, color: '#c8d8e8', fontSize: 13, padding: '6px 10px', outline: 'none', minWidth: 160 },
-  inputFecha:    { background: '#162236', border: '1px solid #243550', borderRadius: 6, color: '#c8d8e8', fontSize: 13, padding: '6px 10px', outline: 'none', cursor: 'pointer' },
-  btnToggle:     { background: '#162236', border: '1px solid #243550', borderRadius: 6, color: '#8899aa', fontSize: 12, fontWeight: 600, padding: '6px 14px', cursor: 'pointer' },
-  btnToggleRojo: { background: '#3b0a0a', border: '1px solid #ef4444', color: '#fca5a5' },
-  btnAmarillo:   { background: '#162236', border: '1px solid #F4C430', borderRadius: 6, color: '#F4C430', fontSize: 12, fontWeight: 700, padding: '6px 16px', cursor: 'pointer' },
-  btnGris:       { background: '#162236', border: '1px solid #243550', borderRadius: 6, color: '#7a9bb8', fontSize: 12, fontWeight: 600, padding: '6px 14px', cursor: 'pointer' },
+  controlesBar:  { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', background: 'var(--surface)', border: '1px solid var(--surface-3)', borderRadius: 8, padding: '10px 14px' },
+  select:        { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 6, color: 'var(--ink)', fontSize: 13, padding: '6px 10px', cursor: 'pointer', outline: 'none' },
+  inputBuscar:   { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 6, color: 'var(--ink)', fontSize: 13, padding: '6px 10px', outline: 'none', minWidth: 160 },
+  inputFecha:    { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 6, color: 'var(--ink)', fontSize: 13, padding: '6px 10px', outline: 'none', cursor: 'pointer' },
+  btnToggle:     { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 6, color: 'var(--ink-muted)', fontSize: 12, fontWeight: 600, padding: '6px 14px', cursor: 'pointer' },
+  btnToggleRojo: { background: 'var(--danger-bg)', border: '1px solid var(--danger)', color: 'var(--danger)' },
+  btnAmarillo:   { background: 'var(--surface)', border: '1px solid var(--warn)', borderRadius: 6, color: 'var(--warn-ink)', fontSize: 12, fontWeight: 700, padding: '6px 16px', cursor: 'pointer' },
+  btnGris:       { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 6, color: 'var(--ink-2)', fontSize: 12, fontWeight: 600, padding: '6px 14px', cursor: 'pointer' },
 
   // Tabs
-  tabs:          { display: 'flex', gap: 4, borderBottom: '1px solid #243550' },
-  tab:           { background: 'none', border: 'none', color: '#8899aa', fontSize: 13, fontWeight: 600, padding: '8px 20px', cursor: 'pointer', borderBottom: '2px solid transparent' },
-  tabActivo:     { color: '#F4C430', borderBottom: '2px solid #F4C430' },
+  tabs:          { display: 'flex', gap: 4, borderBottom: '1px solid var(--line)' },
+  tab:           { background: 'none', border: 'none', color: 'var(--ink-muted)', fontSize: 13, fontWeight: 600, padding: '8px 20px', cursor: 'pointer', borderBottom: '2px solid transparent' },
+  tabActivo:     { color: 'var(--warn-ink)', borderBottom: '2px solid var(--warn)' },
 
   // Tabla
-  tablaWrap:     { overflow: 'auto', border: '1px solid #1e3050', borderRadius: 8 },
+  tablaWrap:     { overflow: 'auto', border: '1px solid var(--surface-3)', borderRadius: 8 },
   tabla:         { width: '100%', borderCollapse: 'collapse', fontSize: 13 },
-  th:            { background: '#0d1a2a', color: '#4a7fa5', padding: '8px 12px', textAlign: 'left', fontSize: 10, fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', borderBottom: '1px solid #1e3050', position: 'sticky', top: 0, whiteSpace: 'nowrap' },
-  td:            { color: '#c8d8e8', padding: '7px 12px', borderBottom: '1px solid #162236', verticalAlign: 'middle' },
+  th:            { background: 'var(--surface)', color: 'var(--ink-muted)', padding: '8px 12px', textAlign: 'left', fontSize: 10, fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', borderBottom: '1px solid var(--surface-3)', position: 'sticky', top: 0, whiteSpace: 'nowrap' },
+  td:            { color: 'var(--ink)', padding: '7px 12px', borderBottom: '1px solid var(--surface)', verticalAlign: 'middle' },
 
   // Badges / chips
-  chip:          { display: 'inline-block', background: '#1a2a3a', color: '#7dd3fc', border: '1px solid #243550', borderRadius: 3, fontSize: 9, fontWeight: 600, padding: '0 5px', marginLeft: 6, verticalAlign: 'middle' },
-  flag:          { background: '#0f1c2e', color: '#4a7fa5', border: '1px solid #1e3050', borderRadius: 3, fontSize: 9, padding: '0 4px', letterSpacing: '.03em' },
+  chip:          { display: 'inline-block', background: 'var(--line-soft)', color: 'var(--info)', border: '1px solid var(--line)', borderRadius: 3, fontSize: 9, fontWeight: 600, padding: '0 5px', marginLeft: 6, verticalAlign: 'middle' },
+  flag:          { background: 'var(--bg)', color: 'var(--ink-muted)', border: '1px solid var(--surface-3)', borderRadius: 3, fontSize: 9, padding: '0 4px', letterSpacing: '.03em' },
 
   // Paginación / mensajes
   paginacion:    { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, padding: '12px 0' },
-  cargando:      { padding: '3rem', textAlign: 'center', color: '#8899aa' },
-  errorBox:      { background: '#3b0a0a', border: '1px solid #ef4444', borderRadius: 8, color: '#fca5a5', padding: '12px 16px', fontSize: 13 },
-  okBox:         { background: '#0d2518', border: '1px solid #4ade80', borderRadius: 8, color: '#4ade80', padding: '12px 16px', fontSize: 13 },
+  cargando:      { padding: '3rem', textAlign: 'center', color: 'var(--ink-muted)' },
+  errorBox:      { background: 'var(--danger-bg)', border: '1px solid var(--danger)', borderRadius: 8, color: 'var(--danger)', padding: '12px 16px', fontSize: 13 },
+  okBox:         { background: 'var(--ok-bg)', border: '1px solid var(--ok)', borderRadius: 8, color: 'var(--ok)', padding: '12px 16px', fontSize: 13 },
 
   // Modales
-  overlay:       { position: 'fixed', inset: 0, background: 'rgba(0,0,0,.8)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 24 },
-  modal:         { background: '#162236', border: '1px solid #243550', borderRadius: 12, padding: '24px 28px', width: '100%', maxWidth: 580, maxHeight: '90vh', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 16 },
+  overlay:       { position: 'fixed', inset: 0, background: 'rgba(28,28,26,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 24 },
+  modal:         { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 12, padding: '24px 28px', width: '100%', maxWidth: 580, maxHeight: '90vh', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 16 },
   modalHeader:   { display: 'flex', justifyContent: 'space-between', alignItems: 'center' },
-  modalTitulo:   { color: 'white', margin: 0, fontSize: '1rem', fontWeight: 700 },
+  modalTitulo:   { color: 'var(--ink)', margin: 0, fontSize: '1rem', fontWeight: 700 },
   modalFooter:   { display: 'flex', gap: 8, justifyContent: 'flex-end' },
-  btnCerrar:     { background: 'none', border: 'none', color: '#8899aa', fontSize: 18, cursor: 'pointer', padding: '0 4px', lineHeight: 1 },
+  btnCerrar:     { background: 'none', border: 'none', color: 'var(--ink-muted)', fontSize: 18, cursor: 'pointer', padding: '0 4px', lineHeight: 1 },
 
   // Formulario (modales)
-  label:         { color: '#4a7fa5', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: 4, display: 'block' },
-  input:         { background: '#0f1c2e', border: '1px solid #243550', borderRadius: 6, color: '#c8d8e8', fontSize: 13, padding: '7px 10px', width: '100%', outline: 'none', boxSizing: 'border-box' },
-  inputSel:      { background: '#0f1c2e', border: '1px solid #243550', borderRadius: 6, color: '#c8d8e8', fontSize: 13, padding: '7px 10px', width: '100%', outline: 'none', cursor: 'pointer' },
+  label:         { color: 'var(--ink-muted)', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: 4, display: 'block' },
+  input:         { background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: 6, color: 'var(--ink)', fontSize: 13, padding: '7px 10px', width: '100%', outline: 'none', boxSizing: 'border-box' },
+  inputSel:      { background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: 6, color: 'var(--ink)', fontSize: 13, padding: '7px 10px', width: '100%', outline: 'none', cursor: 'pointer' },
 }

@@ -13,10 +13,10 @@ const fmtFecha = (f) => f
   : '—'
 
 function colorStock(it) {
-  if (it.cantidad === null) return '#6b7280'
-  if (it.cantidad <= 0) return '#ef4444'
-  if (it.min_stock !== null && it.cantidad <= it.min_stock) return '#f59e0b'
-  return '#22c55e'
+  if (it.cantidad === null) return 'var(--ink-muted)'
+  if (it.cantidad <= 0) return 'var(--danger)'
+  if (it.min_stock !== null && it.cantidad <= it.min_stock) return 'var(--warn-ink)'
+  return 'var(--ok)'
 }
 
 export default function StockCocina({ onClose }) {
@@ -89,7 +89,7 @@ export default function StockCocina({ onClose }) {
         {loading ? (
           <p style={m.msg}>Cargando stock...</p>
         ) : error ? (
-          <p style={{ ...m.msg, color: '#ef4444' }}>{error}</p>
+          <p style={{ ...m.msg, color: 'var(--danger)' }}>{error}</p>
         ) : visibles.length === 0 ? (
           <p style={m.msg}>Sin productos para mostrar</p>
         ) : (
@@ -110,19 +110,19 @@ export default function StockCocina({ onClose }) {
                 {visibles.map((it, i) => {
                   const hoy = tab === 'INSUMO' ? it.retirado_hoy - it.devuelto_hoy : it.producido_hoy
                   return (
-                    <tr key={it.product_id} style={{ background: i % 2 ? '#0d1a2a' : 'transparent' }}>
+                    <tr key={it.product_id} style={{ background: i % 2 ? 'var(--surface)' : 'transparent' }}>
                       <td style={{ ...m.td, fontWeight: 600 }}>{it.nombre}</td>
-                      <td style={{ ...m.td, color: '#8899aa', fontSize: '12px' }}>{it.sub_condition || it.condition}</td>
+                      <td style={{ ...m.td, color: 'var(--ink-muted)', fontSize: '12px' }}>{it.sub_condition || it.condition}</td>
                       <td style={{ ...m.td, textAlign: 'right', fontWeight: 800, fontSize: '17px', color: colorStock(it) }}>
                         {it.cantidad === null ? 'sin contar' : `${fmtNum(it.cantidad)} ${it.unidad}`}
                         {it.unidades !== null && it.unidad !== 'UNIDAD' && (
-                          <div style={{ fontSize: '11px', color: '#8899aa', fontWeight: 400 }}>{fmtNum(it.unidades)} u.</div>
+                          <div style={{ fontSize: '11px', color: 'var(--ink-muted)', fontWeight: 400 }}>{fmtNum(it.unidades)} u.</div>
                         )}
                       </td>
-                      <td style={{ ...m.td, textAlign: 'right', color: hoy ? '#7dd3fc' : '#4b5563' }}>
+                      <td style={{ ...m.td, textAlign: 'right', color: hoy ? 'var(--info)' : 'var(--ink-muted)' }}>
                         {hoy ? `${fmtNum(hoy)} ${it.unidad}` : '—'}
                       </td>
-                      <td style={{ ...m.td, color: '#6b7280', fontSize: '11px' }}>{fmtFecha(it.ultimo_conteo)}</td>
+                      <td style={{ ...m.td, color: 'var(--ink-muted)', fontSize: '11px' }}>{fmtFecha(it.ultimo_conteo)}</td>
                     </tr>
                   )
                 })}
@@ -132,10 +132,10 @@ export default function StockCocina({ onClose }) {
         )}
 
         <div style={m.pie}>
-          <span><b style={{ color: '#22c55e' }}>●</b> ok</span>
-          <span><b style={{ color: '#f59e0b' }}>●</b> bajo mínimo</span>
-          <span><b style={{ color: '#ef4444' }}>●</b> sin stock</span>
-          <span><b style={{ color: '#6b7280' }}>●</b> sin contar</span>
+          <span><b style={{ color: 'var(--ok)' }}>●</b> ok</span>
+          <span><b style={{ color: 'var(--warn-ink)' }}>●</b> bajo mínimo</span>
+          <span><b style={{ color: 'var(--danger)' }}>●</b> sin stock</span>
+          <span><b style={{ color: 'var(--ink-muted)' }}>●</b> sin contar</span>
           <span style={{ marginLeft: 'auto' }}>{visibles.length} productos</span>
         </div>
       </div>
@@ -144,23 +144,23 @@ export default function StockCocina({ onClose }) {
 }
 
 const m = {
-  overlay:  { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.75)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' },
-  modal:    { background: '#0f1c2e', border: '1px solid #243550', borderRadius: '12px', width: '96%', maxWidth: '1100px', height: '90vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' },
-  header:   { display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 20px', borderBottom: '1px solid #243550', flexShrink: 0 },
-  titulo:   { color: '#7dd3fc', fontWeight: '700', fontSize: '17px' },
-  sub:      { color: '#6b7280', fontSize: '12px', marginRight: 'auto' },
-  barra:    { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px', padding: '10px 20px', borderBottom: '1px solid #1a2a3a', flexShrink: 0 },
-  tab:      { background: 'none', border: '1px solid #243550', borderRadius: '6px', color: '#8899aa', fontSize: '14px', padding: '8px 14px', cursor: 'pointer' },
-  tabOn:    { background: '#16304d', border: '1px solid #7dd3fc', borderRadius: '6px', color: '#7dd3fc', fontSize: '14px', fontWeight: 700, padding: '8px 14px', cursor: 'pointer' },
-  select:   { background: '#162236', border: '1px solid #243550', borderRadius: '6px', color: 'white', fontSize: '14px', padding: '7px 10px' },
-  check:    { color: '#c8d8e8', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' },
-  buscador: { marginLeft: 'auto', background: '#162236', border: '1px solid #243550', borderRadius: '6px', color: 'white', fontSize: '14px', padding: '7px 10px', outline: 'none', width: '200px' },
-  btnAccion:{ background: 'none', border: '1px solid #243550', borderRadius: '6px', color: '#7dd3fc', fontSize: '13px', padding: '6px 12px', cursor: 'pointer' },
-  btnCerrar:{ background: 'none', border: 'none', color: '#8899aa', fontSize: '22px', cursor: 'pointer' },
+  overlay:  { position: 'fixed', inset: 0, background: 'rgba(28,28,26,.45)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' },
+  modal:    { background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: '12px', width: '96%', maxWidth: '1100px', height: '90vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' },
+  header:   { display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 20px', borderBottom: '1px solid var(--line)', flexShrink: 0 },
+  titulo:   { color: 'var(--info)', fontWeight: '700', fontSize: '17px' },
+  sub:      { color: 'var(--ink-muted)', fontSize: '12px', marginRight: 'auto' },
+  barra:    { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px', padding: '10px 20px', borderBottom: '1px solid var(--line-soft)', flexShrink: 0 },
+  tab:      { background: 'none', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink-muted)', fontSize: '14px', padding: '8px 14px', cursor: 'pointer' },
+  tabOn:    { background: 'var(--info-bg)', border: '1px solid var(--info)', borderRadius: '6px', color: 'var(--info)', fontSize: '14px', fontWeight: 700, padding: '8px 14px', cursor: 'pointer' },
+  select:   { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink)', fontSize: '14px', padding: '7px 10px' },
+  check:    { color: 'var(--ink)', fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px' },
+  buscador: { marginLeft: 'auto', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink)', fontSize: '14px', padding: '7px 10px', outline: 'none', width: '200px' },
+  btnAccion:{ background: 'none', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--info)', fontSize: '13px', padding: '6px 12px', cursor: 'pointer' },
+  btnCerrar:{ background: 'none', border: 'none', color: 'var(--ink-muted)', fontSize: '22px', cursor: 'pointer' },
   body:     { overflowY: 'auto', flex: 1 },
-  msg:      { color: '#8899aa', padding: '2rem', textAlign: 'center' },
+  msg:      { color: 'var(--ink-muted)', padding: '2rem', textAlign: 'center' },
   tabla:    { width: '100%', borderCollapse: 'collapse', fontSize: '14px' },
-  th:       { background: '#0d1a2a', color: '#4a7fa5', padding: '8px 14px', textAlign: 'left', fontSize: '11px', fontWeight: '700', letterSpacing: '.06em', textTransform: 'uppercase', borderBottom: '1px solid #243550', position: 'sticky', top: 0 },
-  td:       { color: '#c8d8e8', padding: '9px 14px', borderBottom: '1px solid #1a2a3a' },
-  pie:      { display: 'flex', gap: '16px', padding: '8px 20px', borderTop: '1px solid #243550', color: '#8899aa', fontSize: '12px', flexShrink: 0 },
+  th:       { background: 'var(--surface)', color: 'var(--ink-muted)', padding: '8px 14px', textAlign: 'left', fontSize: '11px', fontWeight: '700', letterSpacing: '.06em', textTransform: 'uppercase', borderBottom: '1px solid var(--line)', position: 'sticky', top: 0 },
+  td:       { color: 'var(--ink)', padding: '9px 14px', borderBottom: '1px solid var(--line-soft)' },
+  pie:      { display: 'flex', gap: '16px', padding: '8px 20px', borderTop: '1px solid var(--line)', color: 'var(--ink-muted)', fontSize: '12px', flexShrink: 0 },
 }

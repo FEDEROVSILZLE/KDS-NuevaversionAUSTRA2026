@@ -149,14 +149,14 @@ export default function DepositoPage() {
   }
 
   if (status === 'loading') return (
-    <div style={s.page}><p style={{ color: '#8899aa', margin: 'auto' }}>Cargando...</p></div>
+    <div style={s.page}><p style={{ color: 'var(--ink-muted)', margin: 'auto' }}>Cargando...</p></div>
   )
 
   return (
     <div style={s.page}>
 
       {toast && (
-        <div style={{ ...s.toast, background: toast.tipo === 'err' ? '#7f1d1d' : '#14532d', borderColor: toast.tipo === 'err' ? '#ef4444' : '#22c55e' }}>
+        <div style={{ ...s.toast, background: toast.tipo === 'err' ? 'var(--danger-bg)' : 'var(--ok-bg)', borderColor: toast.tipo === 'err' ? 'var(--danger)' : 'var(--ok)' }}>
           {toast.msg}
         </div>
       )}
@@ -214,7 +214,7 @@ export default function DepositoPage() {
               style={s.inputFecha}
             />
             <span style={s.fechaLabel}>
-              Pendientes hasta: <strong style={{ color: '#7dd3fc' }}>{fechaLegible(fechaSeleccionada)}</strong>
+              Pendientes hasta: <strong style={{ color: 'var(--info)' }}>{fechaLegible(fechaSeleccionada)}</strong>
             </span>
           </div>
 
@@ -229,7 +229,7 @@ export default function DepositoPage() {
           </div>
 
           {loading ? (
-            <div style={{ padding: '3rem', textAlign: 'center', color: '#8899aa' }}>Cargando pedidos...</div>
+            <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--ink-muted)' }}>Cargando pedidos...</div>
           ) : !datos ? null : (
             <>
               {/* ── TAB TOTAL ── */}
@@ -249,14 +249,14 @@ export default function DepositoPage() {
                       </thead>
                       <tbody>
                         {datos.total.length === 0 ? (
-                          <tr><td colSpan={5} style={{ ...s.td, textAlign: 'center', color: '#8899aa', padding: '2rem' }}>Sin pedidos pendientes para esta fecha</td></tr>
+                          <tr><td colSpan={5} style={{ ...s.td, textAlign: 'center', color: 'var(--ink-muted)', padding: '2rem' }}>Sin pedidos pendientes para esta fecha</td></tr>
                         ) : datos.total.map(item => (
                           <tr key={item.product_id}>
                             <td style={s.td}>{item.product_name}</td>
-                            <td style={{ ...s.td, fontSize: '11px', color: '#8899aa' }}>{item.sub_condition || '—'}</td>
-                            <td style={{ ...s.td, textAlign: 'center', fontWeight: '700', color: '#7dd3fc' }}>{item.total_requested}</td>
-                            <td style={{ ...s.td, textAlign: 'center', fontWeight: '700', color: '#4ade80' }}>{item.total_confirmed || '—'}</td>
-                            <td style={{ ...s.td, color: '#8899aa', fontSize: '12px' }}>{item.unit}</td>
+                            <td style={{ ...s.td, fontSize: '11px', color: 'var(--ink-muted)' }}>{item.sub_condition || '—'}</td>
+                            <td style={{ ...s.td, textAlign: 'center', fontWeight: '700', color: 'var(--info)' }}>{item.total_requested}</td>
+                            <td style={{ ...s.td, textAlign: 'center', fontWeight: '700', color: 'var(--ok)' }}>{item.total_confirmed || '—'}</td>
+                            <td style={{ ...s.td, color: 'var(--ink-muted)', fontSize: '12px' }}>{item.unit}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -269,7 +269,7 @@ export default function DepositoPage() {
               {tabActivo === 'sucursales' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                   {datos.por_sucursal.length === 0 ? (
-                    <p style={{ textAlign: 'center', color: '#8899aa', padding: '2rem' }}>Sin pedidos pendientes para esta fecha</p>
+                    <p style={{ textAlign: 'center', color: 'var(--ink-muted)', padding: '2rem' }}>Sin pedidos pendientes para esta fecha</p>
                   ) : (
                     <>
                       <div style={s.selectorSucursalBar}>
@@ -302,7 +302,7 @@ export default function DepositoPage() {
                           </div>
                           {pendientes.length > 0 && (
                             <button
-                              style={{ ...s.btnToggleAll, background: todosMarcados ? '#0d2518' : '#162236', borderColor: todosMarcados ? '#22c55e' : '#243550', color: todosMarcados ? '#22c55e' : '#7a9bb8' }}
+                              style={{ ...s.btnToggleAll, background: todosMarcados ? 'var(--ok-bg)' : 'var(--surface)', borderColor: todosMarcados ? 'var(--ok)' : 'var(--line)', color: todosMarcados ? 'var(--ok)' : 'var(--ink-2)' }}
                               onClick={() => toggleSucursal(suc, !todosMarcados)}
                             >
                               {todosMarcados ? '✓ Todo marcado' : 'Marcar todo'}
@@ -326,11 +326,11 @@ export default function DepositoPage() {
                               const cant         = cantidades[item.id] ?? item.requested_quantity
 
                               return (
-                                <tr key={item.id} style={{ background: estaListo || yaConfirmado ? '#0d2518' : 'transparent' }}>
-                                  <td style={{ ...s.td, textDecoration: yaConfirmado ? 'line-through' : 'none', color: yaConfirmado ? '#6b7280' : '#c8d8e8' }}>
+                                <tr key={item.id} style={{ background: estaListo || yaConfirmado ? 'var(--ok-bg)' : 'transparent' }}>
+                                  <td style={{ ...s.td, textDecoration: yaConfirmado ? 'line-through' : 'none', color: yaConfirmado ? 'var(--ink-muted)' : 'var(--ink)' }}>
                                     {item.product_name}
                                   </td>
-                                  <td style={{ ...s.td, textAlign: 'center', color: '#7dd3fc', fontWeight: '600' }}>
+                                  <td style={{ ...s.td, textAlign: 'center', color: 'var(--info)', fontWeight: '600' }}>
                                     {item.requested_quantity} {item.unit}
                                   </td>
                                   <td style={{ ...s.td, textAlign: 'center' }}>
@@ -339,16 +339,16 @@ export default function DepositoPage() {
                                       disabled={yaConfirmado}
                                       onChange={e => setCantidades(prev => ({ ...prev, [item.id]: Math.max(0, parseFloat(e.target.value) || 0) }))}
                                       onClick={e => e.target.select()}
-                                      style={{ ...s.inputCantidad, opacity: yaConfirmado ? 0.5 : 1, cursor: yaConfirmado ? 'not-allowed' : 'text', borderColor: Number(cant) !== item.requested_quantity ? '#f59e0b' : '#243550' }}
+                                      style={{ ...s.inputCantidad, opacity: yaConfirmado ? 0.5 : 1, cursor: yaConfirmado ? 'not-allowed' : 'text', borderColor: Number(cant) !== item.requested_quantity ? 'var(--warn)' : 'var(--line)' }}
                                     />
                                   </td>
                                   <td style={{ ...s.td, textAlign: 'center' }}>
                                     {yaConfirmado ? (
-                                      <span style={{ color: '#22c55e', fontWeight: '700', fontSize: '16px' }}>✓</span>
+                                      <span style={{ color: 'var(--ok)', fontWeight: '700', fontSize: '16px' }}>✓</span>
                                     ) : (
                                       <input type="checkbox" checked={estaListo}
                                         onChange={e => setListos(prev => ({ ...prev, [item.id]: e.target.checked }))}
-                                        style={{ width: '20px', height: '20px', cursor: 'pointer', accentColor: '#22c55e' }}
+                                        style={{ width: '20px', height: '20px', cursor: 'pointer', accentColor: 'var(--ok)' }}
                                       />
                                     )}
                                   </td>
@@ -383,42 +383,42 @@ export default function DepositoPage() {
 }
 
 const s = {
-  page:              { minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#0f1c2e', fontFamily: 'system-ui, sans-serif' },
-  header:            { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 24px', borderBottom: '1px solid #1e3050', background: '#0d1a2a', flexShrink: 0 },
-  logoBlanco:        { color: 'white', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
-  logoCyan:          { color: '#60a5fa', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
-  userLabel:         { color: '#8899aa', fontSize: '13px' },
-  btnSalir:          { background: 'none', border: '1px solid #243550', borderRadius: '5px', color: '#8899aa', fontSize: '12px', padding: '4px 10px', cursor: 'pointer' },
-  btnBack:           { background: 'none', border: '1px solid #243550', borderRadius: '6px', color: '#7a9bb8', fontSize: '13px', padding: '5px 12px', cursor: 'pointer' },
+  page:              { minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg)', fontFamily: 'var(--font-ui)' },
+  header:            { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 24px', borderBottom: '1px solid var(--surface-3)', background: 'var(--surface)', flexShrink: 0 },
+  logoBlanco:        { color: 'var(--ink)', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
+  logoCyan:          { color: 'var(--info)', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
+  userLabel:         { color: 'var(--ink-muted)', fontSize: '13px' },
+  btnSalir:          { background: 'none', border: '1px solid var(--line)', borderRadius: '5px', color: 'var(--ink-muted)', fontSize: '12px', padding: '4px 10px', cursor: 'pointer' },
+  btnBack:           { background: 'none', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink-2)', fontSize: '13px', padding: '5px 12px', cursor: 'pointer' },
   main:              { flex: 1, padding: '1.5rem 2rem', maxWidth: '1100px', width: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column' },
-  titulo:            { color: 'white', fontSize: '1.5rem', fontWeight: '700', textAlign: 'center' },
-  subtitulo:         { color: '#7a9bb8', fontSize: '14px', textAlign: 'center', marginBottom: '1rem' },
-  btnLanding:        { background: '#162236', border: '2px solid #60a5fa', borderRadius: '12px', color: 'white', fontSize: '15px', fontWeight: '700', padding: '2rem 2.5rem', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', minWidth: '200px' },
-  btnSub:            { color: '#8899aa', fontSize: '11px', fontWeight: '400' },
+  titulo:            { color: 'var(--ink)', fontSize: '1.5rem', fontWeight: '700', textAlign: 'center' },
+  subtitulo:         { color: 'var(--ink-2)', fontSize: '14px', textAlign: 'center', marginBottom: '1rem' },
+  btnLanding:        { background: 'var(--surface)', border: '2px solid var(--info)', borderRadius: '12px', color: 'var(--ink)', fontSize: '15px', fontWeight: '700', padding: '2rem 2.5rem', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', minWidth: '200px' },
+  btnSub:            { color: 'var(--ink-muted)', fontSize: '11px', fontWeight: '400' },
   // Selector de fecha
-  fechaBar:          { display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '1rem', flexWrap: 'wrap', padding: '10px 14px', background: '#0d1a2a', borderRadius: '8px', border: '1px solid #1e3050' },
-  btnFechaShortcut:  { background: '#162236', border: '1px solid #243550', borderRadius: '6px', color: '#7a9bb8', fontSize: '12px', fontWeight: '600', padding: '5px 14px', cursor: 'pointer' },
-  btnFechaActivo:    { background: '#1e3a5f', border: '1px solid #60a5fa', color: '#60a5fa' },
-  inputFecha:        { background: '#162236', border: '1px solid #243550', borderRadius: '6px', color: '#c8d8e8', fontSize: '13px', padding: '5px 10px', cursor: 'pointer', outline: 'none' },
-  fechaLabel:        { color: '#8899aa', fontSize: '12px', marginLeft: '4px' },
+  fechaBar:          { display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '1rem', flexWrap: 'wrap', padding: '10px 14px', background: 'var(--surface)', borderRadius: '8px', border: '1px solid var(--surface-3)' },
+  btnFechaShortcut:  { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink-2)', fontSize: '12px', fontWeight: '600', padding: '5px 14px', cursor: 'pointer' },
+  btnFechaActivo:    { background: 'var(--info-bg)', border: '1px solid var(--info)', color: 'var(--info)' },
+  inputFecha:        { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink)', fontSize: '13px', padding: '5px 10px', cursor: 'pointer', outline: 'none' },
+  fechaLabel:        { color: 'var(--ink-muted)', fontSize: '12px', marginLeft: '4px' },
   // Resto
-  tabs:              { display: 'flex', gap: '4px', marginBottom: '1rem', borderBottom: '1px solid #243550' },
-  tab:               { background: 'none', border: 'none', color: '#8899aa', fontSize: '14px', fontWeight: '600', padding: '8px 20px', cursor: 'pointer', borderBottom: '2px solid transparent' },
-  tabActivo:         { color: '#60a5fa', borderBottom: '2px solid #60a5fa' },
+  tabs:              { display: 'flex', gap: '4px', marginBottom: '1rem', borderBottom: '1px solid var(--line)' },
+  tab:               { background: 'none', border: 'none', color: 'var(--ink-muted)', fontSize: '14px', fontWeight: '600', padding: '8px 20px', cursor: 'pointer', borderBottom: '2px solid transparent' },
+  tabActivo:         { color: 'var(--info)', borderBottom: '2px solid var(--info)' },
   selectorSucursalBar:   { display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '4px' },
-  selectorSucursalLabel: { color: '#7a9bb8', fontSize: '12px', fontWeight: '600' },
-  selectSucursal:        { background: '#162236', border: '1px solid #243550', borderRadius: '6px', color: '#c8d8e8', fontSize: '13px', fontWeight: '600', padding: '6px 12px', cursor: 'pointer', outline: 'none', minWidth: '220px' },
+  selectorSucursalLabel: { color: 'var(--ink-2)', fontSize: '12px', fontWeight: '600' },
+  selectSucursal:        { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink)', fontSize: '13px', fontWeight: '600', padding: '6px 12px', cursor: 'pointer', outline: 'none', minWidth: '220px' },
   tabla:             { width: '100%', borderCollapse: 'collapse', fontSize: '13px' },
-  th:                { background: '#0f1c2e', color: '#4a7fa5', padding: '8px 12px', textAlign: 'left', fontSize: '11px', fontWeight: '700', letterSpacing: '.06em', textTransform: 'uppercase', borderBottom: '1px solid #243550', position: 'sticky', top: 0 },
-  td:                { color: '#c8d8e8', padding: '8px 12px', borderBottom: '1px solid #1a2a3a' },
-  inputCantidad:     { background: '#0f1c2e', border: '1px solid #243550', borderRadius: '5px', color: 'white', fontSize: '14px', fontWeight: '600', padding: '4px 6px', width: '80px', textAlign: 'center', outline: 'none' },
-  sucCard:           { background: '#162236', border: '1px solid #243550', borderRadius: '10px', overflow: 'hidden' },
-  sucHeader:         { display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', background: '#0f1c2e', borderBottom: '1px solid #243550' },
-  sucSigla:          { background: '#60a5fa', color: '#0f1c2e', fontWeight: '900', fontSize: '18px', padding: '4px 10px', borderRadius: '6px', letterSpacing: '1px' },
-  sucNombre:         { color: 'white', fontWeight: '700', fontSize: '14px' },
-  sucFecha:          { color: '#8899aa', fontSize: '11px' },
+  th:                { background: 'var(--bg)', color: 'var(--ink-muted)', padding: '8px 12px', textAlign: 'left', fontSize: '11px', fontWeight: '700', letterSpacing: '.06em', textTransform: 'uppercase', borderBottom: '1px solid var(--line)', position: 'sticky', top: 0 },
+  td:                { color: 'var(--ink)', padding: '8px 12px', borderBottom: '1px solid var(--line-soft)' },
+  inputCantidad:     { background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: '5px', color: 'var(--ink)', fontSize: '14px', fontWeight: '600', padding: '4px 6px', width: '80px', textAlign: 'center', outline: 'none' },
+  sucCard:           { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '10px', overflow: 'hidden' },
+  sucHeader:         { display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', background: 'var(--bg)', borderBottom: '1px solid var(--line)' },
+  sucSigla:          { background: 'var(--info)', color: 'var(--on-solid)', fontWeight: '900', fontSize: '18px', padding: '4px 10px', borderRadius: '6px', letterSpacing: '1px' },
+  sucNombre:         { color: 'var(--ink)', fontWeight: '700', fontSize: '14px' },
+  sucFecha:          { color: 'var(--ink-muted)', fontSize: '11px' },
   btnToggleAll:      { border: '1px solid', borderRadius: '6px', fontSize: '12px', fontWeight: '600', padding: '5px 12px', cursor: 'pointer' },
-  btnRecargar:       { background: 'none', border: '1px solid #243550', borderRadius: '7px', color: '#7a9bb8', fontSize: '13px', fontWeight: '600', padding: '10px 20px', cursor: 'pointer' },
-  btnConfirmar:      { background: '#22c55e', border: 'none', borderRadius: '7px', color: 'white', fontSize: '13px', fontWeight: '700', padding: '10px 24px', cursor: 'pointer' },
-  toast:             { position: 'fixed', bottom: '24px', right: '24px', border: '1px solid', borderRadius: '8px', color: 'white', fontSize: '13px', fontWeight: '600', padding: '12px 20px', zIndex: 200 },
+  btnRecargar:       { background: 'none', border: '1px solid var(--line)', borderRadius: '7px', color: 'var(--ink-2)', fontSize: '13px', fontWeight: '600', padding: '10px 20px', cursor: 'pointer' },
+  btnConfirmar:      { background: 'var(--ok)', border: 'none', borderRadius: '7px', color: 'var(--on-solid)', fontSize: '13px', fontWeight: '700', padding: '10px 24px', cursor: 'pointer' },
+  toast:             { position: 'fixed', bottom: '24px', right: '24px', border: '1px solid', borderRadius: '8px', color: 'var(--ink)', fontSize: '13px', fontWeight: '600', padding: '12px 20px', zIndex: 200 },
 }

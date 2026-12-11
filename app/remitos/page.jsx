@@ -244,17 +244,17 @@ export default function RemitosPage() {
   const soloImprimir = (suc) => imprimirRemito(suc, suc.items, fecha)
 
   if (status === 'loading') return (
-    <div style={s.page}><p style={{ color: '#8899aa', margin: 'auto' }}>Cargando...</p></div>
+    <div style={s.page}><p style={{ color: 'var(--ink-muted)', margin: 'auto' }}>Cargando...</p></div>
   )
 
   const esModoRetiro = modo === 'retiros'
 
   return (
-    <div style={{ ...s.page, background: esModoRetiro ? '#1a0a0a' : '#0f1c2e' }}>
+    <div style={{ ...s.page, background: esModoRetiro ? 'var(--danger-bg)' : 'var(--bg)' }}>
 
       {/* TOAST */}
       {toast && (
-        <div style={{ ...s.toast, background: toast.tipo === 'err' ? '#7f1d1d' : '#14532d', borderColor: toast.tipo === 'err' ? '#ef4444' : '#22c55e' }}>
+        <div style={{ ...s.toast, background: toast.tipo === 'err' ? 'var(--danger-bg)' : 'var(--ok-bg)', borderColor: toast.tipo === 'err' ? 'var(--danger)' : 'var(--ok)' }}>
           {toast.msg}
         </div>
       )}
@@ -266,7 +266,7 @@ export default function RemitosPage() {
             <button style={s.btnBack} onClick={() => { setVista('landing'); setModo('pedidos') }}>← Volver</button>
           )}
           <span style={s.logoBlanco}>AUSTRA</span>
-          <span style={{ ...s.logoCyan, color: esModoRetiro ? '#f87171' : '#e2e8f0' }}>REMITOS</span>
+          <span style={{ ...s.logoCyan, color: esModoRetiro ? 'var(--danger)' : 'var(--ink)' }}>REMITOS</span>
           {esModoRetiro && (
             <span style={s.retiroBadge}>MODO RETIRO</span>
           )}
@@ -275,7 +275,7 @@ export default function RemitosPage() {
         {/* Selector de fecha cuando está en una vista */}
         {vista !== 'landing' && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <label style={{ color: '#8899aa', fontSize: '12px' }}>Fecha:</label>
+            <label style={{ color: 'var(--ink-muted)', fontSize: '12px' }}>Fecha:</label>
             <input
               type="date"
               value={fecha}
@@ -304,7 +304,7 @@ export default function RemitosPage() {
               <span>Pedidos confirmados</span>
               <span style={s.btnSub}>Generar y despachar remitos</span>
             </button>
-            <button style={{ ...s.btnLanding, borderColor: '#f87171', background: '#1a0505' }} onClick={irARetiros}>
+            <button style={{ ...s.btnLanding, borderColor: 'var(--danger)', background: 'var(--danger-bg)' }} onClick={irARetiros}>
               <span style={{ fontSize: '2rem' }}>🔄</span>
               <span>Retiros express</span>
               <span style={s.btnSub}>Retiros sin pedido previo</span>
@@ -321,9 +321,9 @@ export default function RemitosPage() {
           </p>
 
           {loading ? (
-            <div style={{ padding: '3rem', textAlign: 'center', color: '#8899aa' }}>Cargando...</div>
+            <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--ink-muted)' }}>Cargando...</div>
           ) : datos.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '3rem', color: '#8899aa' }}>
+            <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--ink-muted)' }}>
               <p style={{ fontSize: '2rem', marginBottom: '1rem' }}>✓</p>
               <p>No hay pedidos listos para despachar en esta fecha</p>
             </div>
@@ -338,27 +338,27 @@ export default function RemitosPage() {
                     style={{
                       ...s.sucBtn,
                       borderColor: sucursalActiva?.branch_code === suc.branch_code
-                        ? '#e2e8f0' : '#243550',
+                        ? 'var(--surface-3)' : 'var(--line)',
                       background: sucursalActiva?.branch_code === suc.branch_code
-                        ? '#1e3050' : '#162236',
+                        ? 'var(--surface-3)' : 'var(--surface)',
                     }}
                     onClick={() => setSucActiva(suc)}
                   >
                     <div style={s.sucBtnSigla}>{sigla(suc.branch_name)}</div>
                     <div style={{ flex: 1, textAlign: 'left' }}>
-                      <div style={{ color: 'white', fontWeight: '700', fontSize: '13px' }}>
+                      <div style={{ color: 'var(--ink)', fontWeight: '700', fontSize: '13px' }}>
                         {suc.branch_name || suc.branch_code}
                       </div>
-                      <div style={{ color: '#8899aa', fontSize: '11px' }}>
+                      <div style={{ color: 'var(--ink-muted)', fontSize: '11px' }}>
                         {suc.items.length} item{suc.items.length !== 1 ? 's' : ''}
                         {suc.tiene_remito && (
-                          <span style={{ marginLeft: '6px', color: '#4ade80' }}>· Remito generado</span>
+                          <span style={{ marginLeft: '6px', color: 'var(--ok)' }}>· Remito generado</span>
                         )}
                       </div>
                     </div>
                     {suc.tiene_remito
-                      ? <span style={{ color: '#4ade80', fontSize: '16px' }}>✓</span>
-                      : <span style={{ color: '#fbbf24', fontSize: '12px' }}>Pendiente</span>
+                      ? <span style={{ color: 'var(--ok)', fontSize: '16px' }}>✓</span>
+                      : <span style={{ color: 'var(--warn-ink)', fontSize: '12px' }}>Pendiente</span>
                     }
                   </button>
                 ))}
@@ -369,10 +369,10 @@ export default function RemitosPage() {
                 <div style={s.detallePanel}>
                   <div style={s.detalleTitulo}>
                     <div>
-                      <div style={{ color: 'white', fontWeight: '700', fontSize: '15px' }}>
+                      <div style={{ color: 'var(--ink)', fontWeight: '700', fontSize: '15px' }}>
                         {sucursalActiva.branch_name || sucursalActiva.branch_code}
                       </div>
-                      <div style={{ color: '#8899aa', fontSize: '12px' }}>
+                      <div style={{ color: 'var(--ink-muted)', fontSize: '12px' }}>
                         Entrega: {fechaLegible(sucursalActiva.delivery_date)} · {sucursalActiva.order_number}
                       </div>
                     </div>
@@ -394,13 +394,13 @@ export default function RemitosPage() {
                       </thead>
                       <tbody>
                         {sucursalActiva.items.map((item, i) => (
-                          <tr key={item.id} style={{ background: i % 2 === 0 ? 'transparent' : '#0a1520' }}>
-                            <td style={{ ...s.td, color: '#8899aa', fontSize: '11px' }}>{item.codigo_tango || '—'}</td>
+                          <tr key={item.id} style={{ background: i % 2 === 0 ? 'transparent' : 'var(--surface)' }}>
+                            <td style={{ ...s.td, color: 'var(--ink-muted)', fontSize: '11px' }}>{item.codigo_tango || '—'}</td>
                             <td style={s.td}>{item.product_name}</td>
-                            <td style={{ ...s.td, textAlign: 'center', fontWeight: '700', color: '#7dd3fc' }}>
+                            <td style={{ ...s.td, textAlign: 'center', fontWeight: '700', color: 'var(--info)' }}>
                               {item.confirmed_quantity}
                             </td>
-                            <td style={{ ...s.td, color: '#8899aa', fontSize: '12px' }}>{item.unit}</td>
+                            <td style={{ ...s.td, color: 'var(--ink-muted)', fontSize: '12px' }}>{item.unit}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -441,7 +441,7 @@ export default function RemitosPage() {
                 </div>
               ) : (
                 <div style={{ ...s.detallePanel, alignItems: 'center', justifyContent: 'center' }}>
-                  <p style={{ color: '#8899aa', fontSize: '14px' }}>
+                  <p style={{ color: 'var(--ink-muted)', fontSize: '14px' }}>
                     Seleccioná una sucursal para ver el detalle
                   </p>
                 </div>
@@ -454,39 +454,39 @@ export default function RemitosPage() {
       {/* ══ RETIROS EXPRESS ══ */}
       {vista === 'retiros' && (
         <main style={s.main}>
-          <p style={{ ...s.subtitulo, color: '#fca5a5' }}>
+          <p style={{ ...s.subtitulo, color: 'var(--danger)' }}>
             Retiros express del día · {fechaLegible(fecha)}
           </p>
-          <p style={{ color: '#8899aa', fontSize: '12px', textAlign: 'center', marginBottom: '1.5rem' }}>
+          <p style={{ color: 'var(--ink-muted)', fontSize: '12px', textAlign: 'center', marginBottom: '1.5rem' }}>
             Los retiros los inician las sucursales desde su pantalla
           </p>
 
           {loading ? (
-            <div style={{ padding: '3rem', textAlign: 'center', color: '#8899aa' }}>Cargando...</div>
+            <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--ink-muted)' }}>Cargando...</div>
           ) : retiros.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '3rem', color: '#8899aa' }}>
+            <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--ink-muted)' }}>
               <p style={{ fontSize: '2rem', marginBottom: '1rem' }}>🔄</p>
               <p>Sin retiros express hoy</p>
             </div>
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               {retiros.map(retiro => (
-                <div key={retiro.id} style={{ ...s.sucCard, borderColor: '#991b1b' }}>
-                  <div style={{ ...s.sucHeader, background: '#1a0505' }}>
-                    <div style={{ ...s.sucSigla, background: '#f87171' }}>
+                <div key={retiro.id} style={{ ...s.sucCard, borderColor: 'var(--danger)' }}>
+                  <div style={{ ...s.sucHeader, background: 'var(--danger-bg)' }}>
+                    <div style={{ ...s.sucSigla, background: 'var(--danger)' }}>
                       {sigla(retiro.branch_code)}
                     </div>
                     <div style={{ flex: 1 }}>
-                      <div style={{ color: 'white', fontWeight: '700' }}>{retiro.branch_code}</div>
-                      <div style={{ color: '#8899aa', fontSize: '11px' }}>
+                      <div style={{ color: 'var(--ink)', fontWeight: '700' }}>{retiro.branch_code}</div>
+                      <div style={{ color: 'var(--ink-muted)', fontSize: '11px' }}>
                         {retiro.shipment_number} · {new Date(retiro.created_at).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}
                       </div>
                     </div>
                     <span style={{
                       fontSize: '11px', fontWeight: '600', padding: '3px 10px',
                       borderRadius: '10px',
-                      background: retiro.status === 'DELIVERED' ? '#0d2518' : '#1a2a3a',
-                      color:      retiro.status === 'DELIVERED' ? '#4ade80' : '#7dd3fc',
+                      background: retiro.status === 'DELIVERED' ? 'var(--ok-bg)' : 'var(--line-soft)',
+                      color:      retiro.status === 'DELIVERED' ? 'var(--ok)' : 'var(--info)',
                     }}>
                       {retiro.status}
                     </span>
@@ -502,9 +502,9 @@ export default function RemitosPage() {
                     <tbody>
                       {retiro.items.map((item, i) => (
                         <tr key={i}>
-                          <td style={{ ...s.td, color: '#8899aa', fontSize: '11px' }}>{item.codigo_tango || '—'}</td>
+                          <td style={{ ...s.td, color: 'var(--ink-muted)', fontSize: '11px' }}>{item.codigo_tango || '—'}</td>
                           <td style={s.td}>{item.product_name}</td>
-                          <td style={{ ...s.td, textAlign: 'center', fontWeight: '700', color: '#7dd3fc' }}>
+                          <td style={{ ...s.td, textAlign: 'center', fontWeight: '700', color: 'var(--info)' }}>
                             {item.quantity_shipped} {item.unit}
                           </td>
                         </tr>
@@ -523,42 +523,42 @@ export default function RemitosPage() {
 
 // ─── Estilos ──────────────────────────────────────────────────────────────────
 const s = {
-  page:         { minHeight: '100vh', display: 'flex', flexDirection: 'column', fontFamily: 'system-ui, sans-serif', transition: 'background .3s' },
-  header:       { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 24px', borderBottom: '1px solid #1e3050', background: '#0d1a2a', flexShrink: 0, gap: '12px' },
-  logoBlanco:   { color: 'white', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
+  page:         { minHeight: '100vh', display: 'flex', flexDirection: 'column', fontFamily: 'var(--font-ui)', transition: 'background .3s' },
+  header:       { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 24px', borderBottom: '1px solid var(--surface-3)', background: 'var(--surface)', flexShrink: 0, gap: '12px' },
+  logoBlanco:   { color: 'var(--ink)', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
   logoCyan:     { fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
-  retiroBadge:  { background: '#7f1d1d', color: '#fca5a5', fontSize: '10px', fontWeight: '700', padding: '2px 8px', borderRadius: '4px', border: '1px solid #dc2626' },
-  userLabel:    { color: '#8899aa', fontSize: '13px' },
-  btnSalir:     { background: 'none', border: '1px solid #243550', borderRadius: '5px', color: '#8899aa', fontSize: '12px', padding: '4px 10px', cursor: 'pointer' },
-  btnBack:      { background: 'none', border: '1px solid #243550', borderRadius: '6px', color: '#7a9bb8', fontSize: '13px', padding: '5px 12px', cursor: 'pointer' },
-  inputFecha:   { background: '#162236', border: '1px solid #243550', borderRadius: '6px', color: 'white', fontSize: '13px', padding: '5px 10px', cursor: 'pointer' },
-  btnRecargar:  { background: 'none', border: '1px solid #243550', borderRadius: '6px', color: '#7a9bb8', fontSize: '14px', padding: '4px 8px', cursor: 'pointer' },
+  retiroBadge:  { background: 'var(--danger-bg)', color: 'var(--danger)', fontSize: '10px', fontWeight: '700', padding: '2px 8px', borderRadius: '4px', border: '1px solid var(--danger)' },
+  userLabel:    { color: 'var(--ink-muted)', fontSize: '13px' },
+  btnSalir:     { background: 'none', border: '1px solid var(--line)', borderRadius: '5px', color: 'var(--ink-muted)', fontSize: '12px', padding: '4px 10px', cursor: 'pointer' },
+  btnBack:      { background: 'none', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink-2)', fontSize: '13px', padding: '5px 12px', cursor: 'pointer' },
+  inputFecha:   { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink)', fontSize: '13px', padding: '5px 10px', cursor: 'pointer' },
+  btnRecargar:  { background: 'none', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink-2)', fontSize: '14px', padding: '4px 8px', cursor: 'pointer' },
   main:         { flex: 1, padding: '1.5rem 2rem', maxWidth: '1200px', width: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column' },
-  titulo:       { color: 'white', fontSize: '1.5rem', fontWeight: '700', textAlign: 'center' },
-  subtitulo:    { color: '#7a9bb8', fontSize: '14px', textAlign: 'center', marginBottom: '1rem' },
-  btnLanding:   { background: '#162236', border: '2px solid #e2e8f0', borderRadius: '12px', color: 'white', fontSize: '15px', fontWeight: '700', padding: '2rem 2.5rem', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', minWidth: '220px' },
-  btnSub:       { color: '#8899aa', fontSize: '11px', fontWeight: '400' },
+  titulo:       { color: 'var(--ink)', fontSize: '1.5rem', fontWeight: '700', textAlign: 'center' },
+  subtitulo:    { color: 'var(--ink-2)', fontSize: '14px', textAlign: 'center', marginBottom: '1rem' },
+  btnLanding:   { background: 'var(--surface)', border: '2px solid var(--surface-3)', borderRadius: '12px', color: 'var(--ink)', fontSize: '15px', fontWeight: '700', padding: '2rem 2.5rem', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', minWidth: '220px' },
+  btnSub:       { color: 'var(--ink-muted)', fontSize: '11px', fontWeight: '400' },
 
   listaSuc:     { display: 'flex', flexDirection: 'column', gap: '8px', width: '280px', flexShrink: 0, overflowY: 'auto', maxHeight: 'calc(100vh - 200px)' },
   sucBtn:       { display: 'flex', alignItems: 'center', gap: '10px', border: '1px solid', borderRadius: '10px', padding: '10px 14px', cursor: 'pointer', transition: 'all .15s' },
-  sucBtnSigla:  { background: '#e2e8f0', color: '#0f1c2e', fontWeight: '900', fontSize: '14px', padding: '3px 8px', borderRadius: '5px', letterSpacing: '1px', flexShrink: 0 },
+  sucBtnSigla:  { background: 'var(--surface-3)', color: 'var(--ink)', fontWeight: '900', fontSize: '14px', padding: '3px 8px', borderRadius: '5px', letterSpacing: '1px', flexShrink: 0 },
 
-  detallePanel: { flex: 1, background: '#162236', border: '1px solid #243550', borderRadius: '10px', display: 'flex', flexDirection: 'column', overflow: 'hidden' },
-  detalleTitulo:{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', background: '#0f1c2e', borderBottom: '1px solid #243550', flexShrink: 0 },
-  remitoNumBadge:{ background: '#0d2518', color: '#4ade80', fontSize: '11px', fontWeight: '700', padding: '3px 10px', borderRadius: '6px', border: '1px solid #166534' },
-  detalleAcciones:{ display: 'flex', gap: '10px', justifyContent: 'flex-end', padding: '12px 16px', borderTop: '1px solid #243550', flexShrink: 0 },
+  detallePanel: { flex: 1, background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '10px', display: 'flex', flexDirection: 'column', overflow: 'hidden' },
+  detalleTitulo:{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', background: 'var(--bg)', borderBottom: '1px solid var(--line)', flexShrink: 0 },
+  remitoNumBadge:{ background: 'var(--ok-bg)', color: 'var(--ok)', fontSize: '11px', fontWeight: '700', padding: '3px 10px', borderRadius: '6px', border: '1px solid var(--ok)' },
+  detalleAcciones:{ display: 'flex', gap: '10px', justifyContent: 'flex-end', padding: '12px 16px', borderTop: '1px solid var(--line)', flexShrink: 0 },
 
-  btnAfip:      { background: 'none', border: '1px solid #374151', borderRadius: '7px', color: '#6b7280', fontSize: '12px', padding: '8px 16px', cursor: 'not-allowed' },
-  btnImprimir:  { background: 'none', border: '1px solid #243550', borderRadius: '7px', color: '#7a9bb8', fontSize: '13px', fontWeight: '600', padding: '8px 18px', cursor: 'pointer' },
-  btnGenerar:   { background: '#e2e8f0', border: 'none', borderRadius: '7px', color: '#0f1c2e', fontSize: '13px', fontWeight: '700', padding: '8px 20px' },
+  btnAfip:      { background: 'none', border: '1px solid var(--ink-muted)', borderRadius: '7px', color: 'var(--ink-muted)', fontSize: '12px', padding: '8px 16px', cursor: 'not-allowed' },
+  btnImprimir:  { background: 'none', border: '1px solid var(--line)', borderRadius: '7px', color: 'var(--ink-2)', fontSize: '13px', fontWeight: '600', padding: '8px 18px', cursor: 'pointer' },
+  btnGenerar:   { background: 'var(--ink)', border: 'none', borderRadius: '7px', color: 'var(--on-solid)', fontSize: '13px', fontWeight: '700', padding: '8px 20px' },
 
   tabla:        { width: '100%', borderCollapse: 'collapse', fontSize: '13px' },
-  th:           { background: '#0f1c2e', color: '#4a7fa5', padding: '8px 12px', textAlign: 'left', fontSize: '11px', fontWeight: '700', letterSpacing: '.06em', textTransform: 'uppercase', borderBottom: '1px solid #243550' },
-  td:           { color: '#c8d8e8', padding: '8px 12px', borderBottom: '1px solid #1a2a3a' },
+  th:           { background: 'var(--bg)', color: 'var(--ink-muted)', padding: '8px 12px', textAlign: 'left', fontSize: '11px', fontWeight: '700', letterSpacing: '.06em', textTransform: 'uppercase', borderBottom: '1px solid var(--line)' },
+  td:           { color: 'var(--ink)', padding: '8px 12px', borderBottom: '1px solid var(--line-soft)' },
 
-  sucCard:      { background: '#162236', border: '1px solid', borderRadius: '10px', overflow: 'hidden' },
-  sucHeader:    { display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', borderBottom: '1px solid #243550' },
-  sucSigla:     { color: '#0f1c2e', fontWeight: '900', fontSize: '18px', padding: '4px 10px', borderRadius: '6px', letterSpacing: '1px' },
+  sucCard:      { background: 'var(--surface)', border: '1px solid', borderRadius: '10px', overflow: 'hidden' },
+  sucHeader:    { display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', borderBottom: '1px solid var(--line)' },
+  sucSigla:     { color: 'var(--ink)', fontWeight: '900', fontSize: '18px', padding: '4px 10px', borderRadius: '6px', letterSpacing: '1px' },
 
-  toast:        { position: 'fixed', bottom: '24px', right: '24px', border: '1px solid', borderRadius: '8px', color: 'white', fontSize: '13px', fontWeight: '600', padding: '12px 20px', zIndex: 200 },
+  toast:        { position: 'fixed', bottom: '24px', right: '24px', border: '1px solid', borderRadius: '8px', color: 'var(--ink)', fontSize: '13px', fontWeight: '600', padding: '12px 20px', zIndex: 200 },
 }

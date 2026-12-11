@@ -74,7 +74,7 @@ function ModalFraccionar({ lote, onConfirmar, onCerrar }) {
             <div style={m.resumen}>
               <div style={m.resumenItem}>
                 <span style={m.resumenLabel}>Porciones</span>
-                <span style={{ ...m.resumenValor, color: '#4ade80' }}>{porciones}</span>
+                <span style={{ ...m.resumenValor, color: 'var(--ok)' }}>{porciones}</span>
               </div>
               <div style={m.resumenItem}>
                 <span style={m.resumenLabel}>Kg usado</span>
@@ -82,7 +82,7 @@ function ModalFraccionar({ lote, onConfirmar, onCerrar }) {
               </div>
               <div style={m.resumenItem}>
                 <span style={m.resumenLabel}>Resto bulk</span>
-                <span style={{ ...m.resumenValor, color: kgResto > 0.001 ? '#fbbf24' : '#4ade80' }}>
+                <span style={{ ...m.resumenValor, color: kgResto > 0.001 ? 'var(--warn-ink)' : 'var(--ok)' }}>
                   {kgResto.toFixed(3)}
                 </span>
               </div>
@@ -90,7 +90,7 @@ function ModalFraccionar({ lote, onConfirmar, onCerrar }) {
           )}
 
           {!lote.fraction_weight_kg && (
-            <p style={{ color: '#f87171', fontSize: '13px', marginBottom: '1rem' }}>
+            <p style={{ color: 'var(--danger)', fontSize: '13px', marginBottom: '1rem' }}>
               Este producto no tiene peso de porción definido. Configuralo en la DB antes de fraccionar.
             </p>
           )}
@@ -278,7 +278,7 @@ export default function FraccionadoPage() {
   }
 
   if (status === 'loading') return (
-    <div style={s.page}><p style={{ color: '#8899aa', margin: 'auto' }}>Cargando...</p></div>
+    <div style={s.page}><p style={{ color: 'var(--ink-muted)', margin: 'auto' }}>Cargando...</p></div>
   )
 
   const todosItems  = datos?.por_sucursal?.flatMap(s => s.items) || []
@@ -291,7 +291,7 @@ export default function FraccionadoPage() {
 
       {/* TOAST */}
       {toast && (
-        <div style={{ ...s.toast, background: toast.tipo === 'err' ? '#7f1d1d' : '#14532d', borderColor: toast.tipo === 'err' ? '#ef4444' : '#22c55e' }}>
+        <div style={{ ...s.toast, background: toast.tipo === 'err' ? 'var(--danger-bg)' : 'var(--ok-bg)', borderColor: toast.tipo === 'err' ? 'var(--danger)' : 'var(--ok)' }}>
           {toast.msg}
         </div>
       )}
@@ -317,20 +317,20 @@ export default function FraccionadoPage() {
 
         {vista === 'pedidos' && datos && (
           <div style={s.progreso}>
-            <span style={{ ...s.progresoBadge, background: '#1a2a3a', color: '#7dd3fc' }}>
+            <span style={{ ...s.progresoBadge, background: 'var(--line-soft)', color: 'var(--info)' }}>
               {pendientes} pendiente{pendientes !== 1 ? 's' : ''}
             </span>
-            <span style={{ ...s.progresoBadge, background: '#1a2a1a', color: '#fbbf24' }}>
+            <span style={{ ...s.progresoBadge, background: 'var(--ok-bg)', color: 'var(--warn-ink)' }}>
               {enProceso} en proceso
             </span>
-            <span style={{ ...s.progresoBadge, background: '#0d2518', color: '#4ade80' }}>
+            <span style={{ ...s.progresoBadge, background: 'var(--ok-bg)', color: 'var(--ok)' }}>
               {confirmados} listo{confirmados !== 1 ? 's' : ''}
             </span>
           </div>
         )}
 
         {vista === 'bulk' && (
-          <span style={{ color: '#8899aa', fontSize: '13px' }}>
+          <span style={{ color: 'var(--ink-muted)', fontSize: '13px' }}>
             {lotesBulk.length} lote{lotesBulk.length !== 1 ? 's' : ''} pendiente{lotesBulk.length !== 1 ? 's' : ''}
           </span>
         )}
@@ -351,7 +351,7 @@ export default function FraccionadoPage() {
               <span>Pedidos del día</span>
               <span style={s.btnSub}>Pedidos de sucursales</span>
             </button>
-            <button style={{ ...s.btnLanding, borderColor: '#f59e0b' }} onClick={irABulk}>
+            <button style={{ ...s.btnLanding, borderColor: 'var(--warn)' }} onClick={irABulk}>
               <span style={{ fontSize: '2rem' }}>🏭</span>
               <span>Bulk pendiente</span>
               <span style={s.btnSub}>Fraccionar de Cocina</span>
@@ -359,7 +359,7 @@ export default function FraccionadoPage() {
                 <span style={s.badgeBulk}>{lotesBulk.length}</span>
               )}
             </button>
-            <button style={{ ...s.btnLanding, borderColor: '#a855f7' }} onClick={() => setVista('produccion')}>
+            <button style={{ ...s.btnLanding, borderColor: 'var(--extra)' }} onClick={() => setVista('produccion')}>
               <span style={{ fontSize: '2rem' }}>📝</span>
               <span>Producción del día</span>
               <span style={s.btnSub}>Cargar insumos y producido</span>
@@ -384,7 +384,7 @@ export default function FraccionadoPage() {
           </div>
 
           {loading ? (
-            <div style={{ padding: '3rem', textAlign: 'center', color: '#8899aa' }}>Cargando...</div>
+            <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--ink-muted)' }}>Cargando...</div>
           ) : !datos ? null : (
             <>
               {/* TAB TOTAL */}
@@ -401,13 +401,13 @@ export default function FraccionadoPage() {
                     </thead>
                     <tbody>
                       {datos.total.length === 0 ? (
-                        <tr><td colSpan={4} style={{ ...s.td, textAlign: 'center', color: '#8899aa', padding: '2rem' }}>Sin pedidos</td></tr>
+                        <tr><td colSpan={4} style={{ ...s.td, textAlign: 'center', color: 'var(--ink-muted)', padding: '2rem' }}>Sin pedidos</td></tr>
                       ) : datos.total.map(item => (
                         <tr key={item.product_id}>
                           <td style={s.td}>{item.product_name}</td>
-                          <td style={{ ...s.td, textAlign: 'center', fontWeight: '700', color: '#7dd3fc' }}>{item.total_requested}</td>
-                          <td style={{ ...s.td, textAlign: 'center', fontWeight: '700', color: '#4ade80' }}>{item.total_confirmed || '—'}</td>
-                          <td style={{ ...s.td, color: '#8899aa', fontSize: '12px' }}>{item.unit}</td>
+                          <td style={{ ...s.td, textAlign: 'center', fontWeight: '700', color: 'var(--info)' }}>{item.total_requested}</td>
+                          <td style={{ ...s.td, textAlign: 'center', fontWeight: '700', color: 'var(--ok)' }}>{item.total_confirmed || '—'}</td>
+                          <td style={{ ...s.td, color: 'var(--ink-muted)', fontSize: '12px' }}>{item.unit}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -419,7 +419,7 @@ export default function FraccionadoPage() {
               {tabActivo === 'sucursales' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                   {datos.por_sucursal.length === 0 ? (
-                    <p style={{ textAlign: 'center', color: '#8899aa', padding: '2rem' }}>Sin pedidos</p>
+                    <p style={{ textAlign: 'center', color: 'var(--ink-muted)', padding: '2rem' }}>Sin pedidos</p>
                   ) : datos.por_sucursal.map(suc => {
                     const itemsPend   = suc.items.filter(i => i.item_status !== 'READY_FOR_PICKUP')
                     const todosMarcados = itemsPend.length > 0 &&
@@ -435,7 +435,7 @@ export default function FraccionadoPage() {
                           </div>
                           {itemsPend.length > 0 && (
                             <button
-                              style={{ ...s.btnToggleAll, background: todosMarcados ? '#0d2518' : '#162236', borderColor: todosMarcados ? '#22c55e' : '#243550', color: todosMarcados ? '#22c55e' : '#7a9bb8' }}
+                              style={{ ...s.btnToggleAll, background: todosMarcados ? 'var(--ok-bg)' : 'var(--surface)', borderColor: todosMarcados ? 'var(--ok)' : 'var(--line)', color: todosMarcados ? 'var(--ok)' : 'var(--ink-2)' }}
                               onClick={() => toggleSucursal(suc, !todosMarcados)}
                             >
                               {todosMarcados ? '✓ Todo' : 'Marcar todo'}
@@ -457,11 +457,11 @@ export default function FraccionadoPage() {
                               const enProc   = item.item_status === 'IN_PRODUCTION'
                               const cant     = cantidades[item.id] ?? item.requested_quantity
                               return (
-                                <tr key={item.id} style={{ background: yaConf ? '#0d2518' : enProc ? '#1a2a0a' : 'transparent' }}>
-                                  <td style={{ ...s.td, textDecoration: yaConf ? 'line-through' : 'none', color: yaConf ? '#6b7280' : '#c8d8e8' }}>
+                                <tr key={item.id} style={{ background: yaConf ? 'var(--ok-bg)' : enProc ? 'var(--ok-bg)' : 'transparent' }}>
+                                  <td style={{ ...s.td, textDecoration: yaConf ? 'line-through' : 'none', color: yaConf ? 'var(--ink-muted)' : 'var(--ink)' }}>
                                     {item.product_name}
                                   </td>
-                                  <td style={{ ...s.td, textAlign: 'center', color: '#7dd3fc', fontWeight: '600' }}>
+                                  <td style={{ ...s.td, textAlign: 'center', color: 'var(--info)', fontWeight: '600' }}>
                                     {item.requested_quantity} {item.unit}
                                   </td>
                                   <td style={{ ...s.td, textAlign: 'center' }}>
@@ -469,16 +469,16 @@ export default function FraccionadoPage() {
                                       type="number" min="0" value={cant} disabled={yaConf}
                                       onChange={e => cambiarCantidad(item, e.target.value)}
                                       onClick={e => e.target.select()}
-                                      style={{ ...s.inputCantidad, opacity: yaConf ? 0.5 : 1, cursor: yaConf ? 'not-allowed' : 'text', borderColor: Number(cant) !== item.requested_quantity ? '#f59e0b' : '#243550' }}
+                                      style={{ ...s.inputCantidad, opacity: yaConf ? 0.5 : 1, cursor: yaConf ? 'not-allowed' : 'text', borderColor: Number(cant) !== item.requested_quantity ? 'var(--warn)' : 'var(--line)' }}
                                     />
                                   </td>
                                   <td style={{ ...s.td, textAlign: 'center' }}>
                                     {yaConf ? (
-                                      <span style={{ color: '#4ade80', fontWeight: '700', fontSize: '16px' }}>✓</span>
+                                      <span style={{ color: 'var(--ok)', fontWeight: '700', fontSize: '16px' }}>✓</span>
                                     ) : (
                                       <input type="checkbox" checked={enProc}
                                         onChange={e => toggleMarcado(item, e.target.checked)}
-                                        style={{ width: '20px', height: '20px', cursor: 'pointer', accentColor: '#22c55e' }}
+                                        style={{ width: '20px', height: '20px', cursor: 'pointer', accentColor: 'var(--ok)' }}
                                       />
                                     )}
                                   </td>
@@ -511,14 +511,14 @@ export default function FraccionadoPage() {
       {vista === 'bulk' && (
         <main style={s.main}>
           <p style={s.subtitulo}>Lotes bulk de Cocina pendientes de fraccionar</p>
-          <p style={{ color: '#8899aa', fontSize: '12px', textAlign: 'center', marginBottom: '1.5rem' }}>
+          <p style={{ color: 'var(--ink-muted)', fontSize: '12px', textAlign: 'center', marginBottom: '1.5rem' }}>
             Ordenados por fecha de vencimiento. Fraccionar primero los más próximos a vencer.
           </p>
 
           {loadingBulk ? (
-            <div style={{ padding: '3rem', textAlign: 'center', color: '#8899aa' }}>Cargando...</div>
+            <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--ink-muted)' }}>Cargando...</div>
           ) : lotesBulk.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '3rem', color: '#8899aa' }}>
+            <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--ink-muted)' }}>
               <p style={{ fontSize: '2rem', marginBottom: '1rem' }}>✓</p>
               <p>No hay bulk pendiente de fraccionar</p>
             </div>
@@ -527,21 +527,21 @@ export default function FraccionadoPage() {
               {lotesBulk.map(lote => (
                 <div key={lote.id} style={{
                   ...s.loteCard,
-                  borderColor: lote.dias_restantes <= 1 ? '#ef4444' :
-                               lote.dias_restantes <= 2 ? '#f59e0b' : '#243550',
+                  borderColor: lote.dias_restantes <= 1 ? 'var(--danger)' :
+                               lote.dias_restantes <= 2 ? 'var(--warn)' : 'var(--line)',
                 }}>
                   <div style={s.loteInfo}>
                     <div style={s.loteNombre}>{lote.product_name}</div>
                     <div style={s.loteDatos}>
-                      <span style={{ color: '#7dd3fc', fontWeight: '700' }}>{lote.quantity_kg} {lote.unit}</span>
-                      <span style={{ color: '#8899aa' }}>·</span>
+                      <span style={{ color: 'var(--info)', fontWeight: '700' }}>{lote.quantity_kg} {lote.unit}</span>
+                      <span style={{ color: 'var(--ink-muted)' }}>·</span>
                       <span>Porción: {lote.fraction_weight_kg ?? '—'} {lote.unit}</span>
-                      <span style={{ color: '#8899aa' }}>·</span>
+                      <span style={{ color: 'var(--ink-muted)' }}>·</span>
                       <span>{lote.porciones_posibles ?? '—'} porciones posibles</span>
-                      <span style={{ color: '#8899aa' }}>·</span>
+                      <span style={{ color: 'var(--ink-muted)' }}>·</span>
                       <span style={{
-                        color: lote.dias_restantes <= 1 ? '#ef4444' :
-                               lote.dias_restantes <= 2 ? '#fbbf24' : '#4ade80',
+                        color: lote.dias_restantes <= 1 ? 'var(--danger)' :
+                               lote.dias_restantes <= 2 ? 'var(--warn-ink)' : 'var(--ok)',
                         fontWeight: '600',
                       }}>
                         {lote.dias_restantes === 0 ? 'Vence HOY' :
@@ -572,61 +572,61 @@ export default function FraccionadoPage() {
 
 // ─── Estilos modal ────────────────────────────────────────────────────────────
 const m = {
-  overlay:      { position: 'fixed', inset: 0, background: 'rgba(0,0,0,.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: '1rem' },
-  modal:        { background: '#162236', border: '1px solid #243550', borderRadius: '12px', width: '100%', maxWidth: '500px', display: 'flex', flexDirection: 'column', overflow: 'hidden' },
-  header:       { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', padding: '1.25rem', borderBottom: '1px solid #243550' },
-  titulo:       { color: 'white', fontSize: '1rem', fontWeight: '700', margin: 0 },
-  subtitulo:    { color: '#8899aa', fontSize: '12px', marginTop: '4px' },
-  btnClose:     { background: 'none', border: 'none', color: '#8899aa', fontSize: '18px', cursor: 'pointer' },
+  overlay:      { position: 'fixed', inset: 0, background: 'rgba(28,28,26,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: '1rem' },
+  modal:        { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '12px', width: '100%', maxWidth: '500px', display: 'flex', flexDirection: 'column', overflow: 'hidden' },
+  header:       { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', padding: '1.25rem', borderBottom: '1px solid var(--line)' },
+  titulo:       { color: 'var(--ink)', fontSize: '1rem', fontWeight: '700', margin: 0 },
+  subtitulo:    { color: 'var(--ink-muted)', fontSize: '12px', marginTop: '4px' },
+  btnClose:     { background: 'none', border: 'none', color: 'var(--ink-muted)', fontSize: '18px', cursor: 'pointer' },
   body:         { padding: '1.25rem' },
-  label:        { color: '#7a9bb8', fontSize: '12px', fontWeight: '600', display: 'block', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '.04em' },
-  input:        { background: '#0f1c2e', border: '1px solid #243550', borderRadius: '6px', color: 'white', fontSize: '18px', fontWeight: '700', padding: '8px 12px', width: '120px', textAlign: 'center', outline: 'none' },
-  btnTodo:      { background: 'none', border: '1px solid #243550', borderRadius: '6px', color: '#7a9bb8', fontSize: '12px', padding: '6px 12px', cursor: 'pointer' },
-  resumen:      { display: 'flex', gap: '12px', background: '#0f1c2e', borderRadius: '8px', padding: '12px' },
+  label:        { color: 'var(--ink-2)', fontSize: '12px', fontWeight: '600', display: 'block', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '.04em' },
+  input:        { background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink)', fontSize: '18px', fontWeight: '700', padding: '8px 12px', width: '120px', textAlign: 'center', outline: 'none' },
+  btnTodo:      { background: 'none', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink-2)', fontSize: '12px', padding: '6px 12px', cursor: 'pointer' },
+  resumen:      { display: 'flex', gap: '12px', background: 'var(--bg)', borderRadius: '8px', padding: '12px' },
   resumenItem:  { flex: 1, textAlign: 'center' },
-  resumenLabel: { color: '#8899aa', fontSize: '11px', display: 'block', marginBottom: '4px', textTransform: 'uppercase' },
-  resumenValor: { color: 'white', fontSize: '20px', fontWeight: '700' },
-  footer:       { padding: '1rem 1.25rem', borderTop: '1px solid #243550', display: 'flex', justifyContent: 'flex-end', gap: '8px' },
-  btnCancelar:  { background: 'none', border: '1px solid #243550', borderRadius: '6px', color: '#7a9bb8', fontSize: '13px', padding: '8px 16px', cursor: 'pointer' },
-  btnConfirmar: { background: '#22c55e', border: 'none', borderRadius: '6px', color: 'white', fontSize: '13px', fontWeight: '700', padding: '8px 20px' },
+  resumenLabel: { color: 'var(--ink-muted)', fontSize: '11px', display: 'block', marginBottom: '4px', textTransform: 'uppercase' },
+  resumenValor: { color: 'var(--ink)', fontSize: '20px', fontWeight: '700' },
+  footer:       { padding: '1rem 1.25rem', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end', gap: '8px' },
+  btnCancelar:  { background: 'none', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink-2)', fontSize: '13px', padding: '8px 16px', cursor: 'pointer' },
+  btnConfirmar: { background: 'var(--ok)', border: 'none', borderRadius: '6px', color: 'var(--on-solid)', fontSize: '13px', fontWeight: '700', padding: '8px 20px' },
 }
 
 // ─── Estilos página ───────────────────────────────────────────────────────────
 const s = {
-  page:         { minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#0f1c2e', fontFamily: 'system-ui, sans-serif' },
-  header:       { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 24px', borderBottom: '1px solid #1e3050', background: '#0d1a2a', flexShrink: 0, gap: '12px' },
-  logoBlanco:   { color: 'white', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
-  logoCyan:     { color: '#34d399', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
-  userLabel:    { color: '#8899aa', fontSize: '13px' },
-  btnSalir:     { background: 'none', border: '1px solid #243550', borderRadius: '5px', color: '#8899aa', fontSize: '12px', padding: '4px 10px', cursor: 'pointer' },
-  btnBack:      { background: 'none', border: '1px solid #243550', borderRadius: '6px', color: '#7a9bb8', fontSize: '13px', padding: '5px 12px', cursor: 'pointer' },
+  page:         { minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg)', fontFamily: 'var(--font-ui)' },
+  header:       { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 24px', borderBottom: '1px solid var(--surface-3)', background: 'var(--surface)', flexShrink: 0, gap: '12px' },
+  logoBlanco:   { color: 'var(--ink)', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
+  logoCyan:     { color: 'var(--ok)', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
+  userLabel:    { color: 'var(--ink-muted)', fontSize: '13px' },
+  btnSalir:     { background: 'none', border: '1px solid var(--line)', borderRadius: '5px', color: 'var(--ink-muted)', fontSize: '12px', padding: '4px 10px', cursor: 'pointer' },
+  btnBack:      { background: 'none', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink-2)', fontSize: '13px', padding: '5px 12px', cursor: 'pointer' },
   progreso:     { display: 'flex', gap: '8px', flexWrap: 'wrap' },
   progresoBadge:{ fontSize: '11px', fontWeight: '600', padding: '3px 10px', borderRadius: '10px' },
   main:         { flex: 1, padding: '1.5rem 2rem', maxWidth: '1100px', width: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column' },
-  titulo:       { color: 'white', fontSize: '1.5rem', fontWeight: '700', textAlign: 'center' },
-  subtitulo:    { color: '#7a9bb8', fontSize: '14px', textAlign: 'center', marginBottom: '1rem' },
-  btnLanding:   { background: '#162236', border: '2px solid #34d399', borderRadius: '12px', color: 'white', fontSize: '15px', fontWeight: '700', padding: '2rem 2.5rem', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', minWidth: '200px', position: 'relative' },
-  btnSub:       { color: '#8899aa', fontSize: '11px', fontWeight: '400' },
-  badgeBulk:    { position: 'absolute', top: '8px', right: '8px', background: '#f59e0b', color: '#0f1c2e', fontSize: '11px', fontWeight: '700', borderRadius: '50%', width: '20px', height: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center' },
-  tabs:         { display: 'flex', gap: '4px', marginBottom: '1rem', borderBottom: '1px solid #243550' },
-  tab:          { background: 'none', border: 'none', color: '#8899aa', fontSize: '14px', fontWeight: '600', padding: '8px 20px', cursor: 'pointer', borderBottom: '2px solid transparent' },
-  tabActivo:    { color: '#34d399', borderBottom: '2px solid #34d399' },
+  titulo:       { color: 'var(--ink)', fontSize: '1.5rem', fontWeight: '700', textAlign: 'center' },
+  subtitulo:    { color: 'var(--ink-2)', fontSize: '14px', textAlign: 'center', marginBottom: '1rem' },
+  btnLanding:   { background: 'var(--surface)', border: '2px solid var(--ok)', borderRadius: '12px', color: 'var(--on-solid)', fontSize: '15px', fontWeight: '700', padding: '2rem 2.5rem', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', minWidth: '200px', position: 'relative' },
+  btnSub:       { color: 'var(--ink-muted)', fontSize: '11px', fontWeight: '400' },
+  badgeBulk:    { position: 'absolute', top: '8px', right: '8px', background: 'var(--warn)', color: 'var(--ink)', fontSize: '11px', fontWeight: '700', borderRadius: '50%', width: '20px', height: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center' },
+  tabs:         { display: 'flex', gap: '4px', marginBottom: '1rem', borderBottom: '1px solid var(--line)' },
+  tab:          { background: 'none', border: 'none', color: 'var(--ink-muted)', fontSize: '14px', fontWeight: '600', padding: '8px 20px', cursor: 'pointer', borderBottom: '2px solid transparent' },
+  tabActivo:    { color: 'var(--ok)', borderBottom: '2px solid var(--ok)' },
   tabla:        { width: '100%', borderCollapse: 'collapse', fontSize: '13px' },
-  th:           { background: '#0f1c2e', color: '#4a7fa5', padding: '8px 12px', textAlign: 'left', fontSize: '11px', fontWeight: '700', letterSpacing: '.06em', textTransform: 'uppercase', borderBottom: '1px solid #243550', position: 'sticky', top: 0 },
-  td:           { color: '#c8d8e8', padding: '8px 12px', borderBottom: '1px solid #1a2a3a' },
-  inputCantidad:{ background: '#0f1c2e', border: '1px solid', borderRadius: '5px', color: 'white', fontSize: '14px', fontWeight: '600', padding: '4px 6px', width: '80px', textAlign: 'center', outline: 'none' },
-  sucCard:      { background: '#162236', border: '1px solid #243550', borderRadius: '10px', overflow: 'hidden' },
-  sucHeader:    { display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', background: '#0f1c2e', borderBottom: '1px solid #243550' },
-  sucSigla:     { background: '#34d399', color: '#0f1c2e', fontWeight: '900', fontSize: '18px', padding: '4px 10px', borderRadius: '6px', letterSpacing: '1px' },
-  sucNombre:    { color: 'white', fontWeight: '700', fontSize: '14px' },
-  sucFecha:     { color: '#8899aa', fontSize: '11px' },
+  th:           { background: 'var(--bg)', color: 'var(--ink-muted)', padding: '8px 12px', textAlign: 'left', fontSize: '11px', fontWeight: '700', letterSpacing: '.06em', textTransform: 'uppercase', borderBottom: '1px solid var(--line)', position: 'sticky', top: 0 },
+  td:           { color: 'var(--ink)', padding: '8px 12px', borderBottom: '1px solid var(--line-soft)' },
+  inputCantidad:{ background: 'var(--bg)', border: '1px solid', borderRadius: '5px', color: 'var(--ink)', fontSize: '14px', fontWeight: '600', padding: '4px 6px', width: '80px', textAlign: 'center', outline: 'none' },
+  sucCard:      { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '10px', overflow: 'hidden' },
+  sucHeader:    { display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', background: 'var(--bg)', borderBottom: '1px solid var(--line)' },
+  sucSigla:     { background: 'var(--ok)', color: 'var(--on-solid)', fontWeight: '900', fontSize: '18px', padding: '4px 10px', borderRadius: '6px', letterSpacing: '1px' },
+  sucNombre:    { color: 'var(--ink)', fontWeight: '700', fontSize: '14px' },
+  sucFecha:     { color: 'var(--ink-muted)', fontSize: '11px' },
   btnToggleAll: { border: '1px solid', borderRadius: '6px', fontSize: '12px', fontWeight: '600', padding: '5px 12px', cursor: 'pointer' },
-  loteCard:     { background: '#162236', border: '1px solid', borderRadius: '10px', padding: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' },
+  loteCard:     { background: 'var(--surface)', border: '1px solid', borderRadius: '10px', padding: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' },
   loteInfo:     { flex: 1 },
-  loteNombre:   { color: 'white', fontWeight: '700', fontSize: '14px', marginBottom: '6px' },
-  loteDatos:    { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', fontSize: '12px', color: '#c8d8e8' },
-  btnFraccionar:{ background: '#34d399', border: 'none', borderRadius: '7px', color: '#0f1c2e', fontSize: '13px', fontWeight: '700', padding: '8px 20px', cursor: 'pointer', flexShrink: 0 },
-  btnRecargar:  { background: 'none', border: '1px solid #243550', borderRadius: '7px', color: '#7a9bb8', fontSize: '13px', fontWeight: '600', padding: '10px 20px', cursor: 'pointer' },
-  btnConfirmar: { background: '#22c55e', border: 'none', borderRadius: '7px', color: 'white', fontSize: '13px', fontWeight: '700', padding: '10px 24px', cursor: 'pointer' },
-  toast:        { position: 'fixed', bottom: '24px', right: '24px', border: '1px solid', borderRadius: '8px', color: 'white', fontSize: '13px', fontWeight: '600', padding: '12px 20px', zIndex: 200 },
+  loteNombre:   { color: 'var(--ink)', fontWeight: '700', fontSize: '14px', marginBottom: '6px' },
+  loteDatos:    { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', fontSize: '12px', color: 'var(--ink)' },
+  btnFraccionar:{ background: 'var(--ok)', border: 'none', borderRadius: '7px', color: 'var(--on-solid)', fontSize: '13px', fontWeight: '700', padding: '8px 20px', cursor: 'pointer', flexShrink: 0 },
+  btnRecargar:  { background: 'none', border: '1px solid var(--line)', borderRadius: '7px', color: 'var(--ink-2)', fontSize: '13px', fontWeight: '600', padding: '10px 20px', cursor: 'pointer' },
+  btnConfirmar: { background: 'var(--ok)', border: 'none', borderRadius: '7px', color: 'var(--on-solid)', fontSize: '13px', fontWeight: '700', padding: '10px 24px', cursor: 'pointer' },
+  toast:        { position: 'fixed', bottom: '24px', right: '24px', border: '1px solid', borderRadius: '8px', color: 'var(--ink)', fontSize: '13px', fontWeight: '600', padding: '12px 20px', zIndex: 200 },
 }

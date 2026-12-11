@@ -1,26 +1,71 @@
 @import "tailwindcss";
 
+/* ─── Austra KDS · tokens de la estética "intermedia" ─────────────────────────
+   Todo color, borde y fuente de la app sale de acá. Para cambiar la estética,
+   se cambian estos valores; los componentes usan var(--token). */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* superficies */
+  --bg:          #E9E8E4;   /* fondo de página */
+  --surface:     #FFFFFF;   /* tarjetas, paneles, header */
+  --surface-2:   #F4F3F0;   /* encabezados de tabla, filas alternas */
+  --surface-3:   #DCDAD4;   /* chips neutros, franja "en tiempo" */
+
+  /* líneas */
+  --line:        #C9C6BE;
+  --line-soft:   #DCDAD4;
+  --line-strong: #1C1C1A;
+
+  /* texto */
+  --ink:         #1C1C1A;
+  --ink-2:       #3A3934;
+  --ink-muted:   #5C5A54;
+  --ink-faint:   #8E8B83;   /* solo decoración, no texto chico */
+  --on-solid:    #FFFFFF;   /* texto sobre fondos llenos (ok, danger, ink) */
+
+  /* marca y estados */
+  --accent:      #B8321A;
+  --warn:        #F2C230;
+  --warn-bg:     #FBF0C9;
+  --warn-ink:    #6B4E00;
+  --ok:          #2F6B3A;
+  --ok-bg:       #DDEBDD;
+  --danger:      #B8321A;
+  --danger-bg:   #F6DCD6;
+  --info:        #1F4E5F;
+  --info-bg:     #DCE7EC;
+  --extra:       #5B3F8C;
+  --extra-bg:    #E7E0F1;
+
+  /* forma */
+  --radius:      3px;
+
+  /* fuentes (las variables --font-plex-* las define next/font en layout.tsx) */
+  --font-ui:   var(--font-plex-sans), 'IBM Plex Sans', system-ui, sans-serif;
+  --font-cond: var(--font-plex-cond), 'IBM Plex Sans Condensed', var(--font-ui);
+  --font-num:  var(--font-plex-mono), 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* compatibilidad con lo que venía de create-next-app */
+  --background: var(--bg);
+  --foreground: var(--ink);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-ui);
+  --font-mono: var(--font-num);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html, body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+input::placeholder {
+  color: var(--ink-muted);
 }

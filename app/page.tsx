@@ -11,14 +11,14 @@ import { BRANCHES } from '@/lib/access'
 type Opcion = { code: string; name?: string }
 
 const SECTORES_INTERNOS = [
-  { code: 'COCINA',      name: 'Cocina',      Icon: ChefHat,     color: '#c084fc', ruta: '/cocina' },
-  { code: 'FABRICA',     name: 'Fábrica',     Icon: Wheat,       color: '#fcd34d', ruta: '/fabrica' },
-  { code: 'ARMADO',      name: 'Armado',      Icon: PackageOpen, color: '#fbbf24', ruta: '/armado' },
-  { code: 'DEPOSITO',    name: 'Depósito',    Icon: Warehouse,   color: '#f87171', ruta: '/deposito' },
-  { code: 'FRACCIONADO', name: 'Fraccionado', Icon: Split,       color: '#f472b6', ruta: '/fraccionado' },
-  { code: 'REMITOS',     name: 'Remitos',     Icon: Receipt,     color: '#cbd5e1', ruta: '/remitos' },
-  { code: 'STOCK',       name: 'Stock',       Icon: Boxes,       color: '#22d3ee', ruta: '/stock' },
-  { code: 'ADMIN',       name: 'Admin',       Icon: ShieldCheck, color: '#fb923c', ruta: '/admin' },
+  { code: 'COCINA',      name: 'Cocina',      Icon: ChefHat,     color: 'var(--extra)', ruta: '/cocina' },
+  { code: 'FABRICA',     name: 'Fábrica',     Icon: Wheat,       color: 'var(--warn-ink)', ruta: '/fabrica' },
+  { code: 'ARMADO',      name: 'Armado',      Icon: PackageOpen, color: 'var(--warn-ink)', ruta: '/armado' },
+  { code: 'DEPOSITO',    name: 'Depósito',    Icon: Warehouse,   color: 'var(--danger)', ruta: '/deposito' },
+  { code: 'FRACCIONADO', name: 'Fraccionado', Icon: Split,       color: 'var(--extra)', ruta: '/fraccionado' },
+  { code: 'REMITOS',     name: 'Remitos',     Icon: Receipt,     color: 'var(--ink)', ruta: '/remitos' },
+  { code: 'STOCK',       name: 'Stock',       Icon: Boxes,       color: 'var(--info)', ruta: '/stock' },
+  { code: 'ADMIN',       name: 'Admin',       Icon: ShieldCheck, color: 'var(--accent)', ruta: '/admin' },
 ]
 
 const SUCURSALES = BRANCHES
@@ -91,16 +91,16 @@ export default function Home() {
 
   return (
     <div style={{
-      minHeight: '100vh', background: '#0f1c2e',
+      minHeight: '100vh', background: 'var(--bg)',
       display: 'flex', flexDirection: 'column',
       alignItems: 'center', justifyContent: 'center',
-      fontFamily: 'system-ui, sans-serif', padding: '2rem'
+      fontFamily: 'var(--font-ui)', padding: '2rem'
     }}>
       <div style={{ marginBottom: '2rem', textAlign: 'center' }}>
-        <h1 style={{ color: 'white', fontSize: '2rem', fontWeight: '700', letterSpacing: '.06em', margin: 0 }}>
-          AUSTRA <span style={{ color: '#2196f3' }}>KDS</span>
+        <h1 style={{ color: 'var(--ink)', fontSize: '2rem', fontWeight: '700', letterSpacing: '.06em', margin: 0 }}>
+          AUSTRA <span style={{ color: 'var(--info)' }}>KDS</span>
         </h1>
-        <p style={{ color: '#8899aa', fontSize: '.875rem', margin: '.5rem 0 0' }}>
+        <p style={{ color: 'var(--ink-muted)', fontSize: '.875rem', margin: '.5rem 0 0' }}>
           {showSucursales ? 'Seleccioná tu sucursal' : 'Seleccioná tu sector para ingresar'}
         </p>
       </div>
@@ -114,15 +114,15 @@ export default function Home() {
           {SECTORES_INTERNOS.map(s => (
             <button key={s.code} onClick={() => handleSectorClick(s)}
               style={{
-                background: selected?.code === s.code ? '#1d2f47' : '#162236',
-                border: selected?.code === s.code ? '2px solid #2196f3' : '1px solid #243550',
+                background: selected?.code === s.code ? 'var(--surface-3)' : 'var(--surface)',
+                border: selected?.code === s.code ? '2px solid var(--info)' : '1px solid var(--line)',
                 borderRadius: '8px', padding: '1rem .75rem', cursor: 'pointer',
                 textAlign: 'center', transition: 'all .15s'
               }}>
               <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '6px' }}>
                 <s.Icon size={28} strokeWidth={1.5} color={s.color} />
               </div>
-              <div style={{ color: selected?.code === s.code ? 'white' : '#7a9bb8', fontSize: '11px', fontWeight: '600', letterSpacing: '.04em' }}>
+              <div style={{ color: selected?.code === s.code ? 'var(--ink)' : 'var(--ink-2)', fontSize: '11px', fontWeight: '600', letterSpacing: '.04em' }}>
                 {s.name}
               </div>
             </button>
@@ -131,14 +131,14 @@ export default function Home() {
           {/* Botón especial Sucursales */}
           <button onClick={() => handleSectorClick({ code: 'SUCURSALES' })}
             style={{
-              background: '#162236', border: '1px solid #243550',
+              background: 'var(--surface)', border: '1px solid var(--line)',
               borderRadius: '8px', padding: '1rem .75rem', cursor: 'pointer',
               textAlign: 'center', transition: 'all .15s'
             }}>
             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '6px' }}>
-              <Store size={28} strokeWidth={1.5} color="#fb7185" />
+              <Store size={28} strokeWidth={1.5} color="var(--danger)" />
             </div>
-            <div style={{ color: '#7a9bb8', fontSize: '11px', fontWeight: '600', letterSpacing: '.04em' }}>
+            <div style={{ color: 'var(--ink-2)', fontSize: '11px', fontWeight: '600', letterSpacing: '.04em' }}>
               Sucursales
             </div>
           </button>
@@ -149,22 +149,22 @@ export default function Home() {
       {showSucursales && (
         <div style={{ width: '100%', maxWidth: '640px', marginBottom: '1.5rem' }}>
           <button onClick={handleBack}
-            style={{ background: 'none', border: 'none', color: '#4a7fa5', fontSize: '12px', cursor: 'pointer', marginBottom: '1rem', padding: 0 }}>
+            style={{ background: 'none', border: 'none', color: 'var(--ink-muted)', fontSize: '12px', cursor: 'pointer', marginBottom: '1rem', padding: 0 }}>
             ← Volver
           </button>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '12px' }}>
             {SUCURSALES.map(suc => (
               <button key={suc.code} onClick={() => handleSucursalClick(suc)}
                 style={{
-                  background: sucSelected?.code === suc.code ? '#1d2f47' : '#162236',
-                  border: sucSelected?.code === suc.code ? '2px solid #2196f3' : '1px solid #243550',
+                  background: sucSelected?.code === suc.code ? 'var(--surface-3)' : 'var(--surface)',
+                  border: sucSelected?.code === suc.code ? '2px solid var(--info)' : '1px solid var(--line)',
                   borderRadius: '8px', padding: '1rem .75rem', cursor: 'pointer',
                   textAlign: 'center', transition: 'all .15s'
                 }}>
                 <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '6px' }}>
-                  <Store size={28} strokeWidth={1.5} color={sucSelected?.code === suc.code ? '#2196f3' : '#fb7185'} />
+                  <Store size={28} strokeWidth={1.5} color={sucSelected?.code === suc.code ? 'var(--info)' : 'var(--danger)'} />
                 </div>
-                <div style={{ color: sucSelected?.code === suc.code ? 'white' : '#7a9bb8', fontSize: '11px', fontWeight: '600', letterSpacing: '.04em' }}>
+                <div style={{ color: sucSelected?.code === suc.code ? 'var(--ink)' : 'var(--ink-2)', fontSize: '11px', fontWeight: '600', letterSpacing: '.04em' }}>
                   {suc.name}
                 </div>
               </button>
@@ -176,29 +176,29 @@ export default function Home() {
       {/* ── FORMULARIO DE PIN ── */}
       {loginTarget && (
         <form onSubmit={handleLogin} style={{
-          background: '#162236', border: '1px solid #243550',
+          background: 'var(--surface)', border: '1px solid var(--line)',
           borderRadius: '10px', padding: '1.5rem', width: '100%', maxWidth: '320px'
         }}>
-          <p style={{ color: '#8899aa', fontSize: '12px', margin: '0 0 .75rem', textTransform: 'uppercase', letterSpacing: '.08em' }}>
-            Ingresá como <span style={{ color: 'white', fontWeight: '600' }}>{loginTarget.name}</span>
+          <p style={{ color: 'var(--ink-muted)', fontSize: '12px', margin: '0 0 .75rem', textTransform: 'uppercase', letterSpacing: '.08em' }}>
+            Ingresá como <span style={{ color: 'var(--ink)', fontWeight: '600' }}>{loginTarget.name}</span>
           </p>
           <input
             type="password" value={password}
             onChange={e => setPassword(e.target.value)}
             placeholder="••••••" autoFocus
             style={{
-              width: '100%', background: '#0f1c2e', border: '1px solid #243550',
-              borderRadius: '5px', padding: '10px 12px', color: 'white',
+              width: '100%', background: 'var(--bg)', border: '1px solid var(--line)',
+              borderRadius: '5px', padding: '10px 12px', color: 'var(--ink)',
               fontSize: '16px', letterSpacing: '.2em', outline: 'none',
               boxSizing: 'border-box', marginBottom: '.75rem'
             }}
           />
-          {error && <p style={{ color: '#ef4444', fontSize: '12px', margin: '0 0 .75rem' }}>{error}</p>}
+          {error && <p style={{ color: 'var(--danger)', fontSize: '12px', margin: '0 0 .75rem' }}>{error}</p>}
           <button type="submit" disabled={loading || !password}
             style={{
-              width: '100%', background: loading ? '#243550' : '#2196f3',
+              width: '100%', background: loading ? 'var(--line)' : 'var(--info)',
               border: 'none', borderRadius: '5px', padding: '10px',
-              color: 'white', fontSize: '13px', fontWeight: '700',
+              color: 'var(--ink)', fontSize: '13px', fontWeight: '700',
               cursor: loading ? 'not-allowed' : 'pointer', letterSpacing: '.04em'
             }}>
             {loading ? 'Ingresando...' : 'Ingresar →'}

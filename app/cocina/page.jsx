@@ -262,7 +262,7 @@ export default function CocinaPage() {
   }
 
   if (status === 'loading') return (
-    <div style={s.page}><p style={{ color: '#8899aa', margin: 'auto' }}>Cargando...</p></div>
+    <div style={s.page}><p style={{ color: 'var(--ink-muted)', margin: 'auto' }}>Cargando...</p></div>
   )
 
   return (
@@ -270,7 +270,7 @@ export default function CocinaPage() {
 
       {/* TOAST */}
       {toast && (
-        <div style={{ ...s.toast, background: toast.tipo === 'err' ? '#7f1d1d' : '#14532d', borderColor: toast.tipo === 'err' ? '#ef4444' : '#22c55e' }}>
+        <div style={{ ...s.toast, background: toast.tipo === 'err' ? 'var(--danger-bg)' : 'var(--ok-bg)', borderColor: toast.tipo === 'err' ? 'var(--danger)' : 'var(--ok)' }}>
           {toast.msg}
         </div>
       )}
@@ -290,7 +290,7 @@ export default function CocinaPage() {
       </header>
 
       {loading ? (
-        <div style={{ padding: '3rem', textAlign: 'center', color: '#8899aa' }}>
+        <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--ink-muted)' }}>
           Cargando órdenes...
         </div>
       ) : (
@@ -308,7 +308,7 @@ export default function CocinaPage() {
           <div style={s.cols}>
             <Columna
               titulo="RELLENOS DE EMPANADA"
-              color="#92400e"
+              color="var(--accent)"
               items={ordenes.emp}
               cantidades={cantidades}
               confirmados={confirmados}
@@ -321,7 +321,7 @@ export default function CocinaPage() {
             />
             <Columna
               titulo="OTRAS RECETAS"
-              color="#1e40af"
+              color="var(--info)"
               items={ordenes.fracc}
               cantidades={cantidades}
               confirmados={confirmados}
@@ -339,16 +339,16 @@ export default function CocinaPage() {
             <div style={s.insumosPanel}>
               <div style={s.insumosTitulo}>
                 <span>Insumos — <strong>{recetaActiva.item.product_name}</strong></span>
-                <span style={{ color: '#8899aa', fontSize: '12px' }}>
+                <span style={{ color: 'var(--ink-muted)', fontSize: '12px' }}>
                   para {cantidades[recetaActiva.item.id] ?? recetaActiva.item.requested_quantity} {recetaActiva.item.unit}
                 </span>
                 <button style={s.btnCerrarReceta} onClick={() => setRecetaActiva(null)}>✕</button>
               </div>
 
               {loadingReceta ? (
-                <p style={{ color: '#8899aa', padding: '1rem' }}>Calculando...</p>
+                <p style={{ color: 'var(--ink-muted)', padding: '1rem' }}>Calculando...</p>
               ) : recetaActiva.sinReceta ? (
-                <p style={{ color: '#8899aa', padding: '1rem' }}>Sin receta cargada para este producto</p>
+                <p style={{ color: 'var(--ink-muted)', padding: '1rem' }}>Sin receta cargada para este producto</p>
               ) : (
                 <table style={s.tabla}>
                   <thead>
@@ -361,14 +361,14 @@ export default function CocinaPage() {
                   <tbody>
                     {recetaActiva.ingredientes?.map((ing, i) => (
                       <tr key={i}>
-                        <td style={{ ...s.td, ...(ing.opcional ? { color: '#8899aa', fontStyle: 'italic' } : {}) }}>
+                        <td style={{ ...s.td, ...(ing.opcional ? { color: 'var(--ink-muted)', fontStyle: 'italic' } : {}) }}>
                           {ing.nombre}
-                          {ing.opcional && <span style={{ fontSize: '10px', marginLeft: '6px', color: '#6b7280' }}>(opcional)</span>}
+                          {ing.opcional && <span style={{ fontSize: '10px', marginLeft: '6px', color: 'var(--ink-muted)' }}>(opcional)</span>}
                         </td>
-                        <td style={{ ...s.td, textAlign: 'center', fontWeight: '700', color: '#fbbf24' }}>
+                        <td style={{ ...s.td, textAlign: 'center', fontWeight: '700', color: 'var(--warn-ink)' }}>
                           {ing.cantidad}
                         </td>
-                        <td style={{ ...s.td, color: '#8899aa', fontSize: '12px' }}>{ing.unidad}</td>
+                        <td style={{ ...s.td, color: 'var(--ink-muted)', fontSize: '12px' }}>{ing.unidad}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -409,7 +409,7 @@ function Columna({ titulo, color, items, cantidades, confirmados, confirmando, r
       </div>
 
       {items.length === 0 ? (
-        <p style={{ color: '#8899aa', padding: '1rem', fontSize: '13px', textAlign: 'center' }}>
+        <p style={{ color: 'var(--ink-muted)', padding: '1rem', fontSize: '13px', textAlign: 'center' }}>
           Sin órdenes pendientes
         </p>
       ) : (
@@ -464,16 +464,16 @@ function FilaProduccion({ item, cantidad, confirmado, confirmando, esActiva, onC
   return (
     <tr
       style={{
-        background: confirmado ? '#0d2518' : esActiva ? '#1a2f1a' : 'transparent',
+        background: confirmado ? 'var(--ok-bg)' : esActiva ? 'var(--ok-bg)' : 'transparent',
         opacity: confirmado ? 0.6 : 1,
         cursor: 'pointer',
       }}
       onClick={() => !confirmado && onVerReceta(item)}
     >
-      <td style={{ ...col.td, textDecoration: confirmado ? 'line-through' : 'none', color: confirmado ? '#6b7280' : '#c8d8e8' }}>
+      <td style={{ ...col.td, textDecoration: confirmado ? 'line-through' : 'none', color: confirmado ? 'var(--ink-muted)' : 'var(--ink)' }}>
         {item.product_name}
         {item.origen_sector && (
-          <span style={{ fontSize: '10px', color: '#4a7fa5', marginLeft: '6px' }}>
+          <span style={{ fontSize: '10px', color: 'var(--ink-muted)', marginLeft: '6px' }}>
             [{item.origen_sector}]
           </span>
         )}
@@ -488,7 +488,7 @@ function FilaProduccion({ item, cantidad, confirmado, confirmando, esActiva, onC
           />
         )}
       </td>
-      <td style={{ ...col.td, textAlign: 'center', color: '#7dd3fc', fontWeight: '600' }}>
+      <td style={{ ...col.td, textAlign: 'center', color: 'var(--info)', fontWeight: '600' }}>
         {item.requested_quantity} {item.unit}
       </td>
       <td style={{ ...col.td, textAlign: 'center' }} onClick={e => e.stopPropagation()}>
@@ -504,7 +504,7 @@ function FilaProduccion({ item, cantidad, confirmado, confirmando, esActiva, onC
             ...col.input,
             opacity: confirmado ? 0.5 : 1,
             cursor:  confirmado ? 'not-allowed' : 'text',
-            borderColor: Number(cantidad) !== item.requested_quantity ? '#f59e0b' : '#243550',
+            borderColor: Number(cantidad) !== item.requested_quantity ? 'var(--warn)' : 'var(--line)',
           }}
         />
       </td>
@@ -517,9 +517,9 @@ function FilaProduccion({ item, cantidad, confirmado, confirmando, esActiva, onC
         <button
           style={{
             ...col.btnCheck,
-            background:  confirmado ? '#0d2518' : '#162236',
-            borderColor: confirmado ? '#22c55e' : '#243550',
-            color:       confirmado ? '#22c55e' : '#7a9bb8',
+            background:  confirmado ? 'var(--ok-bg)' : 'var(--surface)',
+            borderColor: confirmado ? 'var(--ok)' : 'var(--line)',
+            color:       confirmado ? 'var(--ok)' : 'var(--ink-2)',
             cursor:      confirmado || confirmando ? 'not-allowed' : 'pointer',
           }}
           disabled={confirmado || confirmando}
@@ -552,29 +552,29 @@ function estadoTimer(segundos, limite) {
   return { restante, fase: 'ok' }
 }
 
-const COLOR_FASE = { libre: '#7dd3fc', ok: '#4ade80', cerca: '#fbbf24', pasado: '#ef4444' }
+const COLOR_FASE = { libre: 'var(--info)', ok: 'var(--ok)', cerca: 'var(--warn-ink)', pasado: 'var(--danger)' }
 
 // Controles chicos en cada fila: ▶ / ⏸ / ⏹, tiempo y tiempo de cocción
 function ControlTimer({ item, timer, limite, segundos, onTimer, onLimite }) {
   const st = timer?.status
   const { restante, fase } = estadoTimer(segundos, limite)
-  const color = st === 'RUNNING' ? COLOR_FASE[fase] : '#8899aa'
+  const color = st === 'RUNNING' ? COLOR_FASE[fase] : 'var(--ink-muted)'
   const mostrar = restante === null || st === 'STOPPED' ? segundos : restante
   return (
     <div style={pt.fila} onClick={e => e.stopPropagation()}>
       {st === 'RUNNING'
         ? <button style={pt.mini} title="Pausa" onClick={() => onTimer(item, 'pause')}>⏸</button>
-        : <button style={{ ...pt.mini, color: '#4ade80' }} title={st === 'PAUSED' ? 'Seguir' : 'Iniciar'} onClick={() => onTimer(item, 'start')}>▶</button>}
+        : <button style={{ ...pt.mini, color: 'var(--ok)' }} title={st === 'PAUSED' ? 'Seguir' : 'Iniciar'} onClick={() => onTimer(item, 'start')}>▶</button>}
       {(st === 'RUNNING' || st === 'PAUSED') && (
         <button style={pt.mini} title="Terminar" onClick={() => onTimer(item, 'stop')}>⏹</button>
       )}
       {timer && (
-        <span style={{ fontFamily: 'monospace', fontSize: '13px', fontWeight: 700, color }}>
+        <span style={{ fontFamily: 'var(--font-num)', fontSize: '13px', fontWeight: 700, color }}>
           {restante !== null && restante <= 0 && st !== 'STOPPED' ? '+' : ''}{fmtTiempo(mostrar)}
         </span>
       )}
-      {st === 'STOPPED' && <span style={{ fontSize: '10px', color: '#8899aa' }}>terminado</span>}
-      <button style={{ ...pt.mini, fontSize: '10px', color: '#8899aa' }} title="Tiempo de cocción" onClick={() => onLimite(item)}>
+      {st === 'STOPPED' && <span style={{ fontSize: '10px', color: 'var(--ink-muted)' }}>terminado</span>}
+      <button style={{ ...pt.mini, fontSize: '10px', color: 'var(--ink-muted)' }} title="Tiempo de cocción" onClick={() => onLimite(item)}>
         {limite?.minutes ? `⏱ ${limite.minutes} min` : '⏱ fijar tiempo'}
       </button>
     </div>
@@ -593,7 +593,7 @@ function PanelTemporizadores({ items, timers, tiempos, segundosDe, onTimer, onLi
         const lim = tiempos[item.product_id]
         const { restante, fase } = estadoTimer(seg, lim)
         const pausado = tm.status === 'PAUSED'
-        const color = pausado ? '#8899aa' : COLOR_FASE[fase]
+        const color = pausado ? 'var(--ink-muted)' : COLOR_FASE[fase]
         const grande = restante === null ? seg : Math.abs(restante)
         const parpadea = !pausado && (fase === 'cerca' || fase === 'pasado')
         return (
@@ -615,7 +615,7 @@ function PanelTemporizadores({ items, timers, tiempos, segundosDe, onTimer, onLi
               <button style={pt.btn} onClick={() => onTimer(item, 'stop')}>⏹ Stop</button>
               <button style={pt.btn} title="Tiempo de cocción" onClick={() => onLimite(item)}>⏱</button>
               {fase === 'pasado' && !silenciados[item.id] && (
-                <button style={{ ...pt.btn, borderColor: '#ef4444', color: '#fca5a5' }} onClick={() => onSilenciar(item.id)}>🔕 Silenciar</button>
+                <button style={{ ...pt.btn, borderColor: 'var(--danger)', color: 'var(--danger)' }} onClick={() => onSilenciar(item.id)}>🔕 Silenciar</button>
               )}
             </div>
           </div>
@@ -628,62 +628,62 @@ function PanelTemporizadores({ items, timers, tiempos, segundosDe, onTimer, onLi
 
 const pt = {
   grilla:  { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '12px', marginBottom: '20px' },
-  tarjeta: { background: '#0d1a2a', border: '2px solid', borderRadius: '12px', padding: '12px 14px' },
-  nombre:  { color: '#c8d8e8', fontSize: '14px', fontWeight: '700', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
-  reloj:   { fontFamily: '"Courier New", monospace', fontSize: '64px', fontWeight: '800', lineHeight: 1.1, textAlign: 'center', letterSpacing: '2px' },
-  leyenda: { color: '#8899aa', fontSize: '11px', textAlign: 'center', marginBottom: '10px' },
-  btn:     { background: '#162236', border: '1px solid #243550', borderRadius: '8px', color: '#c8d8e8', fontSize: '15px', fontWeight: '600', padding: '8px 14px', cursor: 'pointer' },
+  tarjeta: { background: 'var(--surface)', border: '2px solid', borderRadius: '12px', padding: '12px 14px' },
+  nombre:  { color: 'var(--ink)', fontSize: '14px', fontWeight: '700', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  reloj:   { fontFamily: '"var(--font-num)", monospace', fontSize: '64px', fontWeight: '800', lineHeight: 1.1, textAlign: 'center', letterSpacing: '2px' },
+  leyenda: { color: 'var(--ink-muted)', fontSize: '11px', textAlign: 'center', marginBottom: '10px' },
+  btn:     { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '8px', color: 'var(--ink)', fontSize: '15px', fontWeight: '600', padding: '8px 14px', cursor: 'pointer' },
   fila:    { display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px', flexWrap: 'wrap' },
-  mini:    { background: '#0f1c2e', border: '1px solid #243550', borderRadius: '5px', color: '#c8d8e8', fontSize: '12px', padding: '2px 8px', cursor: 'pointer' },
+  mini:    { background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: '5px', color: 'var(--ink)', fontSize: '12px', padding: '2px 8px', cursor: 'pointer' },
 }
 
 // ─── Estilos columna ──────────────────────────────────────────────────────────
 const col = {
-  wrapper:  { background: '#162236', border: '1px solid #243550', borderRadius: '10px', overflow: 'hidden' },
-  header:   { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 16px', background: '#0f1c2e', borderBottom: '2px solid', borderLeft: '4px solid' },
+  wrapper:  { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '10px', overflow: 'hidden' },
+  header:   { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 16px', background: 'var(--bg)', borderBottom: '2px solid', borderLeft: '4px solid' },
   titulo:   { fontWeight: '700', fontSize: '13px', letterSpacing: '.08em' },
-  badge:    { background: '#1e3050', color: '#7a9bb8', fontSize: '11px', padding: '2px 8px', borderRadius: '10px' },
+  badge:    { background: 'var(--surface-3)', color: 'var(--ink-2)', fontSize: '11px', padding: '2px 8px', borderRadius: '10px' },
   tabla:    { width: '100%', borderCollapse: 'collapse', fontSize: '13px' },
-  th:       { background: '#0f1c2e', color: '#4a7fa5', padding: '6px 10px', textAlign: 'left', fontSize: '10px', fontWeight: '700', letterSpacing: '.06em', textTransform: 'uppercase', borderBottom: '1px solid #243550' },
-  td:       { color: '#c8d8e8', padding: '8px 10px', borderBottom: '1px solid #1a2a3a' },
-  input:    { background: '#0f1c2e', border: '1px solid #243550', borderRadius: '5px', color: 'white', fontSize: '14px', fontWeight: '600', padding: '4px 6px', width: '80px', textAlign: 'center', outline: 'none' },
+  th:       { background: 'var(--bg)', color: 'var(--ink-muted)', padding: '6px 10px', textAlign: 'left', fontSize: '10px', fontWeight: '700', letterSpacing: '.06em', textTransform: 'uppercase', borderBottom: '1px solid var(--line)' },
+  td:       { color: 'var(--ink)', padding: '8px 10px', borderBottom: '1px solid var(--line-soft)' },
+  input:    { background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: '5px', color: 'var(--ink)', fontSize: '14px', fontWeight: '600', padding: '4px 6px', width: '80px', textAlign: 'center', outline: 'none' },
   btnCheck: { border: '1px solid', borderRadius: '6px', fontSize: '14px', fontWeight: '700', padding: '4px 10px', width: '40px' },
 }
 
 // ─── Estilos página ───────────────────────────────────────────────────────────
 const s = {
-  page:      { minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#0f1c2e', fontFamily: 'system-ui, sans-serif' },
-  header:    { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 24px', borderBottom: '1px solid #1e3050', background: '#0d1a2a', flexShrink: 0, gap: '16px' },
-  logoBlanco:{ color: 'white', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
-  logoCyan:  { color: '#ef4444', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
-  fecha:     { color: '#8899aa', fontSize: '13px', flex: 1, textAlign: 'center' },
-  userLabel: { color: '#8899aa', fontSize: '13px' },
-  btnSalir:  { background: 'none', border: '1px solid #243550', borderRadius: '5px', color: '#8899aa', fontSize: '12px', padding: '4px 10px', cursor: 'pointer' },
-  btnStock:  { background: 'none', border: '1px solid #243550', borderRadius: '5px', color: '#7dd3fc', fontSize: '12px', padding: '4px 10px', cursor: 'pointer' },
+  page:      { minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg)', fontFamily: 'var(--font-ui)' },
+  header:    { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 24px', borderBottom: '1px solid var(--surface-3)', background: 'var(--surface)', flexShrink: 0, gap: '16px' },
+  logoBlanco:{ color: 'var(--ink)', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
+  logoCyan:  { color: 'var(--danger)', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
+  fecha:     { color: 'var(--ink-muted)', fontSize: '13px', flex: 1, textAlign: 'center' },
+  userLabel: { color: 'var(--ink-muted)', fontSize: '13px' },
+  btnSalir:  { background: 'none', border: '1px solid var(--line)', borderRadius: '5px', color: 'var(--ink-muted)', fontSize: '12px', padding: '4px 10px', cursor: 'pointer' },
+  btnStock:  { background: 'none', border: '1px solid var(--line)', borderRadius: '5px', color: 'var(--info)', fontSize: '12px', padding: '4px 10px', cursor: 'pointer' },
   main:      { flex: 1, padding: '1.5rem 2rem', maxWidth: '1200px', width: '100%', margin: '0 auto' },
   cols:      { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '20px' },
 
-  insumosPanel:    { background: '#162236', border: '1px solid #F4C430', borderRadius: '10px', overflow: 'hidden', marginBottom: '20px' },
-  insumosTitulo:   { display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 16px', background: '#0f1c2e', borderBottom: '1px solid #243550' },
-  btnCerrarReceta: { marginLeft: 'auto', background: 'none', border: 'none', color: '#8899aa', fontSize: '16px', cursor: 'pointer' },
+  insumosPanel:    { background: 'var(--surface)', border: '1px solid var(--warn)', borderRadius: '10px', overflow: 'hidden', marginBottom: '20px' },
+  insumosTitulo:   { display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 16px', background: 'var(--bg)', borderBottom: '1px solid var(--line)' },
+  btnCerrarReceta: { marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--ink-muted)', fontSize: '16px', cursor: 'pointer' },
 
   tabla:      { width: '100%', borderCollapse: 'collapse', fontSize: '13px' },
-  th:         { background: '#0f1c2e', color: '#4a7fa5', padding: '8px 12px', textAlign: 'left', fontSize: '11px', fontWeight: '700', letterSpacing: '.06em', textTransform: 'uppercase', borderBottom: '1px solid #243550' },
-  td:         { color: '#c8d8e8', padding: '8px 12px', borderBottom: '1px solid #1a2a3a' },
-  btnRecargar:{ background: 'none', border: '1px solid #243550', borderRadius: '6px', color: '#7a9bb8', fontSize: '13px', padding: '8px 20px', cursor: 'pointer' },
-  toast:      { position: 'fixed', bottom: '24px', right: '24px', border: '1px solid', borderRadius: '8px', color: 'white', fontSize: '13px', fontWeight: '600', padding: '12px 20px', zIndex: 200 },
+  th:         { background: 'var(--bg)', color: 'var(--ink-muted)', padding: '8px 12px', textAlign: 'left', fontSize: '11px', fontWeight: '700', letterSpacing: '.06em', textTransform: 'uppercase', borderBottom: '1px solid var(--line)' },
+  td:         { color: 'var(--ink)', padding: '8px 12px', borderBottom: '1px solid var(--line-soft)' },
+  btnRecargar:{ background: 'none', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink-2)', fontSize: '13px', padding: '8px 20px', cursor: 'pointer' },
+  toast:      { position: 'fixed', bottom: '24px', right: '24px', border: '1px solid', borderRadius: '8px', color: 'var(--ink)', fontSize: '13px', fontWeight: '600', padding: '12px 20px', zIndex: 200 },
 }
 
 // ─── Estilos modal ────────────────────────────────────────────────────────────
 const m = {
-  overlay:  { position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.75)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' },
-  modal:    { background: '#0f1c2e', border: '1px solid #243550', borderRadius: '12px', width: '90%', maxWidth: '820px', maxHeight: '82vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' },
-  header:   { display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 20px', borderBottom: '1px solid #243550', flexShrink: 0 },
-  titulo:   { color: '#7dd3fc', fontWeight: '700', fontSize: '15px' },
-  buscador: { marginLeft: 'auto', background: '#162236', border: '1px solid #243550', borderRadius: '6px', color: 'white', fontSize: '13px', padding: '4px 10px', outline: 'none', width: '180px' },
-  btnCerrar:{ background: 'none', border: 'none', color: '#8899aa', fontSize: '18px', cursor: 'pointer' },
+  overlay:  { position: 'fixed', inset: 0, background: 'rgba(28,28,26,.45)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center' },
+  modal:    { background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: '12px', width: '90%', maxWidth: '820px', maxHeight: '82vh', display: 'flex', flexDirection: 'column', overflow: 'hidden' },
+  header:   { display: 'flex', alignItems: 'center', gap: '12px', padding: '14px 20px', borderBottom: '1px solid var(--line)', flexShrink: 0 },
+  titulo:   { color: 'var(--info)', fontWeight: '700', fontSize: '15px' },
+  buscador: { marginLeft: 'auto', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink)', fontSize: '13px', padding: '4px 10px', outline: 'none', width: '180px' },
+  btnCerrar:{ background: 'none', border: 'none', color: 'var(--ink-muted)', fontSize: '18px', cursor: 'pointer' },
   body:     { overflowY: 'auto', flex: 1 },
   tabla:    { width: '100%', borderCollapse: 'collapse', fontSize: '13px' },
-  th:       { background: '#0d1a2a', color: '#4a7fa5', padding: '8px 14px', textAlign: 'left', fontSize: '10px', fontWeight: '700', letterSpacing: '.06em', textTransform: 'uppercase', borderBottom: '1px solid #243550', position: 'sticky', top: 0 },
-  td:       { color: '#c8d8e8', padding: '7px 14px', borderBottom: '1px solid #1a2a3a' },
+  th:       { background: 'var(--surface)', color: 'var(--ink-muted)', padding: '8px 14px', textAlign: 'left', fontSize: '10px', fontWeight: '700', letterSpacing: '.06em', textTransform: 'uppercase', borderBottom: '1px solid var(--line)', position: 'sticky', top: 0 },
+  td:       { color: 'var(--ink)', padding: '7px 14px', borderBottom: '1px solid var(--line-soft)' },
 }

@@ -31,11 +31,11 @@ function sigla(nombre) {
 }
 
 const COLORES_TIPO = {
-  horno:    { bg: '#1a0a00', border: '#92400e', label: '#fbbf24' },
-  freir:    { bg: '#0a001a', border: '#5b21b6', label: '#c4b5fd' },
-  semillas: { bg: '#001a0a', border: '#065f46', label: '#6ee7b7' },
-  hojaldre: { bg: '#001220', border: '#1e40af', label: '#93c5fd' },
-  copetin:  { bg: '#1a1000', border: '#78350f', label: '#fde68a' },
+  horno:    { bg: 'var(--warn-bg)', border: 'var(--accent)', label: 'var(--warn-ink)' },
+  freir:    { bg: 'var(--extra-bg)', border: 'var(--extra)', label: 'var(--extra)' },
+  semillas: { bg: 'var(--ok-bg)', border: 'var(--ok)', label: 'var(--ok)' },
+  hojaldre: { bg: 'var(--info-bg)', border: 'var(--info)', label: 'var(--info)' },
+  copetin:  { bg: 'var(--warn-bg)', border: 'var(--warn-bg)', label: 'var(--warn-ink)' },
 }
 
 export default function ArmadoPage() {
@@ -272,7 +272,7 @@ export default function ArmadoPage() {
     ventana.document.close()
   }
 
-  if (status === 'loading') return <div style={s.page}><p style={{ color: '#8899aa', margin: 'auto' }}>Cargando...</p></div>
+  if (status === 'loading') return <div style={s.page}><p style={{ color: 'var(--ink-muted)', margin: 'auto' }}>Cargando...</p></div>
 
   const hayListos = Object.values(confirmaciones).some(c => c.listo)
 
@@ -280,7 +280,7 @@ export default function ArmadoPage() {
     <div style={s.page}>
 
       {toast && (
-        <div style={{ ...s.toast, background: toast.tipo === 'err' ? '#7f1d1d' : '#14532d', borderColor: toast.tipo === 'err' ? '#ef4444' : '#22c55e' }}>
+        <div style={{ ...s.toast, background: toast.tipo === 'err' ? 'var(--danger-bg)' : 'var(--ok-bg)', borderColor: toast.tipo === 'err' ? 'var(--danger)' : 'var(--ok)' }}>
           {toast.msg}
         </div>
       )}
@@ -309,12 +309,12 @@ export default function ArmadoPage() {
               <span>Pedido del día</span>
               <span style={s.btnSub}>Ver y confirmar pedidos</span>
             </button>
-            <button style={{ ...s.btnLanding, borderColor: '#92400e', background: '#1c1000' }} onClick={irACocina}>
+            <button style={{ ...s.btnLanding, borderColor: 'var(--accent)', background: 'var(--warn-bg)' }} onClick={irACocina}>
               <span style={{ fontSize: '2rem' }}>🍳</span>
               <span>Pedir a Cocina</span>
               <span style={s.btnSub}>Seleccioná recetas y kg</span>
             </button>
-            <button style={{ ...s.btnLanding, borderColor: '#a855f7' }} onClick={() => setVista('produccion')}>
+            <button style={{ ...s.btnLanding, borderColor: 'var(--extra)' }} onClick={() => setVista('produccion')}>
               <span style={{ fontSize: '2rem' }}>📝</span>
               <span>Producción del día</span>
               <span style={s.btnSub}>Cargar insumos y producido</span>
@@ -353,7 +353,7 @@ export default function ArmadoPage() {
               style={s.inputFecha}
             />
             <span style={s.fechaLabel}>
-              Pendientes hasta: <strong style={{ color: '#F4C430' }}>{fechaLegible(fechaSeleccionada)}</strong>
+              Pendientes hasta: <strong style={{ color: 'var(--warn-ink)' }}>{fechaLegible(fechaSeleccionada)}</strong>
             </span>
           </div>
 
@@ -367,16 +367,16 @@ export default function ArmadoPage() {
           </div>
 
           {loading ? (
-            <div style={{ padding: '3rem', textAlign: 'center', color: '#8899aa' }}>Cargando pedidos...</div>
+            <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--ink-muted)' }}>Cargando pedidos...</div>
           ) : !datos ? null : (
             <>
               {/* ── TAB TOTAL ── */}
               {tabPedidos === 'total' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                   {datos.total_por_tipo.length === 0 ? (
-                    <p style={{ textAlign: 'center', color: '#8899aa', padding: '2rem' }}>Sin pedidos pendientes para esta fecha</p>
+                    <p style={{ textAlign: 'center', color: 'var(--ink-muted)', padding: '2rem' }}>Sin pedidos pendientes para esta fecha</p>
                   ) : datos.total_por_tipo.map(grupo => {
-                    const col = COLORES_TIPO[grupo.tipo] || { bg: '#162236', border: '#243550', label: '#7a9bb8' }
+                    const col = COLORES_TIPO[grupo.tipo] || { bg: 'var(--surface)', border: 'var(--line)', label: 'var(--ink-2)' }
                     return (
                       <div key={grupo.tipo} style={{ border: `1px solid ${col.border}`, borderRadius: '10px', overflow: 'hidden' }}>
                         <div style={{ background: col.bg, padding: '8px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: `1px solid ${col.border}` }}>
@@ -400,9 +400,9 @@ export default function ArmadoPage() {
                             {grupo.productos.map(item => (
                               <tr key={item.product_id}>
                                 <td style={s.td}>{item.product_name}</td>
-                                <td style={{ ...s.td, textAlign: 'center', fontWeight: '700', color: '#7dd3fc' }}>{item.total_requested}</td>
-                                <td style={{ ...s.td, textAlign: 'center', fontWeight: '700', color: '#4ade80' }}>{item.total_confirmed || '—'}</td>
-                                <td style={{ ...s.td, color: '#8899aa', fontSize: '12px' }}>{item.unit}</td>
+                                <td style={{ ...s.td, textAlign: 'center', fontWeight: '700', color: 'var(--info)' }}>{item.total_requested}</td>
+                                <td style={{ ...s.td, textAlign: 'center', fontWeight: '700', color: 'var(--ok)' }}>{item.total_confirmed || '—'}</td>
+                                <td style={{ ...s.td, color: 'var(--ink-muted)', fontSize: '12px' }}>{item.unit}</td>
                               </tr>
                             ))}
                           </tbody>
@@ -413,16 +413,16 @@ export default function ArmadoPage() {
 
                   {/* Resumen de tapas */}
                   {datos.resumen_tapas?.length > 0 && (
-                    <div style={{ background: '#0f1c2e', border: '1px solid #F4C430', borderRadius: '10px', padding: '16px', marginTop: '8px' }}>
-                      <p style={{ color: '#F4C430', fontWeight: '700', fontSize: '13px', letterSpacing: '.06em', textTransform: 'uppercase', marginBottom: '12px' }}>
+                    <div style={{ background: 'var(--bg)', border: '1px solid var(--warn)', borderRadius: '10px', padding: '16px', marginTop: '8px' }}>
+                      <p style={{ color: 'var(--warn-ink)', fontWeight: '700', fontSize: '13px', letterSpacing: '.06em', textTransform: 'uppercase', marginBottom: '12px' }}>
                         Resumen de tapas — pendientes hasta {fechaLegible(fechaSeleccionada)}
                       </p>
                       <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
                         {datos.resumen_tapas.map(t => (
-                          <div key={t.tipo} style={{ background: '#162236', border: '1px solid #243550', borderRadius: '8px', padding: '10px 20px', textAlign: 'center' }}>
-                            <div style={{ color: '#8899aa', fontSize: '11px', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '.04em' }}>{t.tipo}</div>
-                            <div style={{ color: 'white', fontWeight: '700', fontSize: '22px', marginTop: '4px' }}>{t.total}</div>
-                            <div style={{ color: '#8899aa', fontSize: '10px' }}>unidades</div>
+                          <div key={t.tipo} style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '8px', padding: '10px 20px', textAlign: 'center' }}>
+                            <div style={{ color: 'var(--ink-muted)', fontSize: '11px', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '.04em' }}>{t.tipo}</div>
+                            <div style={{ color: 'var(--ink)', fontWeight: '700', fontSize: '22px', marginTop: '4px' }}>{t.total}</div>
+                            <div style={{ color: 'var(--ink-muted)', fontSize: '10px' }}>unidades</div>
                           </div>
                         ))}
                       </div>
@@ -435,7 +435,7 @@ export default function ArmadoPage() {
               {tabPedidos === 'sucursales' && (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                   {datos.por_sucursal.length === 0 ? (
-                    <p style={{ textAlign: 'center', color: '#8899aa', padding: '2rem' }}>Sin pedidos pendientes para esta fecha</p>
+                    <p style={{ textAlign: 'center', color: 'var(--ink-muted)', padding: '2rem' }}>Sin pedidos pendientes para esta fecha</p>
                   ) : datos.por_sucursal.map(suc => (
                     <div key={suc.branch_code} style={s.sucCard}>
                       <div style={s.sucHeader}>
@@ -460,14 +460,14 @@ export default function ArmadoPage() {
                             const conf = confirmaciones[item.id] || { listo: false, cantidad: item.requested_quantity }
                             const col  = COLORES_TIPO[item.sub_condition] || {}
                             return (
-                              <tr key={item.id} style={{ background: conf.listo ? '#0d2518' : 'transparent' }}>
+                              <tr key={item.id} style={{ background: conf.listo ? 'var(--ok-bg)' : 'transparent' }}>
                                 <td style={s.td}>{item.product_name}</td>
                                 <td style={{ ...s.td, fontSize: '11px' }}>
-                                  <span style={{ background: col.bg || '#162236', color: col.label || '#8899aa', border: `1px solid ${col.border || '#243550'}`, borderRadius: '4px', padding: '1px 6px', fontSize: '10px', fontWeight: '600' }}>
+                                  <span style={{ background: col.bg || 'var(--surface)', color: col.label || 'var(--ink-muted)', border: `1px solid ${col.border || 'var(--line)'}`, borderRadius: '4px', padding: '1px 6px', fontSize: '10px', fontWeight: '600' }}>
                                     {item.sub_condition === 'horno' ? 'Horno' : item.sub_condition === 'freir' ? 'Freír' : item.sub_condition === 'semillas' ? 'Semillas' : item.sub_condition || '—'}
                                   </span>
                                 </td>
-                                <td style={{ ...s.td, textAlign: 'center', color: '#7dd3fc', fontWeight: '600' }}>
+                                <td style={{ ...s.td, textAlign: 'center', color: 'var(--info)', fontWeight: '600' }}>
                                   {item.requested_quantity} {item.unit}
                                 </td>
                                 <td style={{ ...s.td, textAlign: 'center' }}>
@@ -483,7 +483,7 @@ export default function ArmadoPage() {
                                   <input
                                     type="checkbox" checked={conf.listo}
                                     onChange={e => setConf(prev => ({ ...prev, [item.id]: { ...prev[item.id], listo: e.target.checked } }))}
-                                    style={{ width: '20px', height: '20px', cursor: 'pointer', accentColor: '#22c55e' }}
+                                    style={{ width: '20px', height: '20px', cursor: 'pointer', accentColor: 'var(--ok)' }}
                                   />
                                 </td>
                               </tr>
@@ -516,13 +516,13 @@ export default function ArmadoPage() {
         <main style={s.main}>
           <p style={s.subtitulo}>Seleccioná recetas y cantidades (Kg)</p>
           {loadingProductos ? (
-            <div style={{ padding: '3rem', textAlign: 'center', color: '#8899aa' }}>Cargando productos...</div>
+            <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--ink-muted)' }}>Cargando productos...</div>
           ) : (
             <>
               <div style={ck.grid}>
                 <div style={ck.col}>
-                  <div style={{ ...ck.colHeader, borderColor: '#F4C430' }}>
-                    <span style={{ ...ck.colTitulo, color: '#F4C430' }}>EMP</span>
+                  <div style={{ ...ck.colHeader, borderColor: 'var(--warn)' }}>
+                    <span style={{ ...ck.colTitulo, color: 'var(--warn-ink)' }}>EMP</span>
                     <span style={ck.colSub}>Rellenos de empanada</span>
                   </div>
                   <table style={ck.tabla}>
@@ -532,16 +532,16 @@ export default function ArmadoPage() {
                     </tr></thead>
                     <tbody>
                       {productosCocina.emp.length === 0 ? (
-                        <tr><td colSpan={2} style={{ ...ck.td, color: '#4a7fa5', textAlign: 'center', padding: '1.5rem' }}>Sin productos</td></tr>
+                        <tr><td colSpan={2} style={{ ...ck.td, color: 'var(--ink-muted)', textAlign: 'center', padding: '1.5rem' }}>Sin productos</td></tr>
                       ) : productosCocina.emp.map(p => (
-                        <tr key={p.product_id} style={{ background: Number(cantidadesCocina[p.product_id]) > 0 ? '#1a2f1a' : 'transparent' }}>
+                        <tr key={p.product_id} style={{ background: Number(cantidadesCocina[p.product_id]) > 0 ? 'var(--ok-bg)' : 'transparent' }}>
                           <td style={ck.td}>{p.product_name}</td>
                           <td style={{ ...ck.td, textAlign: 'center' }}>
                             <input type="number" min="0" step="0.5" placeholder="—"
                               value={cantidadesCocina[p.product_id] ?? ''}
                               onChange={e => setCantidadesCocina(prev => ({ ...prev, [p.product_id]: e.target.value }))}
                               onClick={e => e.target.select()}
-                              style={{ ...ck.input, borderColor: Number(cantidadesCocina[p.product_id]) > 0 ? '#22c55e' : '#243550' }}
+                              style={{ ...ck.input, borderColor: Number(cantidadesCocina[p.product_id]) > 0 ? 'var(--ok)' : 'var(--line)' }}
                             />
                           </td>
                         </tr>
@@ -550,8 +550,8 @@ export default function ArmadoPage() {
                   </table>
                 </div>
                 <div style={ck.col}>
-                  <div style={{ ...ck.colHeader, borderColor: '#7dd3fc' }}>
-                    <span style={{ ...ck.colTitulo, color: '#7dd3fc' }}>FRACC</span>
+                  <div style={{ ...ck.colHeader, borderColor: 'var(--info)' }}>
+                    <span style={{ ...ck.colTitulo, color: 'var(--info)' }}>FRACC</span>
                     <span style={ck.colSub}>Otros productos bulk</span>
                   </div>
                   <table style={ck.tabla}>
@@ -561,16 +561,16 @@ export default function ArmadoPage() {
                     </tr></thead>
                     <tbody>
                       {productosCocina.fracc.length === 0 ? (
-                        <tr><td colSpan={2} style={{ ...ck.td, color: '#4a7fa5', textAlign: 'center', padding: '1.5rem' }}>Sin productos</td></tr>
+                        <tr><td colSpan={2} style={{ ...ck.td, color: 'var(--ink-muted)', textAlign: 'center', padding: '1.5rem' }}>Sin productos</td></tr>
                       ) : productosCocina.fracc.map(p => (
-                        <tr key={p.product_id} style={{ background: Number(cantidadesCocina[p.product_id]) > 0 ? '#1a2f1a' : 'transparent' }}>
+                        <tr key={p.product_id} style={{ background: Number(cantidadesCocina[p.product_id]) > 0 ? 'var(--ok-bg)' : 'transparent' }}>
                           <td style={ck.td}>{p.product_name}</td>
                           <td style={{ ...ck.td, textAlign: 'center' }}>
                             <input type="number" min="0" step="0.5" placeholder="—"
                               value={cantidadesCocina[p.product_id] ?? ''}
                               onChange={e => setCantidadesCocina(prev => ({ ...prev, [p.product_id]: e.target.value }))}
                               onClick={e => e.target.select()}
-                              style={{ ...ck.input, borderColor: Number(cantidadesCocina[p.product_id]) > 0 ? '#22c55e' : '#243550' }}
+                              style={{ ...ck.input, borderColor: Number(cantidadesCocina[p.product_id]) > 0 ? 'var(--ok)' : 'var(--line)' }}
                             />
                           </td>
                         </tr>
@@ -608,50 +608,50 @@ export default function ArmadoPage() {
 
 const ck = {
   grid:      { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '1rem' },
-  col:       { background: '#162236', border: '1px solid #243550', borderRadius: '10px', overflow: 'hidden' },
-  colHeader: { display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 16px', background: '#0f1c2e', borderBottom: '2px solid', borderLeft: '4px solid' },
+  col:       { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '10px', overflow: 'hidden' },
+  colHeader: { display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 16px', background: 'var(--bg)', borderBottom: '2px solid', borderLeft: '4px solid' },
   colTitulo: { fontWeight: '700', fontSize: '13px', letterSpacing: '.1em' },
-  colSub:    { color: '#8899aa', fontSize: '11px' },
+  colSub:    { color: 'var(--ink-muted)', fontSize: '11px' },
   tabla:     { width: '100%', borderCollapse: 'collapse', fontSize: '13px' },
-  th:        { background: '#0d1a2a', color: '#4a7fa5', padding: '6px 12px', textAlign: 'left', fontSize: '10px', fontWeight: '700', letterSpacing: '.06em', textTransform: 'uppercase', borderBottom: '1px solid #243550' },
-  td:        { color: '#c8d8e8', padding: '7px 12px', borderBottom: '1px solid #1a2a3a' },
-  input:     { background: '#0f1c2e', border: '1px solid', borderRadius: '5px', color: 'white', fontSize: '14px', fontWeight: '600', padding: '4px 6px', width: '90px', textAlign: 'center', outline: 'none' },
-  resumen:   { background: '#0d2518', border: '1px solid #22c55e', borderRadius: '8px', padding: '10px 16px', margin: '0 0 8px', textAlign: 'center' },
-  resumenTxt:{ color: '#4ade80', fontSize: '12px', lineHeight: '1.6' },
+  th:        { background: 'var(--surface)', color: 'var(--ink-muted)', padding: '6px 12px', textAlign: 'left', fontSize: '10px', fontWeight: '700', letterSpacing: '.06em', textTransform: 'uppercase', borderBottom: '1px solid var(--line)' },
+  td:        { color: 'var(--ink)', padding: '7px 12px', borderBottom: '1px solid var(--line-soft)' },
+  input:     { background: 'var(--bg)', border: '1px solid', borderRadius: '5px', color: 'var(--ink)', fontSize: '14px', fontWeight: '600', padding: '4px 6px', width: '90px', textAlign: 'center', outline: 'none' },
+  resumen:   { background: 'var(--ok-bg)', border: '1px solid var(--ok)', borderRadius: '8px', padding: '10px 16px', margin: '0 0 8px', textAlign: 'center' },
+  resumenTxt:{ color: 'var(--ok)', fontSize: '12px', lineHeight: '1.6' },
 }
 
 const s = {
-  page:             { minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#0f1c2e', fontFamily: 'system-ui, sans-serif' },
-  header:           { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 24px', borderBottom: '1px solid #1e3050', background: '#0d1a2a', flexShrink: 0 },
-  logoBlanco:       { color: 'white', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
-  logoCyan:         { color: '#F4C430', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
-  userLabel:        { color: '#8899aa', fontSize: '13px' },
-  btnSalir:         { background: 'none', border: '1px solid #243550', borderRadius: '5px', color: '#8899aa', fontSize: '12px', padding: '4px 10px', cursor: 'pointer' },
-  btnBack:          { background: 'none', border: '1px solid #243550', borderRadius: '6px', color: '#7a9bb8', fontSize: '13px', padding: '5px 12px', cursor: 'pointer' },
+  page:             { minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg)', fontFamily: 'var(--font-ui)' },
+  header:           { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 24px', borderBottom: '1px solid var(--surface-3)', background: 'var(--surface)', flexShrink: 0 },
+  logoBlanco:       { color: 'var(--ink)', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
+  logoCyan:         { color: 'var(--warn-ink)', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
+  userLabel:        { color: 'var(--ink-muted)', fontSize: '13px' },
+  btnSalir:         { background: 'none', border: '1px solid var(--line)', borderRadius: '5px', color: 'var(--ink-muted)', fontSize: '12px', padding: '4px 10px', cursor: 'pointer' },
+  btnBack:          { background: 'none', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink-2)', fontSize: '13px', padding: '5px 12px', cursor: 'pointer' },
   main:             { flex: 1, padding: '1.5rem 2rem', maxWidth: '1100px', width: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column' },
-  titulo:           { color: 'white', fontSize: '1.5rem', fontWeight: '700', textAlign: 'center' },
-  subtitulo:        { color: '#7a9bb8', fontSize: '14px', textAlign: 'center', marginBottom: '1rem' },
-  btnLanding:       { background: '#162236', border: '2px solid #F4C430', borderRadius: '12px', color: 'white', fontSize: '15px', fontWeight: '700', padding: '2rem 2.5rem', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', minWidth: '200px' },
-  btnSub:           { color: '#8899aa', fontSize: '11px', fontWeight: '400' },
-  fechaBar:         { display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '1rem', flexWrap: 'wrap', padding: '10px 14px', background: '#0d1a2a', borderRadius: '8px', border: '1px solid #1e3050' },
-  btnFechaShortcut: { background: '#162236', border: '1px solid #243550', borderRadius: '6px', color: '#7a9bb8', fontSize: '12px', fontWeight: '600', padding: '5px 14px', cursor: 'pointer' },
-  btnFechaActivo:   { background: '#2a1e00', border: '1px solid #F4C430', color: '#F4C430' },
-  inputFecha:       { background: '#162236', border: '1px solid #243550', borderRadius: '6px', color: '#c8d8e8', fontSize: '13px', padding: '5px 10px', cursor: 'pointer', outline: 'none' },
-  fechaLabel:       { color: '#8899aa', fontSize: '12px', marginLeft: '4px' },
-  tabs:             { display: 'flex', gap: '4px', marginBottom: '1rem', borderBottom: '1px solid #243550' },
-  tab:              { background: 'none', border: 'none', color: '#8899aa', fontSize: '14px', fontWeight: '600', padding: '8px 20px', cursor: 'pointer', borderBottom: '2px solid transparent' },
-  tabActivo:        { color: '#F4C430', borderBottom: '2px solid #F4C430' },
+  titulo:           { color: 'var(--ink)', fontSize: '1.5rem', fontWeight: '700', textAlign: 'center' },
+  subtitulo:        { color: 'var(--ink-2)', fontSize: '14px', textAlign: 'center', marginBottom: '1rem' },
+  btnLanding:       { background: 'var(--surface)', border: '2px solid var(--warn)', borderRadius: '12px', color: 'var(--ink)', fontSize: '15px', fontWeight: '700', padding: '2rem 2.5rem', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', minWidth: '200px' },
+  btnSub:           { color: 'var(--ink-muted)', fontSize: '11px', fontWeight: '400' },
+  fechaBar:         { display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '1rem', flexWrap: 'wrap', padding: '10px 14px', background: 'var(--surface)', borderRadius: '8px', border: '1px solid var(--surface-3)' },
+  btnFechaShortcut: { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink-2)', fontSize: '12px', fontWeight: '600', padding: '5px 14px', cursor: 'pointer' },
+  btnFechaActivo:   { background: 'var(--warn-bg)', border: '1px solid var(--warn)', color: 'var(--warn-ink)' },
+  inputFecha:       { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink)', fontSize: '13px', padding: '5px 10px', cursor: 'pointer', outline: 'none' },
+  fechaLabel:       { color: 'var(--ink-muted)', fontSize: '12px', marginLeft: '4px' },
+  tabs:             { display: 'flex', gap: '4px', marginBottom: '1rem', borderBottom: '1px solid var(--line)' },
+  tab:              { background: 'none', border: 'none', color: 'var(--ink-muted)', fontSize: '14px', fontWeight: '600', padding: '8px 20px', cursor: 'pointer', borderBottom: '2px solid transparent' },
+  tabActivo:        { color: 'var(--warn-ink)', borderBottom: '2px solid var(--warn)' },
   tabla:            { width: '100%', borderCollapse: 'collapse', fontSize: '13px' },
-  th:               { background: '#0f1c2e', color: '#4a7fa5', padding: '8px 12px', textAlign: 'left', fontSize: '11px', fontWeight: '700', letterSpacing: '.06em', textTransform: 'uppercase', borderBottom: '1px solid #243550', position: 'sticky', top: 0 },
-  td:               { color: '#c8d8e8', padding: '8px 12px', borderBottom: '1px solid #1a2a3a' },
-  inputCantidad:    { background: '#0f1c2e', border: '1px solid #243550', borderRadius: '5px', color: 'white', fontSize: '15px', fontWeight: '600', padding: '5px 8px', width: '75px', textAlign: 'center', outline: 'none' },
-  sucCard:          { background: '#162236', border: '1px solid #243550', borderRadius: '10px', overflow: 'hidden' },
-  sucHeader:        { display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', background: '#0f1c2e', borderBottom: '1px solid #243550' },
-  sucSigla:         { background: '#F4C430', color: '#0f1c2e', fontWeight: '900', fontSize: '18px', padding: '4px 10px', borderRadius: '6px', letterSpacing: '1px' },
-  sucNombre:        { color: 'white', fontWeight: '700', fontSize: '14px' },
-  sucFecha:         { color: '#8899aa', fontSize: '11px' },
-  btnRecargar:      { background: 'none', border: '1px solid #243550', borderRadius: '7px', color: '#7a9bb8', fontSize: '13px', fontWeight: '600', padding: '10px 20px', cursor: 'pointer' },
-  btnImprimir:      { background: 'none', border: '1px solid #F4C430', borderRadius: '7px', color: '#F4C430', fontSize: '13px', fontWeight: '600', padding: '10px 20px', cursor: 'pointer' },
-  btnConfirmar:     { background: '#22c55e', border: 'none', borderRadius: '7px', color: 'white', fontSize: '13px', fontWeight: '700', padding: '10px 24px', cursor: 'pointer' },
-  toast:            { position: 'fixed', bottom: '24px', right: '24px', border: '1px solid', borderRadius: '8px', color: 'white', fontSize: '13px', fontWeight: '600', padding: '12px 20px', zIndex: 200 },
+  th:               { background: 'var(--bg)', color: 'var(--ink-muted)', padding: '8px 12px', textAlign: 'left', fontSize: '11px', fontWeight: '700', letterSpacing: '.06em', textTransform: 'uppercase', borderBottom: '1px solid var(--line)', position: 'sticky', top: 0 },
+  td:               { color: 'var(--ink)', padding: '8px 12px', borderBottom: '1px solid var(--line-soft)' },
+  inputCantidad:    { background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: '5px', color: 'var(--ink)', fontSize: '15px', fontWeight: '600', padding: '5px 8px', width: '75px', textAlign: 'center', outline: 'none' },
+  sucCard:          { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '10px', overflow: 'hidden' },
+  sucHeader:        { display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', background: 'var(--bg)', borderBottom: '1px solid var(--line)' },
+  sucSigla:         { background: 'var(--warn)', color: 'var(--ink)', fontWeight: '900', fontSize: '18px', padding: '4px 10px', borderRadius: '6px', letterSpacing: '1px' },
+  sucNombre:        { color: 'var(--ink)', fontWeight: '700', fontSize: '14px' },
+  sucFecha:         { color: 'var(--ink-muted)', fontSize: '11px' },
+  btnRecargar:      { background: 'none', border: '1px solid var(--line)', borderRadius: '7px', color: 'var(--ink-2)', fontSize: '13px', fontWeight: '600', padding: '10px 20px', cursor: 'pointer' },
+  btnImprimir:      { background: 'none', border: '1px solid var(--warn)', borderRadius: '7px', color: 'var(--warn-ink)', fontSize: '13px', fontWeight: '600', padding: '10px 20px', cursor: 'pointer' },
+  btnConfirmar:     { background: 'var(--ok)', border: 'none', borderRadius: '7px', color: 'var(--on-solid)', fontSize: '13px', fontWeight: '700', padding: '10px 24px', cursor: 'pointer' },
+  toast:            { position: 'fixed', bottom: '24px', right: '24px', border: '1px solid', borderRadius: '8px', color: 'var(--ink)', fontSize: '13px', fontWeight: '600', padding: '12px 20px', zIndex: 200 },
 }

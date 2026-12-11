@@ -19,12 +19,12 @@ function fechaHoy() {
 
 // Color por sector
 const SECTOR_COLORS = {
-  COCINA:      { border: '#ef4444', label: '#fca5a5', bg: '#1a0505' },
-  FABRICA:     { border: '#a78bfa', label: '#c4b5fd', bg: '#0a0515' },
-  ARMADO:      { border: '#F4C430', label: '#fde68a', bg: '#1a1000' },
-  FRACCIONADO: { border: '#34d399', label: '#6ee7b7', bg: '#001a0a' },
-  DEPOSITO:    { border: '#60a5fa', label: '#93c5fd', bg: '#000f1a' },
-  default:     { border: '#8899aa', label: '#c8d8e8', bg: '#162236' },
+  COCINA:      { border: 'var(--danger)', label: 'var(--danger)', bg: 'var(--danger-bg)' },
+  FABRICA:     { border: 'var(--extra)', label: 'var(--extra)', bg: 'var(--extra-bg)' },
+  ARMADO:      { border: 'var(--warn)', label: 'var(--warn-ink)', bg: 'var(--warn-bg)' },
+  FRACCIONADO: { border: 'var(--ok)', label: 'var(--ok)', bg: 'var(--ok-bg)' },
+  DEPOSITO:    { border: 'var(--info)', label: 'var(--info)', bg: 'var(--info-bg)' },
+  default:     { border: 'var(--ink-muted)', label: 'var(--ink)', bg: 'var(--surface)' },
 }
 
 function getSectorColor(code) {
@@ -331,7 +331,7 @@ export default function StockPage() {
   }
 
   if (status === 'loading') return (
-    <div style={s.page}><p style={{ color: '#8899aa', margin: 'auto' }}>Cargando...</p></div>
+    <div style={s.page}><p style={{ color: 'var(--ink-muted)', margin: 'auto' }}>Cargando...</p></div>
   )
 
   const colSector = sectorActivo ? getSectorColor(sectorActivo.code) : SECTOR_COLORS.default
@@ -343,7 +343,7 @@ export default function StockPage() {
 
       {/* TOAST */}
       {toast && (
-        <div style={{ ...s.toast, background: toast.tipo === 'err' ? '#7f1d1d' : '#14532d', borderColor: toast.tipo === 'err' ? '#ef4444' : '#22c55e' }}>
+        <div style={{ ...s.toast, background: toast.tipo === 'err' ? 'var(--danger-bg)' : 'var(--ok-bg)', borderColor: toast.tipo === 'err' ? 'var(--danger)' : 'var(--ok)' }}>
           {toast.msg}
         </div>
       )}
@@ -369,7 +369,7 @@ export default function StockPage() {
               <button style={s.btnImprimir} onClick={() => imprimir(true)} title="Imprimir solo los productos contados">🖨 Solo contados</button>
             </>
           )}
-          <span style={{ color: '#8899aa', fontSize: '12px' }}>{fechaHoy()}</span>
+          <span style={{ color: 'var(--ink-muted)', fontSize: '12px' }}>{fechaHoy()}</span>
           <button style={s.btnSalir} onClick={() => signOut({ callbackUrl: '/' })}>Salir</button>
         </div>
       </header>
@@ -383,9 +383,9 @@ export default function StockPage() {
           </div>
 
           {loadingSec ? (
-            <p style={{ color: '#8899aa' }}>Cargando sectores...</p>
+            <p style={{ color: 'var(--ink-muted)' }}>Cargando sectores...</p>
           ) : sectores.length === 0 ? (
-            <div style={{ textAlign: 'center', color: '#8899aa' }}>
+            <div style={{ textAlign: 'center', color: 'var(--ink-muted)' }}>
               <p>No hay sectores configurados para conteo.</p>
               <p style={{ fontSize: '12px', marginTop: '8px' }}>
                 Configurá los productos a contar en stock_count_config.
@@ -411,7 +411,7 @@ export default function StockPage() {
                     <span style={{ color: col.label, fontWeight: '700', fontSize: '16px' }}>
                       {sec.name}
                     </span>
-                    <span style={{ color: '#8899aa', fontSize: '12px' }}>
+                    <span style={{ color: 'var(--ink-muted)', fontSize: '12px' }}>
                       {sec.productos} producto{sec.productos !== 1 ? 's' : ''}
                     </span>
                   </button>
@@ -431,7 +431,7 @@ export default function StockPage() {
             <select
               value={filtroTipo}
               onChange={e => { setFiltroTipo(e.target.value); setFiltroGrupo('') }}
-              style={{ background: '#162236', border: '1px solid #243550', borderRadius: '8px', color: '#c8d8e8', fontSize: '15px', padding: '10px 12px', minWidth: '220px' }}
+              style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '8px', color: 'var(--ink)', fontSize: '15px', padding: '10px 12px', minWidth: '220px' }}
             >
               <option value="">Todos los tipos ({totalContados}/{totalProductos})</option>
               {tipos.map(t => {
@@ -439,7 +439,7 @@ export default function StockPage() {
                 return <option key={t} value={t}>{t} ({contadosDe(lista)}/{lista.length})</option>
               })}
             </select>
-            <select value={filtroGrupo} onChange={e => setFiltroGrupo(e.target.value)} style={{ background: '#162236', border: '1px solid #243550', borderRadius: '8px', color: '#c8d8e8', fontSize: '15px', padding: '10px 12px', minWidth: '220px' }}>
+            <select value={filtroGrupo} onChange={e => setFiltroGrupo(e.target.value)} style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '8px', color: 'var(--ink)', fontSize: '15px', padding: '10px 12px', minWidth: '220px' }}>
               <option value="">Todos los grupos</option>
               {grupos.map(g => {
                 const lista = productos.filter(p => grupoDe(p) === g && (!filtroTipo || tipoDe(p) === filtroTipo))
@@ -449,7 +449,7 @@ export default function StockPage() {
             {hayFiltro && (
               <button
                 onClick={() => { setFiltroTipo(''); setFiltroGrupo('') }}
-                style={{ background: 'transparent', border: '1px solid #243550', borderRadius: '8px', color: '#8899aa', fontSize: '13px', padding: '10px 12px', cursor: 'pointer' }}
+                style={{ background: 'transparent', border: '1px solid var(--line)', borderRadius: '8px', color: 'var(--ink-muted)', fontSize: '13px', padding: '10px 12px', cursor: 'pointer' }}
               >
                 ✕ Quitar filtro
               </button>
@@ -459,8 +459,8 @@ export default function StockPage() {
           {/* Barra de progreso */}
           <div style={s.progresoBarra}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
-              <span style={{ color: '#8899aa', fontSize: '12px' }}>Progreso del conteo</span>
-              <span style={{ color: 'white', fontWeight: '700', fontSize: '13px' }}>
+              <span style={{ color: 'var(--ink-muted)', fontSize: '12px' }}>Progreso del conteo</span>
+              <span style={{ color: 'var(--ink)', fontWeight: '700', fontSize: '13px' }}>
                 {totalContados} / {totalProductos}
                 {hayFiltro && ` · este grupo ${contadosDe(productosVisibles)} / ${productosVisibles.length}`}
               </span>
@@ -475,7 +475,7 @@ export default function StockPage() {
           </div>
 
           {loadingProd ? (
-            <div style={{ padding: '3rem', textAlign: 'center', color: '#8899aa' }}>Cargando productos...</div>
+            <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--ink-muted)' }}>Cargando productos...</div>
           ) : (
             <>
               {/* Lista de productos — optimizada para tablet */}
@@ -495,8 +495,8 @@ export default function StockPage() {
                       key={prod.product_id}
                       style={{
                         ...s.filaProducto,
-                        background: tieneValor ? '#0d1f14' : '#162236',
-                        borderColor: tieneValor ? colSector.border : '#243550',
+                        background: tieneValor ? 'var(--ok-bg)' : 'var(--surface)',
+                        borderColor: tieneValor ? colSector.border : 'var(--line)',
                       }}
                     >
                       {/* Nombre y datos */}
@@ -505,14 +505,14 @@ export default function StockPage() {
                         <div style={s.productoMeta}>
                           {prod.base_unit}
                           {prod.ultimo_conteo !== null && (
-                            <span style={{ marginLeft: '8px', color: '#8899aa' }}>
+                            <span style={{ marginLeft: '8px', color: 'var(--ink-muted)' }}>
                               · Último: {prod.ultimo_conteo} {prod.base_unit}
                             </span>
                           )}
                           {cambioDesdeUltimo && (
                             <span style={{
                               marginLeft: '8px', fontSize: '10px', fontWeight: '700',
-                              color: Number(kgEquivalente) > prod.ultimo_conteo ? '#4ade80' : '#f87171'
+                              color: Number(kgEquivalente) > prod.ultimo_conteo ? 'var(--ok)' : 'var(--danger)'
                             }}>
                               {Number(kgEquivalente) > prod.ultimo_conteo ? '▲' : '▼'}
                               {Math.abs(Number(kgEquivalente) - prod.ultimo_conteo)} vs ayer
@@ -526,7 +526,7 @@ export default function StockPage() {
                         {/* Fila principal: input + unidad */}
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                           {conversor[prod.product_id]?.activo && (
-                            <span style={{ color: '#4ade80', fontSize: '11px', fontWeight: '600' }}>Cant. artículos</span>
+                            <span style={{ color: 'var(--ok)', fontSize: '11px', fontWeight: '600' }}>Cant. artículos</span>
                           )}
                           <input
                             ref={el => inputRefs.current[prod.product_id] = el}
@@ -547,8 +547,8 @@ export default function StockPage() {
                             onKeyDown={e => handleKeyDown(e, prod.product_id, index)}
                             style={{
                               ...s.inputCantidad,
-                              borderColor: tieneValor ? colSector.border : '#243550',
-                              color: tieneValor ? 'white' : '#8899aa',
+                              borderColor: tieneValor ? colSector.border : 'var(--line)',
+                              color: tieneValor ? 'var(--ink)' : 'var(--ink-muted)',
                             }}
                           />
                           {/* Botón conversor (no aplica a reventa ni a productos por unidad) */}
@@ -564,9 +564,9 @@ export default function StockPage() {
                               }
                             }}
                             style={{
-                              background: conversor[prod.product_id]?.activo ? '#1a3a1a' : '#162236',
-                              border: `1px solid ${conversor[prod.product_id]?.activo ? '#22c55e' : '#243550'}`,
-                              borderRadius: '6px', color: conversor[prod.product_id]?.activo ? '#4ade80' : '#8899aa',
+                              background: conversor[prod.product_id]?.activo ? 'var(--ok-bg)' : 'var(--surface)',
+                              border: `1px solid ${conversor[prod.product_id]?.activo ? 'var(--ok)' : 'var(--line)'}`,
+                              borderRadius: '6px', color: conversor[prod.product_id]?.activo ? 'var(--ok)' : 'var(--ink-muted)',
                               fontSize: '13px', padding: '6px 10px', cursor: 'pointer', flexShrink: 0,
                             }}
                             title="Convertir desde otra unidad"
@@ -576,24 +576,24 @@ export default function StockPage() {
 
                         {/* Panel conversor — se muestra si está activo */}
                         {conversor[prod.product_id]?.activo && (
-                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: '#0d1f14', border: '1px solid #22c55e', borderRadius: '8px', padding: '6px 10px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', background: 'var(--ok-bg)', border: '1px solid var(--ok)', borderRadius: '8px', padding: '6px 10px' }}>
                             {prod.conversion_factor ? (
                               // Factor oficial cargado en el catálogo — solo lectura, no se tipea a mano
                               <>
-                                <span style={{ color: '#8899aa', fontSize: '11px' }}>1 unidad =</span>
-                                <span style={{ color: 'white', fontSize: '12px', fontWeight: '700' }}>{prod.conversion_factor}</span>
-                                <span style={{ color: '#8899aa', fontSize: '11px' }}>{prod.base_unit}</span>
+                                <span style={{ color: 'var(--ink-muted)', fontSize: '11px' }}>1 unidad =</span>
+                                <span style={{ color: 'var(--ink)', fontSize: '12px', fontWeight: '700' }}>{prod.conversion_factor}</span>
+                                <span style={{ color: 'var(--ink-muted)', fontSize: '11px' }}>{prod.base_unit}</span>
                               </>
                             ) : (
                               <>
                                 <select
                                   value={conversor[prod.product_id]?.unidad || 'Lata'}
                                   onChange={e => updateConversor(prod.product_id, { unidad: e.target.value })}
-                                  style={{ background: '#0f1c2e', border: '1px solid #243550', borderRadius: '5px', color: '#c8d8e8', fontSize: '12px', padding: '3px 6px', cursor: 'pointer' }}
+                                  style={{ background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: '5px', color: 'var(--ink)', fontSize: '12px', padding: '3px 6px', cursor: 'pointer' }}
                                 >
                                   {UNIDADES_CONTEO.map(u => <option key={u}>{u}</option>)}
                                 </select>
-                                <span style={{ color: '#8899aa', fontSize: '11px' }}>=</span>
+                                <span style={{ color: 'var(--ink-muted)', fontSize: '11px' }}>=</span>
                                 <input
                                   type="number"
                                   min="0"
@@ -601,13 +601,13 @@ export default function StockPage() {
                                   placeholder="kg"
                                   value={conversor[prod.product_id]?.peso || ''}
                                   onChange={e => updateConversor(prod.product_id, { peso: e.target.value })}
-                                  style={{ background: '#0f1c2e', border: '1px solid #243550', borderRadius: '5px', color: 'white', fontSize: '12px', fontWeight: '600', padding: '3px 6px', width: '55px', textAlign: 'center', outline: 'none' }}
+                                  style={{ background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: '5px', color: 'var(--ink)', fontSize: '12px', fontWeight: '600', padding: '3px 6px', width: '55px', textAlign: 'center', outline: 'none' }}
                                 />
-                                <span style={{ color: '#8899aa', fontSize: '11px' }}>kg</span>
+                                <span style={{ color: 'var(--ink-muted)', fontSize: '11px' }}>kg</span>
                               </>
                             )}
                             {tieneValor && (prod.conversion_factor || conversor[prod.product_id]?.peso) && (
-                              <span style={{ color: '#4ade80', fontSize: '12px', fontWeight: '700', marginLeft: '4px' }}>
+                              <span style={{ color: 'var(--ok)', fontSize: '12px', fontWeight: '700', marginLeft: '4px' }}>
                                 = {calcularKG(prod, cant)} {prod.base_unit}
                               </span>
                             )}
@@ -628,7 +628,7 @@ export default function StockPage() {
 
               {/* Botón confirmar fijo abajo */}
               <div style={s.accionesConteo}>
-                <div style={{ color: '#8899aa', fontSize: '12px' }}>
+                <div style={{ color: 'var(--ink-muted)', fontSize: '12px' }}>
                   {totalProductos - totalContados > 0
                     ? `${totalProductos - totalContados} sin contar`
                     : '✓ Todos contados'}
@@ -637,7 +637,7 @@ export default function StockPage() {
                   style={{
                     ...s.btnConfirmar,
                     background: colSector.border,
-                    color: colSector.bg === '#1a0505' ? 'white' : '#0f1c2e',
+                    color: colSector.border === 'var(--warn)' ? 'var(--ink)' : 'var(--on-solid)',
                     opacity: guardando ? 0.6 : 1,
                     cursor: guardando ? 'not-allowed' : 'pointer',
                   }}
@@ -666,31 +666,31 @@ export default function StockPage() {
           </div>
 
           {/* Resumen de lo que se contó */}
-          <div style={{ background: '#162236', border: `1px solid ${colSector.border}`, borderRadius: '12px', padding: '16px', width: '100%', maxWidth: '500px' }}>
+          <div style={{ background: 'var(--surface)', border: `1px solid ${colSector.border}`, borderRadius: '12px', padding: '16px', width: '100%', maxWidth: '500px' }}>
             <p style={{ color: colSector.label, fontWeight: '700', fontSize: '13px', marginBottom: '12px', textTransform: 'uppercase', letterSpacing: '.04em' }}>
               Resumen del conteo
             </p>
             <div style={{ display: 'flex', justifyContent: 'space-around', textAlign: 'center' }}>
               <div>
-                <div style={{ color: 'white', fontWeight: '700', fontSize: '28px' }}>{totalContados}</div>
-                <div style={{ color: '#8899aa', fontSize: '11px' }}>contados</div>
+                <div style={{ color: 'var(--ink)', fontWeight: '700', fontSize: '28px' }}>{totalContados}</div>
+                <div style={{ color: 'var(--ink-muted)', fontSize: '11px' }}>contados</div>
               </div>
               <div>
-                <div style={{ color: '#f87171', fontWeight: '700', fontSize: '28px' }}>
+                <div style={{ color: 'var(--danger)', fontWeight: '700', fontSize: '28px' }}>
                   {totalProductos - totalContados}
                 </div>
-                <div style={{ color: '#8899aa', fontSize: '11px' }}>sin contar</div>
+                <div style={{ color: 'var(--ink-muted)', fontSize: '11px' }}>sin contar</div>
               </div>
               <div>
-                <div style={{ color: 'white', fontWeight: '700', fontSize: '28px' }}>{totalProductos}</div>
-                <div style={{ color: '#8899aa', fontSize: '11px' }}>total</div>
+                <div style={{ color: 'var(--ink)', fontWeight: '700', fontSize: '28px' }}>{totalProductos}</div>
+                <div style={{ color: 'var(--ink-muted)', fontSize: '11px' }}>total</div>
               </div>
             </div>
           </div>
 
           <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', justifyContent: 'center' }}>
             <button
-              style={{ ...s.btnVolverSectores, background: colSector.border, borderColor: colSector.border, color: '#0f1c2e' }}
+              style={{ ...s.btnVolverSectores, background: colSector.border, borderColor: colSector.border, color: 'var(--ink)' }}
               onClick={() => imprimir(false)}
             >
               🖨 Imprimir hoja para compras
@@ -821,7 +821,7 @@ function HojaStock({ sector, productos, cantidades, conversor, calcularKG, usuar
 }
 
 const h = {
-  hoja:     { color: '#000', background: '#fff', fontFamily: 'Arial, sans-serif', fontSize: '10.5pt' },
+  hoja:     { color: '#000', background: '#fff', fontFamily: 'var(--font-ui)', fontSize: '10.5pt' },
   cabecera: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderBottom: '2px solid #000', paddingBottom: '6px', marginBottom: '8px' },
   titulo:   { fontSize: '15pt', fontWeight: 700 },
   sub:      { fontSize: '9.5pt', marginTop: '2px' },
@@ -835,35 +835,35 @@ const h = {
 
 // ─── Estilos ──────────────────────────────────────────────────────────────────
 const s = {
-  page:           { minHeight: '100vh', display: 'flex', flexDirection: 'column', background: '#0f1c2e', fontFamily: 'system-ui, sans-serif' },
-  header:         { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 20px', borderBottom: '1px solid #1e3050', background: '#0d1a2a', flexShrink: 0 },
-  logoBlanco:     { color: 'white', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
-  logoCyan:       { color: '#7dd3fc', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
+  page:           { minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg)', fontFamily: 'var(--font-ui)' },
+  header:         { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '12px 20px', borderBottom: '1px solid var(--surface-3)', background: 'var(--surface)', flexShrink: 0 },
+  logoBlanco:     { color: 'var(--ink)', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
+  logoCyan:       { color: 'var(--info)', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
   sectorBadge:    { fontSize: '11px', fontWeight: '700', padding: '2px 10px', borderRadius: '10px', border: '1px solid' },
-  btnImprimir:    { background: 'none', border: '1px solid #7dd3fc', borderRadius: '5px', color: '#7dd3fc', fontSize: '12px', fontWeight: '600', padding: '4px 10px', cursor: 'pointer' },
-  btnSalir:       { background: 'none', border: '1px solid #243550', borderRadius: '5px', color: '#8899aa', fontSize: '12px', padding: '4px 10px', cursor: 'pointer' },
-  btnBack:        { background: 'none', border: '1px solid #243550', borderRadius: '6px', color: '#7a9bb8', fontSize: '13px', padding: '5px 12px', cursor: 'pointer' },
+  btnImprimir:    { background: 'none', border: '1px solid var(--info)', borderRadius: '5px', color: 'var(--info)', fontSize: '12px', fontWeight: '600', padding: '4px 10px', cursor: 'pointer' },
+  btnSalir:       { background: 'none', border: '1px solid var(--line)', borderRadius: '5px', color: 'var(--ink-muted)', fontSize: '12px', padding: '4px 10px', cursor: 'pointer' },
+  btnBack:        { background: 'none', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink-2)', fontSize: '13px', padding: '5px 12px', cursor: 'pointer' },
   main:           { flex: 1, padding: '1.5rem', maxWidth: '700px', width: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column' },
-  titulo:         { color: 'white', fontSize: '1.5rem', fontWeight: '700' },
-  subtitulo:      { color: '#8899aa', fontSize: '14px', marginTop: '4px' },
+  titulo:         { color: 'var(--ink)', fontSize: '1.5rem', fontWeight: '700' },
+  subtitulo:      { color: 'var(--ink-muted)', fontSize: '14px', marginTop: '4px' },
 
   gridSectores:   { display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '16px', width: '100%', maxWidth: '500px' },
   btnSector:      { border: '2px solid', borderRadius: '14px', padding: '2rem 1rem', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', transition: 'opacity .15s' },
 
   progresoBarra:  { marginBottom: '1rem', flexShrink: 0 },
-  barraFondo:     { background: '#162236', borderRadius: '4px', height: '6px', overflow: 'hidden' },
+  barraFondo:     { background: 'var(--surface)', borderRadius: '4px', height: '6px', overflow: 'hidden' },
   barraRelleno:   { height: '100%', borderRadius: '4px', transition: 'width .3s' },
 
   listaProductos: { display: 'flex', flexDirection: 'column', gap: '8px', flex: 1, overflowY: 'auto', paddingBottom: '80px' },
   filaProducto:   { display: 'flex', alignItems: 'center', justifyContent: 'space-between', border: '1px solid', borderRadius: '10px', padding: '12px 16px', gap: '12px', transition: 'all .15s' },
   productoInfo:   { flex: 1, minWidth: 0 },
-  productoNombre: { color: 'white', fontWeight: '600', fontSize: '14px', lineHeight: 1.3 },
-  productoMeta:   { color: '#8899aa', fontSize: '11px', marginTop: '2px' },
+  productoNombre: { color: 'var(--ink)', fontWeight: '600', fontSize: '14px', lineHeight: 1.3 },
+  productoMeta:   { color: 'var(--ink-muted)', fontSize: '11px', marginTop: '2px' },
 
   // Input grande para tablet — fácil de tipear parado
   inputCantidad:  {
-    background: '#0f1c2e', border: '2px solid', borderRadius: '8px',
-    color: 'white', fontSize: '20px', fontWeight: '700',
+    background: 'var(--bg)', border: '2px solid', borderRadius: '8px',
+    color: 'var(--ink)', fontSize: '20px', fontWeight: '700',
     padding: '8px 12px', width: '90px', textAlign: 'center', outline: 'none',
     WebkitAppearance: 'none',
   },
@@ -871,12 +871,12 @@ const s = {
   accionesConteo: {
     position: 'fixed', bottom: 0, left: 0, right: 0,
     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-    padding: '12px 20px', background: '#0d1a2a',
-    borderTop: '1px solid #1e3050', gap: '12px', zIndex: 10,
+    padding: '12px 20px', background: 'var(--surface)',
+    borderTop: '1px solid var(--surface-3)', gap: '12px', zIndex: 10,
   },
   btnConfirmar:   { border: 'none', borderRadius: '8px', fontSize: '15px', fontWeight: '700', padding: '12px 28px', flexShrink: 0 },
 
-  btnVolverSectores: { background: 'none', border: '1px solid #243550', borderRadius: '8px', color: '#7a9bb8', fontSize: '14px', fontWeight: '600', padding: '12px 24px', cursor: 'pointer' },
+  btnVolverSectores: { background: 'none', border: '1px solid var(--line)', borderRadius: '8px', color: 'var(--ink-2)', fontSize: '14px', fontWeight: '600', padding: '12px 24px', cursor: 'pointer' },
 
-  toast: { position: 'fixed', bottom: '80px', right: '20px', border: '1px solid', borderRadius: '8px', color: 'white', fontSize: '13px', fontWeight: '600', padding: '10px 18px', zIndex: 200 },
+  toast: { position: 'fixed', bottom: '80px', right: '20px', border: '1px solid', borderRadius: '8px', color: 'var(--ink)', fontSize: '13px', fontWeight: '600', padding: '10px 18px', zIndex: 200 },
 }
