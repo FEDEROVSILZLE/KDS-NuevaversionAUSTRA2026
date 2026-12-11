@@ -2,6 +2,7 @@
 import { useSession, signOut } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useState, useEffect, useCallback, useRef } from 'react'
+import { BRANCHES } from '@/lib/access'
 
 // ─── Categorías del grid ───────────────────────────────────────────────────────
 // El campo id debe coincidir con sub_condition en core.products
@@ -59,6 +60,10 @@ export default function SucursalesPage() {
   const [enviando, setEnviando]           = useState(false)
   const [toast, setToast]                 = useState(null)
   const lockRef = useRef(false)
+
+  // ADMIN entra como llave maestra: elige para qué sucursal opera.
+  const esAdmin = session?.user?.sector === 'ADMIN'
+  const [branchAdmin, setBranchAdmin]     = useState('')
 
   useEffect(() => {
     if (status === 'unauthenticated') router.push('/')
@@ -169,6 +174,7 @@ export default function SucursalesPage() {
   // ── Enviar pedido a PostgreSQL ────────────────────────────────────────────
   const enviar = async () => {
     if (!carrito.length) { mostrarToast('El carrito está vacío.', 'err'); return }
+    if (esAdmin && !branchAdmin) { mostrarToast('Elegí la sucursal arriba a la derecha.', 'err'); return }
     const tipo = modoRetiro ? 'RETIRO' : 'PEDIDO'
     if (!confirm(`¿Confirmar envío de ${tipo}?`)) return
 
@@ -191,6 +197,7 @@ export default function SucursalesPage() {
               unidad:     p.unidad,
             })),
             modoRetiro,
+            branch_code: esAdmin ? branchAdmin : undefined,
           }),
         })
         if (!res.ok) throw new Error('Error al enviar pedido')
@@ -216,6 +223,7 @@ export default function SucursalesPage() {
               })),
               modoRetiro: false,
               fechaEntrega,
+              branch_code: esAdmin ? branchAdmin : undefined,
             }),
           })
           if (!res.ok) throw new Error('Error al enviar pedido de fábrica')
@@ -237,11 +245,12 @@ export default function SucursalesPage() {
 
   // ── Ver últimos pedidos de hoy desde PostgreSQL ───────────────────────────
   const verUltimos = async () => {
+    if (esAdmin && !branchAdmin) { mostrarToast('Elegí la sucursal arriba a la derecha.', 'err'); return }
     setLoadingUltimo(true)
     setModalUltimo(true)
 
     try {
-      const res = await fetch('/api/sucursales/pedidos')
+      const res = await fetch(esAdmin ? `/api/sucursales/pedidos?branch=${encodeURIComponent(branchAdmin)}` : '/api/sucursales/pedidos')
       if (!res.ok) throw new Error('Error al cargar pedidos')
       const data = await res.json()
       setUltimoPed(data)
@@ -288,7 +297,18 @@ export default function SucursalesPage() {
           {modoRetiro && <span style={s.retiroBadge}>MODO RETIRO</span>}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <span style={s.sucNombre}>{sucursalNombre}</span>
+          {esAdmin ? (
+            <select
+              value={branchAdmin}
+              onChange={e => { setBranchAdmin(e.target.value); setCarrito([]) }}
+              style={{ background: '#162236', color: 'white', border: '1px solid #243550', borderRadius: 6, padding: '4px 8px', fontSize: 13 }}
+            >
+              <option value="">Admin: elegí sucursal…</option>
+              {BRANCHES.map(b => <option key={b.code} value={b.code}>{b.name}</option>)}
+            </select>
+          ) : (
+            <span style={s.sucNombre}>{sucursalNombre}</span>
+          )}
           <button style={s.btnSalir} onClick={() => signOut({ callbackUrl: '/' })}>Salir</button>
         </div>
       </header>

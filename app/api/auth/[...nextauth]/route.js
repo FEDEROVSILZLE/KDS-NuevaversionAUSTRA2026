@@ -12,27 +12,24 @@ export const authOptions = {
         password: { label: 'Clave', type: 'password' }
       },
       async authorize(credentials) {
-        console.log('LOGIN ATTEMPT:', credentials)
-        if (!credentials?.sector_code || !credentials?.password) return null
-
-        const allUsers = await prisma.$queryRaw`SELECT sector_code FROM public.sector_users`
-        console.log('ALL USERS:', allUsers)
+        const code = String(credentials?.sector_code || '').trim().toUpperCase()
+        const password = String(credentials?.password || '')
+        if (!code || !password) return null
 
         const users = await prisma.$queryRaw`
-          SELECT * FROM public.sector_users 
-          WHERE sector_code = ${credentials.sector_code}
-          AND is_active = true
+          SELECT id, sector_code, sector_name, password_hash
+          FROM public.sector_users
+          WHERE sector_code = ${code}
+            AND is_active = true
           LIMIT 1
         `
-
-        console.log('USERS FOUND:', users)
-
         if (!users || users.length === 0) return null
 
-        const isValid = await bcrypt.compare(credentials.password, users[0].password_hash)
-        console.log('IS VALID:', isValid)
-
-        if (!isValid) return null
+        const isValid = await bcrypt.compare(password, users[0].password_hash)
+        if (!isValid) {
+          console.warn(`[auth] clave incorrecta para ${code}`)
+          return null
+        }
 
         return {
           id: users[0].id.toString(),

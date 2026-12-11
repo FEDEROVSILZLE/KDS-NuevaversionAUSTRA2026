@@ -3,11 +3,12 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/app/api/auth/[...nextauth]/route'
+import { canAccess } from '@/lib/access'
 import { prisma } from '@/lib/prisma'
 
 export async function GET(request) {
   const session = await getServerSession(authOptions)
-  if (!session) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+  if (!session || !canAccess(session.user?.sector, 'STOCK')) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
   const { searchParams } = new URL(request.url)
   const sector_id = searchParams.get('sector_id')
@@ -39,7 +40,7 @@ export async function GET(request) {
       where: { sector_id: parseInt(sector_id), is_active: true },
       include: {
         products: {
-          select: { id: true, official_name: true, base_unit: true, condition: true, conversion_factor: true },
+          select: { id: true, official_name: true, base_unit: true, condition: true, sub_condition: true, conversion_factor: true },
         },
         // Último conteo de este producto en este sector
         sectors: false,
@@ -63,6 +64,7 @@ export async function GET(request) {
           product_name:   c.products.official_name,
           base_unit:      c.products.base_unit,
           condition:      c.products.condition,
+          sub_condition:  c.products.sub_condition,
           conversion_factor: c.products.conversion_factor ? Number(c.products.conversion_factor) : null,
           sort_order:     c.sort_order,
           ultimo_conteo:  ultimo ? Number(ultimo.quantity) : null,

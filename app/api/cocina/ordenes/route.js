@@ -1,11 +1,12 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/app/api/auth/[...nextauth]/route'
+import { canAccess } from '@/lib/access'
 import { prisma } from '@/lib/prisma'
 
 export async function GET() {
   const session = await getServerSession(authOptions)
-  if (!session || session.user.sector !== 'COCINA') {
+  if (!session || !canAccess(session.user.sector, 'COCINA')) {
     return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   }
 
@@ -46,8 +47,12 @@ export async function GET() {
       ],
     })
 
-    // Separar en emp (rellenos) y fracc (fraccionados)
-    const EMP_SUBCONDITIONS = ['horno', 'freir', 'semillas', 'hojaldre', 'copetin']
+    // Separar en emp (rellenos de empanada) y fracc (el resto de las recetas: salsas, tucos, etc.)
+    // Los rellenos se reconocen por el nombre ("RELL. EMPANADA ...", "RELLENO EMPANADA ...") o por
+    // la sub-categoría "relleno" / "relleno empanada", que se puede asignar desde Admin → Catálogo.
+    const EMP_SUBCONDITIONS = ['relleno', 'relleno empanada', 'rellenos', 'horno', 'freir', 'semillas', 'hojaldre', 'copetin']
+    const esRelleno = (nombre, subCond) =>
+      EMP_SUBCONDITIONS.includes(subCond) || /^RELL(\.|ENO)?\s*(DE\s+)?EMP/i.test((nombre || '').trim())
 
     const emp  = []
     const fracc = []
@@ -67,7 +72,7 @@ export async function GET() {
         order_number:       item.orders.order_number,
       }
 
-      if (EMP_SUBCONDITIONS.includes(subCond)) {
+      if (esRelleno(item.products.official_name, subCond)) {
         emp.push(mapped)
       } else {
         fracc.push(mapped)
@@ -84,7 +89,7 @@ export async function GET() {
 
 export async function POST(request) {
   const session = await getServerSession(authOptions)
-  if (!session || session.user.sector !== 'COCINA') {
+  if (!session || !canAccess(session.user.sector, 'COCINA')) {
     return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   }
 

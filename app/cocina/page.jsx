@@ -1,7 +1,8 @@
 'use client'
 import { useSession, signOut } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
+import StockCocina from '@/components/StockCocina'
 
 function fechaHoy() {
   return new Intl.DateTimeFormat('es-AR', {
@@ -25,9 +26,148 @@ export default function CocinaPage() {
 
   // ── Stock modal ────────────────────────────────────────────────────────────
   const [stockModal, setStockModal]     = useState(false)
-  const [stockData, setStockData]       = useState([])
-  const [loadingStock, setLoadingStock] = useState(false)
-  const [stockFiltro, setStockFiltro]   = useState('')
+
+  // ── Temporizadores de cocción (paso 18) ────────────────────────────────────
+  // El tiempo lo cuenta el servidor; acá solo se interpola entre una consulta y la siguiente.
+  const [timers, setTimers]           = useState({})   // { item_id: { status, elapsed_seconds, fetchedAt } }
+  const [tiempos, setTiempos]         = useState({})   // { product_id: { minutes, alarm_before_minutes } }
+  const [ahora, setAhora]             = useState(() => Date.now())
+  const [silenciados, setSilenciados] = useState({})
+  const audioRef  = useRef(null)
+  const avisosRef = useRef({})   // { item_id: { pre, over, ultimo } }
+
+  const cargarTimers = useCallback(async () => {
+    try {
+      const res = await fetch('/api/cocina/timers')
+      if (!res.ok) return
+      const data = await res.json()
+      const t0 = Date.now()
+      const map = {}
+      ;(data.timers || []).forEach(tm => { map[tm.order_item_id] = { ...tm, fetchedAt: t0 } })
+      setTimers(map)
+      setTiempos(data.tiempos || {})
+    } catch { /* sin red: se reintenta en la próxima vuelta */ }
+  }, [])
+
+  useEffect(() => {
+    if (status !== 'authenticated') return
+    cargarTimers()
+    const id = setInterval(cargarTimers, 15000)
+    return () => clearInterval(id)
+  }, [status, cargarTimers])
+
+  useEffect(() => {
+    const id = setInterval(() => setAhora(Date.now()), 1000)
+    return () => clearInterval(id)
+  }, [])
+
+  // Las tablets solo dejan sonar después de un toque: el audio se habilita con el primer ▶
+  const activarAudio = () => {
+    try {
+      if (!audioRef.current) {
+        const Ctx = window.AudioContext || window.webkitAudioContext
+        if (Ctx) audioRef.current = new Ctx()
+      }
+      audioRef.current?.resume?.()
+    } catch { /* sin audio */ }
+  }
+
+  const sonar = (veces = 3, frecuencia = 880, duracion = 0.25) => {
+    const ctx = audioRef.current
+    if (ctx) {
+      try {
+        for (let i = 0; i < veces; i++) {
+          const t0 = ctx.currentTime + i * (duracion + 0.15)
+          const osc = ctx.createOscillator()
+          const gain = ctx.createGain()
+          osc.type = 'square'
+          osc.frequency.value = frecuencia
+          gain.gain.setValueAtTime(0.25, t0)
+          gain.gain.setValueAtTime(0, t0 + duracion)
+          osc.connect(gain)
+          gain.connect(ctx.destination)
+          osc.start(t0)
+          osc.stop(t0 + duracion)
+        }
+      } catch { /* sin audio */ }
+    }
+    try { if (navigator.vibrate) navigator.vibrate([300, 150, 300]) } catch { /* sin vibración */ }
+  }
+
+  const segundosDe = (tm) => !tm ? 0 : tm.status === 'RUNNING'
+    ? tm.elapsed_seconds + Math.max(0, Math.floor((ahora - tm.fetchedAt) / 1000))
+    : tm.elapsed_seconds
+
+  // Aviso cuando falta poco y alarma repetida cada 30 s cuando se pasa del tiempo (hasta 🔕, ⏸ o ⏹)
+  useEffect(() => {
+    ;[...ordenes.emp, ...ordenes.fracc].forEach(item => {
+      const tm = timers[item.id]
+      const lim = tiempos[item.product_id]
+      if (!tm || tm.status !== 'RUNNING' || !lim?.minutes) { delete avisosRef.current[item.id]; return }
+      const restante = lim.minutes * 60 - segundosDe(tm)
+      const av = avisosRef.current[item.id] || (avisosRef.current[item.id] = { pre: false, over: false, ultimo: 0 })
+      if (restante <= 0) {
+        if (!silenciados[item.id] && (!av.over || ahora - av.ultimo > 30000)) {
+          sonar(5, 1200, 0.3)
+          av.over = true
+          av.ultimo = ahora
+          mostrarToast(`⏰ ${item.product_name}: se cumplió el tiempo`, 'err')
+        }
+      } else if (restante <= (lim.alarm_before_minutes ?? 5) * 60 && !av.pre) {
+        sonar(3, 880, 0.2)
+        av.pre = true
+        mostrarToast(`⏳ ${item.product_name}: faltan ${Math.ceil(restante / 60)} min`)
+      }
+    })
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ahora, timers, tiempos, ordenes, silenciados])
+
+  const accionTimer = async (item, action) => {
+    activarAudio()
+    try {
+      const res = await fetch('/api/cocina/timers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ item_id: item.id, action }),
+      })
+      const data = await res.json()
+      if (!res.ok) throw new Error(data.error || 'Error con el temporizador')
+      if (data.timer) setTimers(prev => ({ ...prev, [item.id]: { ...data.timer, fetchedAt: Date.now() } }))
+      if (action === 'start') {
+        delete avisosRef.current[item.id]
+        setSilenciados(prev => ({ ...prev, [item.id]: false }))
+      }
+    } catch (e) {
+      mostrarToast(e.message || 'Error con el temporizador', 'err')
+    }
+  }
+
+  const editarLimite = async (item) => {
+    activarAudio()
+    const actual = tiempos[item.product_id]?.minutes ?? ''
+    const resp = window.prompt(`Tiempo de cocción de ${item.product_name} (en minutos).\nDejalo vacío para sacarlo.`, actual)
+    if (resp === null) return
+    const minutos = resp.trim().replace(',', '.')
+    if (minutos !== '' && (isNaN(Number(minutos)) || Number(minutos) <= 0)) {
+      mostrarToast('Poné un número de minutos', 'err')
+      return
+    }
+    try {
+      const res = await fetch('/api/cocina/timers', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ product_id: item.product_id, minutes: minutos === '' ? null : Number(minutos) }),
+      })
+      if (!res.ok) throw new Error()
+      mostrarToast(minutos === '' ? 'Tiempo borrado' : `Tiempo de ${item.product_name}: ${minutos} min ✓`)
+      cargarTimers()
+    } catch {
+      mostrarToast('No se pudo guardar el tiempo', 'err')
+    }
+  }
+
+  const silenciar = (itemId) => setSilenciados(prev => ({ ...prev, [itemId]: true }))
+  const timerProps = { timers, tiempos, segundosDe, onTimer: accionTimer, onLimite: editarLimite }
 
   useEffect(() => {
     if (status === 'unauthenticated') router.push('/')
@@ -68,23 +208,6 @@ export default function CocinaPage() {
   useEffect(() => {
     if (status === 'authenticated') cargarOrdenes()
   }, [status, cargarOrdenes])
-
-  // ── Abrir modal de stock ───────────────────────────────────────────────────
-  const abrirStock = async () => {
-    setStockModal(true)
-    setStockFiltro('')
-    setLoadingStock(true)
-    try {
-      const res = await fetch('/api/cocina/stock')
-      if (!res.ok) throw new Error()
-      const data = await res.json()
-      setStockData(data)
-    } catch {
-      mostrarToast('Error al cargar stock', 'err')
-    } finally {
-      setLoadingStock(false)
-    }
-  }
 
   // ── Ver receta de un item ──────────────────────────────────────────────────
   const verReceta = async (item) => {
@@ -128,6 +251,7 @@ export default function CocinaPage() {
       })
       if (!res.ok) throw new Error()
       setConfirmados(prev => ({ ...prev, [item.id]: true }))
+      if (['RUNNING', 'PAUSED'].includes(timers[item.id]?.status)) accionTimer(item, 'stop')
       mostrarToast(`${item.product_name} confirmado ✓`)
       if (recetaActiva?.item.id === item.id) setRecetaActiva(null)
     } catch {
@@ -139,12 +263,6 @@ export default function CocinaPage() {
 
   if (status === 'loading') return (
     <div style={s.page}><p style={{ color: '#8899aa', margin: 'auto' }}>Cargando...</p></div>
-  )
-
-  // Filtro de stock por nombre o categoría
-  const stockFiltrado = stockData.filter(item =>
-    item.nombre.toLowerCase().includes(stockFiltro.toLowerCase()) ||
-    item.condition.toLowerCase().includes(stockFiltro.toLowerCase())
   )
 
   return (
@@ -166,7 +284,7 @@ export default function CocinaPage() {
         <span style={s.fecha}>{fechaHoy()}</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <span style={s.userLabel}>{session?.user?.name}</span>
-          <button style={s.btnStock} onClick={abrirStock}>📦 Stock</button>
+          <button style={s.btnStock} onClick={() => setStockModal(true)}>📦 Stock</button>
           <button style={s.btnSalir} onClick={() => signOut({ callbackUrl: '/' })}>Salir</button>
         </div>
       </header>
@@ -178,10 +296,18 @@ export default function CocinaPage() {
       ) : (
         <main style={s.main}>
 
-          {/* ── DOS COLUMNAS: EMP y FRACC ── */}
+          {/* ── RELOJES GRANDES: temporizadores en marcha o en pausa ── */}
+          <PanelTemporizadores
+            items={[...ordenes.emp, ...ordenes.fracc]}
+            silenciados={silenciados}
+            onSilenciar={silenciar}
+            {...timerProps}
+          />
+
+          {/* ── DOS COLUMNAS: rellenos de empanada y otras recetas ── */}
           <div style={s.cols}>
             <Columna
-              titulo="RELL. EMP."
+              titulo="RELLENOS DE EMPANADA"
               color="#92400e"
               items={ordenes.emp}
               cantidades={cantidades}
@@ -191,9 +317,10 @@ export default function CocinaPage() {
               onCantidad={(id, val) => setCantidades(prev => ({ ...prev, [id]: val }))}
               onVerReceta={verReceta}
               onConfirmar={confirmar}
+              {...timerProps}
             />
             <Columna
-              titulo="FRACC."
+              titulo="OTRAS RECETAS"
               color="#1e40af"
               items={ordenes.fracc}
               cantidades={cantidades}
@@ -203,6 +330,7 @@ export default function CocinaPage() {
               onCantidad={(id, val) => setCantidades(prev => ({ ...prev, [id]: val }))}
               onVerReceta={verReceta}
               onConfirmar={confirmar}
+              {...timerProps}
             />
           </div>
 
@@ -259,95 +387,15 @@ export default function CocinaPage() {
         </main>
       )}
 
-      {/* ── MODAL STOCK ─────────────────────────────────────────────────────── */}
-      {stockModal && (
-        <div style={m.overlay} onClick={() => setStockModal(false)}>
-          <div style={m.modal} onClick={e => e.stopPropagation()}>
-
-            {/* Header del modal */}
-            <div style={m.header}>
-              <span style={m.titulo}>📦 Stock Cocina</span>
-              <span style={{ color: '#8899aa', fontSize: '12px' }}>
-                {stockFiltrado.length} productos
-              </span>
-              <input
-                style={m.buscador}
-                type="text"
-                placeholder="Buscar..."
-                value={stockFiltro}
-                onChange={e => setStockFiltro(e.target.value)}
-                onClick={e => e.stopPropagation()}
-              />
-              <button style={m.btnCerrar} onClick={() => setStockModal(false)}>✕</button>
-            </div>
-
-            {/* Contenido */}
-            {loadingStock ? (
-              <p style={{ color: '#8899aa', padding: '2rem', textAlign: 'center' }}>
-                Cargando stock...
-              </p>
-            ) : stockData.length === 0 ? (
-              <p style={{ color: '#8899aa', padding: '2rem', textAlign: 'center' }}>
-                Sin datos de stock registrados
-              </p>
-            ) : (
-              <div style={m.body}>
-                <table style={m.tabla}>
-                  <thead>
-                    <tr>
-                      <th style={m.th}>Producto</th>
-                      <th style={m.th}>Categoría</th>
-                      <th style={{ ...m.th, textAlign: 'center', width: '100px' }}>Cantidad</th>
-                      <th style={{ ...m.th, width: '70px' }}>Unidad</th>
-                      <th style={{ ...m.th, width: '130px' }}>Actualizado</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {stockFiltrado.map((item, i) => (
-                      <tr key={item.product_id} style={{ background: i % 2 === 0 ? 'transparent' : '#0d1a2a' }}>
-                        <td style={m.td}>{item.nombre}</td>
-                        <td style={{ ...m.td, color: '#8899aa', fontSize: '12px' }}>
-                          {item.condition}
-                        </td>
-                        <td style={{
-                          ...m.td,
-                          textAlign: 'center',
-                          fontWeight: '700',
-                          color: item.cantidad === 0
-                            ? '#ef4444'
-                            : item.cantidad < 5
-                              ? '#f59e0b'
-                              : '#22c55e',
-                        }}>
-                          {item.cantidad}
-                        </td>
-                        <td style={{ ...m.td, color: '#8899aa', fontSize: '12px' }}>{item.unidad}</td>
-                        <td style={{ ...m.td, color: '#6b7280', fontSize: '11px' }}>
-                          {item.actualizado
-                            ? new Date(item.actualizado).toLocaleString('es-AR', {
-                                timeZone: 'America/Argentina/Buenos_Aires',
-                                day: '2-digit', month: '2-digit',
-                                hour: '2-digit', minute: '2-digit',
-                              })
-                            : '—'}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-
-          </div>
-        </div>
-      )}
+      {/* ── MODAL STOCK ── */}
+      {stockModal && <StockCocina onClose={() => setStockModal(false)} />}
 
     </div>
   )
 }
 
 // ─── Componente columna ───────────────────────────────────────────────────────
-function Columna({ titulo, color, items, cantidades, confirmados, confirmando, recetaActiva, onCantidad, onVerReceta, onConfirmar }) {
+function Columna({ titulo, color, items, cantidades, confirmados, confirmando, recetaActiva, onCantidad, onVerReceta, onConfirmar, ...timerProps }) {
   const pendientes   = items.filter(i => !confirmados[i.id])
   const confirmadosL = items.filter(i => confirmados[i.id])
 
@@ -387,6 +435,7 @@ function Columna({ titulo, color, items, cantidades, confirmados, confirmando, r
                 onCantidad={onCantidad}
                 onVerReceta={onVerReceta}
                 onConfirmar={onConfirmar}
+                {...timerProps}
               />
             ))}
             {confirmadosL.map(item => (
@@ -400,6 +449,7 @@ function Columna({ titulo, color, items, cantidades, confirmados, confirmando, r
                 onCantidad={onCantidad}
                 onVerReceta={onVerReceta}
                 onConfirmar={onConfirmar}
+                {...timerProps}
               />
             ))}
           </tbody>
@@ -410,7 +460,7 @@ function Columna({ titulo, color, items, cantidades, confirmados, confirmando, r
 }
 
 // ─── Fila de producción ───────────────────────────────────────────────────────
-function FilaProduccion({ item, cantidad, confirmado, confirmando, esActiva, onCantidad, onVerReceta, onConfirmar }) {
+function FilaProduccion({ item, cantidad, confirmado, confirmando, esActiva, onCantidad, onVerReceta, onConfirmar, timers, tiempos, segundosDe, onTimer, onLimite }) {
   return (
     <tr
       style={{
@@ -426,6 +476,16 @@ function FilaProduccion({ item, cantidad, confirmado, confirmando, esActiva, onC
           <span style={{ fontSize: '10px', color: '#4a7fa5', marginLeft: '6px' }}>
             [{item.origen_sector}]
           </span>
+        )}
+        {!confirmado && onTimer && (
+          <ControlTimer
+            item={item}
+            timer={timers?.[item.id]}
+            limite={tiempos?.[item.product_id]}
+            segundos={segundosDe(timers?.[item.id])}
+            onTimer={onTimer}
+            onLimite={onLimite}
+          />
         )}
       </td>
       <td style={{ ...col.td, textAlign: 'center', color: '#7dd3fc', fontWeight: '600' }}>
@@ -470,6 +530,111 @@ function FilaProduccion({ item, cantidad, confirmado, confirmando, esActiva, onC
       </td>
     </tr>
   )
+}
+
+// ─── Temporizador ─────────────────────────────────────────────────────────────
+function fmtTiempo(seg) {
+  let s = Math.abs(Math.round(seg))
+  const h = Math.floor(s / 3600)
+  s -= h * 3600
+  const m = Math.floor(s / 60)
+  const ss = s - m * 60
+  const p = n => String(n).padStart(2, '0')
+  return h ? `${h}:${p(m)}:${p(ss)}` : `${p(m)}:${p(ss)}`
+}
+
+// fase: libre (sin tiempo fijado) · ok · cerca (dentro del aviso) · pasado
+function estadoTimer(segundos, limite) {
+  if (!limite?.minutes) return { restante: null, fase: 'libre' }
+  const restante = limite.minutes * 60 - segundos
+  if (restante <= 0) return { restante, fase: 'pasado' }
+  if (restante <= (limite.alarm_before_minutes ?? 5) * 60) return { restante, fase: 'cerca' }
+  return { restante, fase: 'ok' }
+}
+
+const COLOR_FASE = { libre: '#7dd3fc', ok: '#4ade80', cerca: '#fbbf24', pasado: '#ef4444' }
+
+// Controles chicos en cada fila: ▶ / ⏸ / ⏹, tiempo y tiempo de cocción
+function ControlTimer({ item, timer, limite, segundos, onTimer, onLimite }) {
+  const st = timer?.status
+  const { restante, fase } = estadoTimer(segundos, limite)
+  const color = st === 'RUNNING' ? COLOR_FASE[fase] : '#8899aa'
+  const mostrar = restante === null || st === 'STOPPED' ? segundos : restante
+  return (
+    <div style={pt.fila} onClick={e => e.stopPropagation()}>
+      {st === 'RUNNING'
+        ? <button style={pt.mini} title="Pausa" onClick={() => onTimer(item, 'pause')}>⏸</button>
+        : <button style={{ ...pt.mini, color: '#4ade80' }} title={st === 'PAUSED' ? 'Seguir' : 'Iniciar'} onClick={() => onTimer(item, 'start')}>▶</button>}
+      {(st === 'RUNNING' || st === 'PAUSED') && (
+        <button style={pt.mini} title="Terminar" onClick={() => onTimer(item, 'stop')}>⏹</button>
+      )}
+      {timer && (
+        <span style={{ fontFamily: 'monospace', fontSize: '13px', fontWeight: 700, color }}>
+          {restante !== null && restante <= 0 && st !== 'STOPPED' ? '+' : ''}{fmtTiempo(mostrar)}
+        </span>
+      )}
+      {st === 'STOPPED' && <span style={{ fontSize: '10px', color: '#8899aa' }}>terminado</span>}
+      <button style={{ ...pt.mini, fontSize: '10px', color: '#8899aa' }} title="Tiempo de cocción" onClick={() => onLimite(item)}>
+        {limite?.minutes ? `⏱ ${limite.minutes} min` : '⏱ fijar tiempo'}
+      </button>
+    </div>
+  )
+}
+
+// Relojes grandes arriba de las columnas para lo que está en marcha o en pausa
+function PanelTemporizadores({ items, timers, tiempos, segundosDe, onTimer, onLimite, silenciados, onSilenciar }) {
+  const activos = items.filter(i => ['RUNNING', 'PAUSED'].includes(timers[i.id]?.status))
+  if (!activos.length) return null
+  return (
+    <div style={pt.grilla}>
+      {activos.map(item => {
+        const tm = timers[item.id]
+        const seg = segundosDe(tm)
+        const lim = tiempos[item.product_id]
+        const { restante, fase } = estadoTimer(seg, lim)
+        const pausado = tm.status === 'PAUSED'
+        const color = pausado ? '#8899aa' : COLOR_FASE[fase]
+        const grande = restante === null ? seg : Math.abs(restante)
+        const parpadea = !pausado && (fase === 'cerca' || fase === 'pasado')
+        return (
+          <div key={item.id} style={{ ...pt.tarjeta, borderColor: color, animation: parpadea ? 'kdsTimerBlink 1s step-start infinite' : 'none' }}>
+            <div style={pt.nombre}>{item.product_name}</div>
+            <div style={{ ...pt.reloj, color }}>
+              {restante !== null && restante <= 0 ? '+' : ''}{fmtTiempo(grande)}
+            </div>
+            <div style={pt.leyenda}>
+              {pausado ? '⏸ en pausa · ' : ''}
+              {restante === null
+                ? 'transcurrido · sin tiempo fijado'
+                : restante > 0 ? `faltan · cocción ${lim.minutes} min` : `pasado de los ${lim.minutes} min`}
+            </div>
+            <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', flexWrap: 'wrap' }}>
+              {pausado
+                ? <button style={pt.btn} onClick={() => onTimer(item, 'start')}>▶ Seguir</button>
+                : <button style={pt.btn} onClick={() => onTimer(item, 'pause')}>⏸ Pausa</button>}
+              <button style={pt.btn} onClick={() => onTimer(item, 'stop')}>⏹ Stop</button>
+              <button style={pt.btn} title="Tiempo de cocción" onClick={() => onLimite(item)}>⏱</button>
+              {fase === 'pasado' && !silenciados[item.id] && (
+                <button style={{ ...pt.btn, borderColor: '#ef4444', color: '#fca5a5' }} onClick={() => onSilenciar(item.id)}>🔕 Silenciar</button>
+              )}
+            </div>
+          </div>
+        )
+      })}
+      <style>{'@keyframes kdsTimerBlink { 50% { opacity: .55 } }'}</style>
+    </div>
+  )
+}
+
+const pt = {
+  grilla:  { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '12px', marginBottom: '20px' },
+  tarjeta: { background: '#0d1a2a', border: '2px solid', borderRadius: '12px', padding: '12px 14px' },
+  nombre:  { color: '#c8d8e8', fontSize: '14px', fontWeight: '700', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  reloj:   { fontFamily: '"Courier New", monospace', fontSize: '64px', fontWeight: '800', lineHeight: 1.1, textAlign: 'center', letterSpacing: '2px' },
+  leyenda: { color: '#8899aa', fontSize: '11px', textAlign: 'center', marginBottom: '10px' },
+  btn:     { background: '#162236', border: '1px solid #243550', borderRadius: '8px', color: '#c8d8e8', fontSize: '15px', fontWeight: '600', padding: '8px 14px', cursor: 'pointer' },
+  fila:    { display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px', flexWrap: 'wrap' },
+  mini:    { background: '#0f1c2e', border: '1px solid #243550', borderRadius: '5px', color: '#c8d8e8', fontSize: '12px', padding: '2px 8px', cursor: 'pointer' },
 }
 
 // ─── Estilos columna ──────────────────────────────────────────────────────────

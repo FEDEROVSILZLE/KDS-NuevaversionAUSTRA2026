@@ -31,6 +31,30 @@ function getSectorColor(code) {
   return SECTOR_COLORS[code] || SECTOR_COLORS.default
 }
 
+// Reventa (botellas, latas, packs) y productos en UNIDAD se cuentan directo por unidad: sin conversor
+function usaConversor(p) {
+  return p.condition !== 'REVENTA' && p.base_unit !== 'UNIDAD'
+}
+
+// ── Borrador del conteo en la tablet (sobrevive a cortes de WiFi y recargas) ──
+const BORRADOR_HORAS = 24
+function claveBorrador(sectorId) { return `conteo_borrador_${sectorId}` }
+function guardarBorrador(sectorId, cantidades) {
+  try { localStorage.setItem(claveBorrador(sectorId), JSON.stringify({ ts: Date.now(), cantidades })) } catch {}
+}
+function leerBorrador(sectorId) {
+  try {
+    const raw = localStorage.getItem(claveBorrador(sectorId))
+    if (!raw) return null
+    const { ts, cantidades } = JSON.parse(raw)
+    if (!ts || Date.now() - ts > BORRADOR_HORAS * 3600 * 1000) { localStorage.removeItem(claveBorrador(sectorId)); return null }
+    return cantidades || null
+  } catch { return null }
+}
+function borrarBorrador(sectorId) {
+  try { localStorage.removeItem(claveBorrador(sectorId)) } catch {}
+}
+
 export default function StockPage() {
   const { data: session, status } = useSession()
   const router = useRouter()
@@ -45,6 +69,13 @@ export default function StockPage() {
   const [guardando, setGuardando]   = useState(false)
   const [toast, setToast]           = useState(null)
   const inputRefs = useRef({})
+
+  // Filtro por tipo (condition) y grupo (sub_condition): solo cambia lo que se ve,
+  // al guardar se manda todo lo cargado en cualquier grupo.
+  const [filtroTipo, setFiltroTipo]   = useState('')
+  const [filtroGrupo, setFiltroGrupo] = useState('')
+  // Impresión: hoja completa o solo los productos contados
+  const [soloContados, setSoloContados] = useState(false)
 
   // ── Conversor de unidades (persiste en localStorage por product_id) ─────────
   const UNIDADES_CONTEO = ['Lata', 'Caja', 'Pack', 'Unidad', 'Bolsa']
@@ -62,6 +93,8 @@ export default function StockPage() {
       } catch {
         saved[p.product_id] = { activo: false, unidad: 'Lata', peso: '' }
       }
+      // Si en esta tablet se había prendido el conversor en un producto que no lo usa, se ignora
+      if (!usaConversor(p)) saved[p.product_id] = { ...saved[p.product_id], activo: false }
     })
     setConversor(saved)
     return saved
@@ -81,7 +114,7 @@ export default function StockPage() {
   // valor tipeado a mano — evita que cada tablet tenga un peso de envase distinto.
   const calcularKG = (prod, cantUnidades) => {
     const c = conversor[prod.product_id]
-    if (!c?.activo || cantUnidades === '' || cantUnidades === undefined) return cantUnidades
+    if (!c?.activo || !usaConversor(prod) || cantUnidades === '' || cantUnidades === undefined) return cantUnidades
     const peso = prod.conversion_factor || c.peso
     // Conversor activo pero sin peso (ni oficial ni tipeado a mano): no hay forma
     // de convertir. Devolver undefined en vez de la cantidad cruda — así el
@@ -95,10 +128,17 @@ export default function StockPage() {
     if (status === 'unauthenticated') router.push('/')
   }, [status, router])
 
-  const mostrarToast = (msg, tipo = 'ok') => {
+  const mostrarToast = (msg, tipo = 'ok', ms = 3000) => {
     setToast({ msg, tipo })
-    setTimeout(() => setToast(null), 3000)
+    setTimeout(() => setToast(null), ms)
   }
+
+  // Autoguardado del conteo en la tablet mientras se carga
+  useEffect(() => {
+    if (vista === 'conteo' && sectorActivo && Object.keys(cantidades).length) {
+      guardarBorrador(sectorActivo.id, cantidades)
+    }
+  }, [cantidades, vista, sectorActivo])
 
   // ── Cargar sectores disponibles ───────────────────────────────────────────
   const cargarSectores = useCallback(async () => {
@@ -124,6 +164,8 @@ export default function StockPage() {
     setLoadingProd(true)
     setVista('conteo')
     setCantidades({})
+    setFiltroTipo('')
+    setFiltroGrupo('')
     try {
       const res = await fetch(`/api/stock/config?sector_id=${sector.id}`)
       if (!res.ok) throw new Error()
@@ -139,7 +181,22 @@ export default function StockPage() {
           ? ''
           : (p.ultimo_conteo !== null ? p.ultimo_conteo : '')
       })
+      // Borrador guardado en la tablet (conteo que no llegó al servidor)
+      const borrador = leerBorrador(sector.id)
+      let recuperados = 0
+      if (borrador) {
+        data.forEach(p => {
+          const v = borrador[p.product_id]
+          if (v !== undefined && v !== '' && String(v) !== String(initCant[p.product_id])) {
+            initCant[p.product_id] = v
+            recuperados++
+          }
+        })
+      }
       setCantidades(initCant)
+      if (recuperados > 0) {
+        mostrarToast(`Recuperé ${recuperados} cantidad${recuperados > 1 ? 'es' : ''} sin guardar de esta tablet`)
+      }
     } catch {
       mostrarToast('Error al cargar productos', 'err')
       setVista('sectores')
@@ -152,7 +209,7 @@ export default function StockPage() {
   const handleKeyDown = (e, productId, index) => {
     if (e.key === 'Enter' || e.key === 'Tab') {
       e.preventDefault()
-      const nextProduct = productos[index + 1]
+      const nextProduct = productosVisibles[index + 1]
       if (nextProduct && inputRefs.current[nextProduct.product_id]) {
         inputRefs.current[nextProduct.product_id].focus()
         inputRefs.current[nextProduct.product_id].select()
@@ -198,30 +255,80 @@ export default function StockPage() {
     )
 
     if (sinContar.length > 0) {
-      if (!confirm(`Hay ${sinContar.length} producto${sinContar.length > 1 ? 's' : ''} sin contar. ¿Confirmás igual?`)) return
+      const sinContarGrupo = productosVisibles.filter(p => !tieneCant(p)).length
+      const msg = hayFiltro
+        ? `En este grupo hay ${sinContarGrupo} sin contar (${sinContar.length} en todo el sector). Se guarda solo lo que cargaste. ¿Confirmás?`
+        : `Hay ${sinContar.length} producto${sinContar.length > 1 ? 's' : ''} sin contar. ¿Confirmás igual?`
+      if (!confirm(msg)) return
     }
 
     setGuardando(true)
+    guardarBorrador(sectorActivo.id, cantidades)
+    const body = JSON.stringify({ sector_id: sectorActivo.id, conteos })
+    let ultimoError = null
     try {
-      const res = await fetch('/api/stock/conteo', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sector_id: sectorActivo.id, conteos }),
-      })
-      if (!res.ok) throw new Error()
-      setVista('resumen')
-    } catch {
-      mostrarToast('Error al guardar conteo', 'err')
+      // El conteo pisa valores absolutos, así que reintentar es seguro
+      for (let intento = 1; intento <= 3; intento++) {
+        const ctrl = new AbortController()
+        const timer = setTimeout(() => ctrl.abort(), 20000)
+        try {
+          const res = await fetch('/api/stock/conteo', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body,
+            signal: ctrl.signal,
+          })
+          clearTimeout(timer)
+          if (!res.ok) {
+            const j = await res.json().catch(() => ({}))
+            // Error del servidor (datos inválidos, sesión vencida): no tiene sentido reintentar
+            ultimoError = { red: false, msg: j.error || `Error ${res.status} al guardar` }
+            break
+          }
+          borrarBorrador(sectorActivo.id)
+          setVista('resumen')
+          return
+        } catch {
+          clearTimeout(timer)
+          ultimoError = { red: true }
+          if (intento < 3) await new Promise(r => setTimeout(r, 2000 * intento))
+        }
+      }
+      if (ultimoError?.red) {
+        mostrarToast('Sin conexión con el servidor. El conteo quedó guardado en la tablet: acercate al WiFi y tocá Guardar de nuevo', 'err', 8000)
+      } else {
+        mostrarToast(`${ultimoError?.msg || 'Error al guardar conteo'} (lo cargado quedó en la tablet)`, 'err', 8000)
+      }
     } finally {
       setGuardando(false)
     }
   }
 
   // ── Totales del conteo actual ─────────────────────────────────────────────
-  const totalContados = productos.filter(
-    p => cantidades[p.product_id] !== '' && cantidades[p.product_id] !== undefined
-  ).length
+  const tieneCant = p => cantidades[p.product_id] !== '' && cantidades[p.product_id] !== undefined
+  const totalContados = productos.filter(tieneCant).length
   const totalProductos = productos.length
+
+  // ── Filtro por tipo / grupo ───────────────────────────────────────────────
+  const tipoDe  = p => p.condition || 'SIN TIPO'
+  const grupoDe = p => p.sub_condition || 'sin grupo'
+  const contadosDe = lista => lista.filter(tieneCant).length
+  const tipos  = [...new Set(productos.map(tipoDe))].sort()
+  const grupos = [...new Set(productos.filter(p => !filtroTipo || tipoDe(p) === filtroTipo).map(grupoDe))].sort()
+  const productosVisibles = productos.filter(p =>
+    (!filtroTipo || tipoDe(p) === filtroTipo) && (!filtroGrupo || grupoDe(p) === filtroGrupo)
+  )
+  const hayFiltro = !!(filtroTipo || filtroGrupo)
+
+  // Imprime la hoja (completa o solo lo contado). Espera un render para que la hoja se actualice.
+  const imprimir = (solo) => {
+    if (solo && contadosDe(productosVisibles) === 0) {
+      mostrarToast('Todavía no hay productos contados para imprimir', 'err')
+      return
+    }
+    setSoloContados(solo)
+    setTimeout(() => window.print(), 100)
+  }
 
   if (status === 'loading') return (
     <div style={s.page}><p style={{ color: '#8899aa', margin: 'auto' }}>Cargando...</p></div>
@@ -230,7 +337,9 @@ export default function StockPage() {
   const colSector = sectorActivo ? getSectorColor(sectorActivo.code) : SECTOR_COLORS.default
 
   return (
-    <div style={s.page}>
+    <>
+    <style>{PRINT_CSS}</style>
+    <div style={s.page} className="no-print">
 
       {/* TOAST */}
       {toast && (
@@ -254,6 +363,12 @@ export default function StockPage() {
           )}
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          {vista !== 'sectores' && productos.length > 0 && (
+            <>
+              <button style={s.btnImprimir} onClick={() => imprimir(false)} title="Imprimir hoja completa">🖨 Imprimir hoja</button>
+              <button style={s.btnImprimir} onClick={() => imprimir(true)} title="Imprimir solo los productos contados">🖨 Solo contados</button>
+            </>
+          )}
           <span style={{ color: '#8899aa', fontSize: '12px' }}>{fechaHoy()}</span>
           <button style={s.btnSalir} onClick={() => signOut({ callbackUrl: '/' })}>Salir</button>
         </div>
@@ -311,12 +426,43 @@ export default function StockPage() {
       {vista === 'conteo' && (
         <main style={s.main}>
 
+          {/* Filtro por tipo / grupo de producto */}
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center', marginBottom: '10px' }}>
+            <select
+              value={filtroTipo}
+              onChange={e => { setFiltroTipo(e.target.value); setFiltroGrupo('') }}
+              style={{ background: '#162236', border: '1px solid #243550', borderRadius: '8px', color: '#c8d8e8', fontSize: '15px', padding: '10px 12px', minWidth: '220px' }}
+            >
+              <option value="">Todos los tipos ({totalContados}/{totalProductos})</option>
+              {tipos.map(t => {
+                const lista = productos.filter(p => tipoDe(p) === t)
+                return <option key={t} value={t}>{t} ({contadosDe(lista)}/{lista.length})</option>
+              })}
+            </select>
+            <select value={filtroGrupo} onChange={e => setFiltroGrupo(e.target.value)} style={{ background: '#162236', border: '1px solid #243550', borderRadius: '8px', color: '#c8d8e8', fontSize: '15px', padding: '10px 12px', minWidth: '220px' }}>
+              <option value="">Todos los grupos</option>
+              {grupos.map(g => {
+                const lista = productos.filter(p => grupoDe(p) === g && (!filtroTipo || tipoDe(p) === filtroTipo))
+                return <option key={g} value={g}>{g} ({contadosDe(lista)}/{lista.length})</option>
+              })}
+            </select>
+            {hayFiltro && (
+              <button
+                onClick={() => { setFiltroTipo(''); setFiltroGrupo('') }}
+                style={{ background: 'transparent', border: '1px solid #243550', borderRadius: '8px', color: '#8899aa', fontSize: '13px', padding: '10px 12px', cursor: 'pointer' }}
+              >
+                ✕ Quitar filtro
+              </button>
+            )}
+          </div>
+
           {/* Barra de progreso */}
           <div style={s.progresoBarra}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
               <span style={{ color: '#8899aa', fontSize: '12px' }}>Progreso del conteo</span>
               <span style={{ color: 'white', fontWeight: '700', fontSize: '13px' }}>
                 {totalContados} / {totalProductos}
+                {hayFiltro && ` · este grupo ${contadosDe(productosVisibles)} / ${productosVisibles.length}`}
               </span>
             </div>
             <div style={s.barraFondo}>
@@ -334,7 +480,7 @@ export default function StockPage() {
             <>
               {/* Lista de productos — optimizada para tablet */}
               <div style={s.listaProductos}>
-                {productos.map((prod, index) => {
+                {productosVisibles.map((prod, index) => {
                   const cant = cantidades[prod.product_id]
                   const tieneValor = cant !== '' && cant !== undefined
                   // ultimo_conteo siempre está en KG/base_unit — cuando el conversor está
@@ -405,7 +551,8 @@ export default function StockPage() {
                               color: tieneValor ? 'white' : '#8899aa',
                             }}
                           />
-                          {/* Botón conversor */}
+                          {/* Botón conversor (no aplica a reventa ni a productos por unidad) */}
+                          {usaConversor(prod) && (
                           <button
                             onClick={() => {
                               const activarNuevo = !conversor[prod.product_id]?.activo
@@ -424,6 +571,7 @@ export default function StockPage() {
                             }}
                             title="Convertir desde otra unidad"
                           >⇄</button>
+                          )}
                         </div>
 
                         {/* Panel conversor — se muestra si está activo */}
@@ -542,6 +690,18 @@ export default function StockPage() {
 
           <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap', justifyContent: 'center' }}>
             <button
+              style={{ ...s.btnVolverSectores, background: colSector.border, borderColor: colSector.border, color: '#0f1c2e' }}
+              onClick={() => imprimir(false)}
+            >
+              🖨 Imprimir hoja para compras
+            </button>
+            <button
+              style={{ ...s.btnVolverSectores, borderColor: colSector.border, color: colSector.label }}
+              onClick={() => imprimir(true)}
+            >
+              🖨 Imprimir solo contados
+            </button>
+            <button
               style={s.btnVolverSectores}
               onClick={() => { setVista('sectores'); setSectorAct(null); setProductos([]) }}
             >
@@ -557,7 +717,120 @@ export default function StockPage() {
         </main>
       )}
     </div>
+    {sectorActivo && vista !== 'sectores' && productos.length > 0 && (
+      <HojaStock
+        sector={sectorActivo}
+        productos={productosVisibles}
+        cantidades={cantidades}
+        conversor={conversor}
+        calcularKG={calcularKG}
+        usuario={session?.user?.name || session?.user?.sector || ''}
+        borrador={vista === 'conteo'}
+        soloContados={soloContados}
+      />
+    )}
+    </>
   )
+}
+
+// ─── Hoja imprimible para compras ─────────────────────────────────────────────
+const PRINT_CSS = `
+.hoja-print { display: none; }
+@media print {
+  @page { size: A4; margin: 12mm; }
+  html, body { background: #fff !important; }
+  .no-print { display: none !important; }
+  .hoja-print { display: block !important; }
+  .hoja-print tr { page-break-inside: avoid; }
+}
+`
+
+const fmt = (n) =>
+  n === null || n === undefined || n === '' ? '' :
+  Number(n).toLocaleString('es-AR', { maximumFractionDigits: 3 })
+
+function HojaStock({ sector, productos, cantidades, conversor, calcularKG, usuario, borrador, soloContados }) {
+  const todas = productos.map(p => {
+    const cant = cantidades[p.product_id]
+    const tieneValor = cant !== '' && cant !== undefined
+    const conv = conversor[p.product_id]
+    const contado = tieneValor ? calcularKG(p, cant) : undefined
+    const anterior = p.ultimo_conteo
+    const dif = contado !== undefined && anterior !== null && anterior !== undefined
+      ? Math.round((Number(contado) - Number(anterior)) * 1000) / 1000
+      : null
+    return {
+      id: p.product_id,
+      nombre: p.product_name,
+      unidad: p.base_unit,
+      contado,
+      envases: conv?.activo && tieneValor ? `${fmt(cant)} ${conv.unidad || 'u.'}` : '',
+      anterior,
+      dif,
+    }
+  })
+  const contados = todas.filter(f => f.contado !== undefined).length
+  // "Solo contados": se imprimen únicamente los productos con cantidad cargada
+  const filas = soloContados ? todas.filter(f => f.contado !== undefined) : todas
+
+  return (
+    <div className="hoja-print" style={h.hoja}>
+      <div style={h.cabecera}>
+        <div>
+          <div style={h.titulo}>HOJA DE STOCK · {sector.name}</div>
+          <div style={h.sub}>Fecha: {fechaHoy()} · Hora: {horaActual()}{usuario ? ` · Contó: ${usuario}` : ''}</div>
+        </div>
+        <div style={h.sub}>{contados} de {todas.length} productos contados{soloContados ? ' · se imprimen solo los contados' : ''}</div>
+      </div>
+
+      {borrador && <div style={h.borrador}>BORRADOR · conteo todavía no confirmado en el sistema</div>}
+
+      <table style={h.tabla}>
+        <thead>
+          <tr>
+            <th style={{ ...h.th, textAlign: 'left' }}>Producto</th>
+            <th style={h.th}>Contado</th>
+            <th style={h.th}>Unidad</th>
+            <th style={h.th}>Envases</th>
+            <th style={h.th}>Anterior</th>
+            <th style={h.th}>Dif.</th>
+            <th style={{ ...h.th, width: '22%' }}>Pedir / Obs.</th>
+          </tr>
+        </thead>
+        <tbody>
+          {filas.map(f => (
+            <tr key={f.id}>
+              <td style={{ ...h.td, textAlign: 'left' }}>{f.nombre}</td>
+              <td style={{ ...h.td, fontWeight: 700 }}>{f.contado === undefined ? 'sin contar' : fmt(f.contado)}</td>
+              <td style={h.td}>{f.unidad}</td>
+              <td style={h.td}>{f.envases}</td>
+              <td style={h.td}>{fmt(f.anterior)}</td>
+              <td style={h.td}>{f.dif === null ? '' : (f.dif > 0 ? '+' : '') + fmt(f.dif)}</td>
+              <td style={h.td}></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <div style={h.firmas}>
+        <div style={h.firma}>Firma de quien contó</div>
+        <div style={h.firma}>Recibió (Compras)</div>
+      </div>
+    </div>
+  )
+}
+
+const h = {
+  hoja:     { color: '#000', background: '#fff', fontFamily: 'Arial, sans-serif', fontSize: '10.5pt' },
+  cabecera: { display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', borderBottom: '2px solid #000', paddingBottom: '6px', marginBottom: '8px' },
+  titulo:   { fontSize: '15pt', fontWeight: 700 },
+  sub:      { fontSize: '9.5pt', marginTop: '2px' },
+  borrador: { border: '1px dashed #000', padding: '4px 8px', marginBottom: '8px', fontWeight: 700, textAlign: 'center' },
+  tabla:    { width: '100%', borderCollapse: 'collapse' },
+  th:       { border: '1px solid #000', padding: '4px 6px', background: '#e5e5e5', fontSize: '9.5pt', textAlign: 'center', WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' },
+  td:       { border: '1px solid #000', padding: '4px 6px', textAlign: 'center' },
+  firmas:   { display: 'flex', justifyContent: 'space-between', gap: '40px', marginTop: '40px' },
+  firma:    { flex: 1, borderTop: '1px solid #000', paddingTop: '4px', textAlign: 'center', fontSize: '9.5pt' },
 }
 
 // ─── Estilos ──────────────────────────────────────────────────────────────────
@@ -567,6 +840,7 @@ const s = {
   logoBlanco:     { color: 'white', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
   logoCyan:       { color: '#7dd3fc', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
   sectorBadge:    { fontSize: '11px', fontWeight: '700', padding: '2px 10px', borderRadius: '10px', border: '1px solid' },
+  btnImprimir:    { background: 'none', border: '1px solid #7dd3fc', borderRadius: '5px', color: '#7dd3fc', fontSize: '12px', fontWeight: '600', padding: '4px 10px', cursor: 'pointer' },
   btnSalir:       { background: 'none', border: '1px solid #243550', borderRadius: '5px', color: '#8899aa', fontSize: '12px', padding: '4px 10px', cursor: 'pointer' },
   btnBack:        { background: 'none', border: '1px solid #243550', borderRadius: '6px', color: '#7a9bb8', fontSize: '13px', padding: '5px 12px', cursor: 'pointer' },
   main:           { flex: 1, padding: '1.5rem', maxWidth: '700px', width: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column' },

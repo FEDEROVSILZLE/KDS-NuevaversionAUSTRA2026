@@ -3,6 +3,7 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/app/api/auth/[...nextauth]/route'
+import { canAccess } from '@/lib/access'
 import { prisma } from '@/lib/prisma'
 import { enviarAlertaStockBajo } from '@/lib/stock_alert'
 
@@ -10,7 +11,7 @@ const LIMITE_DECIMAL = 9999999.999
 
 export async function POST(request) {
   const session = await getServerSession(authOptions)
-  if (!session) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+  if (!session || !canAccess(session.user?.sector, 'STOCK')) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
   try {
     const { sector_id, conteos } = await request.json()

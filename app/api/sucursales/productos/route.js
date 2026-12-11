@@ -1,7 +1,15 @@
 import { NextResponse } from 'next/server'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/app/api/auth/[...nextauth]/route'
 import { prisma } from '@/lib/prisma'
+import { canAccess } from '@/lib/access'
 
 export async function GET(request) {
+  const session = await getServerSession(authOptions)
+  if (!session || !canAccess(session.user?.sector, 'SUCURSALES')) {
+    return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+  }
+
   try {
     const { searchParams } = new URL(request.url)
     const sub_condition = searchParams.get('sub_condition')

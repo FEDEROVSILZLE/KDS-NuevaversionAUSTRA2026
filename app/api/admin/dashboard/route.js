@@ -2,9 +2,9 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/app/api/auth/[...nextauth]/route'
+import { canAccess } from '@/lib/access'
 import { prisma } from '@/lib/prisma'
 
-// TODO: restringir a rol ADMIN cuando exista tabla de usuarios
 
 function serialize(rows) {
   return JSON.parse(JSON.stringify(rows, (_, v) =>
@@ -15,7 +15,7 @@ function serialize(rows) {
 
 export async function GET() {
   const session = await getServerSession(authOptions)
-  if (!session) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+  if (!session || !canAccess(session.user?.sector, 'ADMIN')) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
   try {
     // KPIs del día — vista regular (verified: no matviews in this DB)

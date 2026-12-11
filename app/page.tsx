@@ -6,6 +6,9 @@ import {
   ChefHat, Wheat, PackageOpen, Split,
   Warehouse, Receipt, Boxes, ShieldCheck, Store,
 } from 'lucide-react'
+import { BRANCHES } from '@/lib/access'
+
+type Opcion = { code: string; name?: string }
 
 const SECTORES_INTERNOS = [
   { code: 'COCINA',      name: 'Cocina',      Icon: ChefHat,     color: '#c084fc', ruta: '/cocina' },
@@ -18,26 +21,18 @@ const SECTORES_INTERNOS = [
   { code: 'ADMIN',       name: 'Admin',       Icon: ShieldCheck, color: '#fb923c', ruta: '/admin' },
 ]
 
-const SUCURSALES = [
-  { code: 'LMA', name: 'La Loma' },
-  { code: 'RDT', name: 'Rada Tilly' },
-  { code: 'KND', name: 'Kennedy' },
-  { code: 'POL', name: 'Polonia' },
-  { code: 'KM3', name: 'Km 3' },
-  { code: 'KM8', name: 'Km 8' },
-  { code: 'CLO', name: 'Caleta Olivia' },
-]
+const SUCURSALES = BRANCHES
 
 export default function Home() {
-  const [selected, setSelected]         = useState(null)
-  const [sucSelected, setSucSelected]   = useState(null)
+  const [selected, setSelected]         = useState<Opcion | null>(null)
+  const [sucSelected, setSucSelected]   = useState<Opcion | null>(null)
   const [showSucursales, setShowSucursales] = useState(false)
   const [password, setPassword]         = useState('')
   const [error, setError]               = useState('')
   const [loading, setLoading]           = useState(false)
   const router = useRouter()
 
-  const handleLogin = async (e) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     const loginTarget = showSucursales ? sucSelected : selected
     if (!loginTarget) return
@@ -62,7 +57,7 @@ export default function Home() {
     }
   }
 
-  const handleSectorClick = (s) => {
+  const handleSectorClick = (s: Opcion) => {
     if (s.code === 'SUCURSALES') {
       setShowSucursales(true)
       setSelected(null)
@@ -78,7 +73,7 @@ export default function Home() {
     }
   }
 
-  const handleSucursalClick = (suc) => {
+  const handleSucursalClick = (suc: Opcion) => {
     setSucSelected(suc)
     setError('')
     setPassword('')

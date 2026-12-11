@@ -16,7 +16,9 @@ function nuevoInsumo() {
 }
 
 // Pantalla de "Producción del día": reemplaza la planilla de papel RC-7397-2.
-// Se usa igual en Fábrica, Armado y Fraccionado — solo cambia sectorCode/sectorLabel/apiPath.
+// Se usa igual en Fábrica, Armado, Fraccionado y Cocina — solo cambia sectorCode/sectorLabel/apiPath.
+// Al guardar, el servidor mueve el stock (retiros de Depósito / producción a Depósito).
+// Cocina carga solo insumos (solo_insumos): lo que produce entra por los pedidos.
 export default function ProduccionDiaria({ sectorCode, sectorLabel, apiPath }) {
   const [fecha, setFecha]                     = useState(fechaHoyAR())
   const [loading, setLoading]                 = useState(false)
@@ -27,6 +29,8 @@ export default function ProduccionDiaria({ sectorCode, sectorLabel, apiPath }) {
   const [productosInsumo, setProductosInsumo] = useState([])
   const [insumos, setInsumos]                 = useState([nuevoInsumo()])
   const [producido, setProducido]             = useState({}) // { product_id: cantidad }
+  const [soloInsumos, setSoloInsumos]         = useState(false)
+  const [sinContabilizar, setSinContabilizar] = useState([])
 
   const mostrarToast = (msg, tipo = 'ok') => {
     setToast({ msg, tipo })
@@ -42,6 +46,8 @@ export default function ProduccionDiaria({ sectorCode, sectorLabel, apiPath }) {
 
       setProductosSector(data.productos_sector || [])
       setProductosInsumo(data.productos_insumo || [])
+      setSoloInsumos(!!data.solo_insumos)
+      setSinContabilizar(data.sin_contabilizar || [])
       setNotes(data.notes || '')
 
       setInsumos(
@@ -68,7 +74,15 @@ export default function ProduccionDiaria({ sectorCode, sectorLabel, apiPath }) {
   useEffect(() => { cargar(fecha) }, [fecha, cargar])
 
   const cambiarInsumo = (key, campo, valor) => {
-    setInsumos(prev => prev.map(row => row._key === key ? { ...row, [campo]: valor } : row))
+    setInsumos(prev => prev.map(row => {
+      if (row._key !== key) return row
+      // Al elegir el producto, la unidad pasa a ser la del producto (así el stock no queda "sin contabilizar")
+      if (campo === 'product_id') {
+        const p = productosInsumo.find(prod => prod.id === valor)
+        return { ...row, product_id: valor, unit: p?.base_unit || row.unit }
+      }
+      return { ...row, [campo]: valor }
+    }))
   }
 
   const agregarInsumo = () => setInsumos(prev => [...prev, nuevoInsumo()])
@@ -112,7 +126,15 @@ export default function ProduccionDiaria({ sectorCode, sectorLabel, apiPath }) {
         body: JSON.stringify({ fecha, notes, insumos: insumosLimpios, producido: producidoLimpio }),
       })
       if (!res.ok) throw new Error()
-      mostrarToast('Producción del día guardada ✓')
+      const data = await res.json()
+      const pendientes = (data.sin_contabilizar || []).length
+      if (data.stock?.error) {
+        mostrarToast(data.stock.error, 'err')
+      } else if (pendientes) {
+        mostrarToast(`Guardada ✓ — ${pendientes} renglón${pendientes !== 1 ? 'es' : ''} sin contabilizar en stock`, 'err')
+      } else {
+        mostrarToast(`Producción del día guardada ✓${data.stock?.registrados ? ` — stock actualizado (${data.stock.registrados})` : ''}`)
+      }
       cargar(fecha)
     } catch {
       mostrarToast('Error al guardar', 'err')
@@ -177,6 +199,7 @@ export default function ProduccionDiaria({ sectorCode, sectorLabel, apiPath }) {
                       <td style={st.td}>
                         <select value={row.unit} onChange={e => cambiarInsumo(row._key, 'unit', e.target.value)} style={st.select}>
                           <option value="KG">KG</option>
+                          <option value="ML">ML</option>
                           <option value="UNIDAD">UNIDAD</option>
                         </select>
                       </td>
@@ -200,6 +223,7 @@ export default function ProduccionDiaria({ sectorCode, sectorLabel, apiPath }) {
             <button onClick={agregarInsumo} style={st.btnAgregar}>+ Agregar insumo</button>
           </section>
 
+          {!soloInsumos && (
           <section style={st.seccion}>
             <h3 style={st.tituloSeccion}>Carga de producción diaria de {sectorLabel}</h3>
             {productosSector.length === 0 ? (
@@ -236,6 +260,21 @@ export default function ProduccionDiaria({ sectorCode, sectorLabel, apiPath }) {
               </div>
             )}
           </section>
+          )}
+
+          {sinContabilizar.length > 0 && (
+            <section style={{ ...st.seccion, background: '#2a1a0d', border: '1px solid #f59e0b', borderRadius: '8px', padding: '12px 16px' }}>
+              <h3 style={{ ...st.tituloSeccion, color: '#fbbf24' }}>⚠ Sin contabilizar en stock ({sinContabilizar.length})</h3>
+              <p style={{ color: '#c8d8e8', fontSize: '12px', margin: '0 0 8px' }}>
+                Estos renglones quedaron guardados pero no movieron el stock. Revisalos con el encargado.
+              </p>
+              <ul style={{ margin: 0, paddingLeft: '18px', color: '#e5e7eb', fontSize: '13px' }}>
+                {sinContabilizar.map((r, i) => (
+                  <li key={i}><b>{r.producto}</b> ({r.tipo}{r.cantidad != null ? `, ${r.cantidad}` : ''}): {r.problema}</li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <section style={st.seccion}>
             <label style={st.label}>Notas</label>

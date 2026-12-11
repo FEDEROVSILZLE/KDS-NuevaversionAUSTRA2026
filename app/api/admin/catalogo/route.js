@@ -2,10 +2,10 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/app/api/auth/[...nextauth]/route'
+import { canAccess } from '@/lib/access'
 import { prisma } from '@/lib/prisma'
 import { Prisma } from '@prisma/client'
 
-// TODO: restringir a rol ADMIN cuando exista tabla de usuarios
 
 // Convierte BigInt y Decimal a Number para que JSON.stringify no explote
 function serialize(rows) {
@@ -17,7 +17,7 @@ function serialize(rows) {
 
 export async function GET(request) {
   const session = await getServerSession(authOptions)
-  if (!session) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+  if (!session || !canAccess(session.user?.sector, 'ADMIN')) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
   const { searchParams } = new URL(request.url)
   const sectorId = searchParams.get('sector_id') ? parseInt(searchParams.get('sector_id')) : null

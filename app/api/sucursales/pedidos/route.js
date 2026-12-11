@@ -1,21 +1,17 @@
 // app/api/sucursales/pedidos/route.js
 import { NextResponse }     from 'next/server'
-import { getServerSession }  from 'next-auth'
-import { authOptions }       from '@/app/api/auth/[...nextauth]/route'
 import { prisma }            from '@/lib/prisma'
+import { resolveBranch }     from '@/lib/branchSession'
 
 // ─── POST: Crear pedido ───────────────────────────────────────────────────────
 export async function POST(req) {
   try {
-    const session = await getServerSession(authOptions)
-    if (!session?.user) {
-      return NextResponse.json({ error: 'No autenticado' }, { status: 401 })
-    }
+    const { items, modoRetiro, fechaEntrega, branch_code } = await req.json()
 
-    const branchCode = session.user.sector   // ej: 'LMA'
-    const branchName = session.user.name     // ej: 'La Loma'
-
-    const { items, modoRetiro, fechaEntrega } = await req.json()
+    // Sucursal: la propia. ADMIN: la que eligió en el selector.
+    const ctx = await resolveBranch(branch_code)
+    if (ctx.error) return ctx.error
+    const { session, branchCode, branchName } = ctx   // ej: 'LMA' / 'La Loma'
 
     if (!items?.length) {
       return NextResponse.json({ error: 'El pedido no tiene items' }, { status: 400 })
@@ -65,7 +61,7 @@ export async function POST(req) {
         status:                  'PENDING_CONFIRMATION',
         requested_delivery_date: new Date(deliveryDate),
         notes,
-        created_by:              branchCode,
+        created_by:              session.user.sector,   // 'ADMIN' si lo cargó el admin
         branch_order_items: {
           create: items.map(i => ({
             product_id:         i.product_id,
@@ -95,14 +91,11 @@ export async function POST(req) {
 }
 
 // ─── GET: Items de pedidos de hoy para esta sucursal ─────────────────────────
-export async function GET() {
+export async function GET(request) {
   try {
-    const session = await getServerSession(authOptions)
-    if (!session?.user) {
-      return NextResponse.json({ error: 'No autenticado' }, { status: 401 })
-    }
-
-    const branchCode = session.user.sector
+    const ctx = await resolveBranch(new URL(request.url).searchParams.get('branch'))
+    if (ctx.error) return ctx.error
+    const { branchCode } = ctx
 
     const hoyInicio = new Date()
     hoyInicio.setHours(0, 0, 0, 0)

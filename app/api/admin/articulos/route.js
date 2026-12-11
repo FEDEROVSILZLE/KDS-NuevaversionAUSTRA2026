@@ -4,9 +4,9 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/app/api/auth/[...nextauth]/route'
+import { canAccess } from '@/lib/access'
 import { prisma } from '@/lib/prisma'
 
-// TODO: restringir a rol ADMIN cuando exista tabla de usuarios
 
 const VALID_UNITS = ['KG', 'LITRO', 'UNIDAD', 'GRAMO', 'ML', 'DOCENA']
 
@@ -19,7 +19,7 @@ function serialize(data) {
 
 export async function GET(request) {
   const session = await getServerSession(authOptions)
-  if (!session) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+  if (!session || !canAccess(session.user?.sector, 'ADMIN')) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
   const { searchParams } = new URL(request.url)
   const buscar = searchParams.get('buscar')?.trim() || ''
@@ -49,7 +49,7 @@ export async function GET(request) {
 
 export async function POST(request) {
   const session = await getServerSession(authOptions)
-  if (!session) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
+  if (!session || !canAccess(session.user?.sector, 'ADMIN')) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
 
   let body
   try { body = await request.json() } catch { return NextResponse.json({ error: 'JSON inválido' }, { status: 400 }) }

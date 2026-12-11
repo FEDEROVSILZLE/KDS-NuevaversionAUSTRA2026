@@ -2,8 +2,8 @@
 import { useSession, signOut } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useState, useEffect, useCallback, useRef } from 'react'
+import { SECTOR_HOME } from '@/lib/access'
 
-// TODO: restringir a rol ADMIN cuando exista tabla de usuarios
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 function tsAR(iso) {
@@ -122,6 +122,17 @@ export default function AdminPage() {
           <span style={s.headerSub}>Base de Operaciones</span>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <select
+            value=""
+            onChange={e => { if (e.target.value) router.push(e.target.value) }}
+            style={{ background: '#162236', color: '#cbd5e1', border: '1px solid #243550', borderRadius: 6, padding: '4px 8px', fontSize: 12 }}
+          >
+            <option value="">Ir a sector…</option>
+            {Object.entries(SECTOR_HOME).filter(([code]) => code !== 'ADMIN').map(([code, ruta]) => (
+              <option key={code} value={ruta}>{code}</option>
+            ))}
+            <option value="/sucursales">SUCURSALES</option>
+          </select>
           <span style={s.userLabel}>{session?.user?.sector}</span>
           <button style={s.btnSalir} onClick={() => signOut({ callbackUrl: '/' })}>Salir</button>
         </div>
