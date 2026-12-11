@@ -1,4 +1,5 @@
 'use client'
+import { Package, Pulse, ClipboardText, ChartBar, ArrowClockwise, X, Check, Warning, BellRinging, CaretDown, CaretUp, Plus, PencilSimple, CheckCircle } from '@phosphor-icons/react'
 import { useSession, signOut } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useState, useEffect, useCallback, useRef } from 'react'
@@ -67,10 +68,10 @@ const STATUS_COLOR = {
   DELIVERED:'var(--ok)', CANCELLED:'var(--ink-muted)',
 }
 const NAV_ITEMS = [
-  { id:'catalogo', label:'📦 Catálogo & Stock' },
-  { id:'estado',   label:'🟢 Estado en vivo'  },
-  { id:'pedidos',  label:'📋 Pedidos'          },
-  { id:'dashboard',label:'📊 Dashboard'        },
+  { id:'catalogo', label:'Catálogo y stock', Icon: Package       },
+  { id:'estado',   label:'Estado en vivo',   Icon: Pulse         },
+  { id:'pedidos',  label:'Pedidos',          Icon: ClipboardText },
+  { id:'dashboard',label:'Dashboard',        Icon: ChartBar      },
 ]
 
 // ── Shell ─────────────────────────────────────────────────────────────────────
@@ -125,7 +126,7 @@ export default function AdminPage() {
           <select
             value=""
             onChange={e => { if (e.target.value) router.push(e.target.value) }}
-            style={{ background: 'var(--surface)', color: 'var(--ink)', border: '1px solid var(--line)', borderRadius: 6, padding: '4px 8px', fontSize: 12 }}
+            style={{ background: 'var(--surface)', color: 'var(--ink)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', padding: '4px 8px', fontSize: 12 }}
           >
             <option value="">Ir a sector…</option>
             {Object.entries(SECTOR_HOME).filter(([code]) => code !== 'ADMIN').map(([code, ruta]) => (
@@ -148,14 +149,13 @@ export default function AdminPage() {
       />
 
       <div style={s.shell}>
-        <nav style={s.sidebar}>
-          <p style={s.sidebarTitulo}>Módulos</p>
+        <nav style={s.sidebar} aria-label="Módulos">
           {NAV_ITEMS.map(item => (
             <button
               key={item.id}
               style={{ ...s.navBtn, ...(seccion === item.id ? s.navBtnActivo : {}) }}
               onClick={() => setSeccion(item.id)}
-            >{item.label}</button>
+            ><item.Icon size={18} weight={seccion === item.id ? 'bold' : 'regular'} /> {item.label}</button>
           ))}
         </nav>
         <main style={s.main}>
@@ -193,10 +193,10 @@ function BarraCarga({ pendingCount, onAbrirMenu, onAgregar, onModificar, onAplic
   function abrir() { onAbrirMenu(); setAbierto(v => !v) }
 
   return (
-    <div style={s.barra}>
+    <div style={{ ...s.barra, ...(pendingCount > 0 ? s.barraAviso : {}) }}>
       <div style={{ position: 'relative' }} ref={ref}>
         <button style={s.btnMenu} onClick={abrir}>
-          Carga productos {abierto ? '▲' : '▾'}
+          Carga productos {abierto ? <CaretUp size={14} weight="bold" /> : <CaretDown size={14} weight="bold" />}
           {pendingCount > 0 && (
             <span style={s.badgePending}>{pendingCount}</span>
           )}
@@ -204,26 +204,26 @@ function BarraCarga({ pendingCount, onAbrirMenu, onAgregar, onModificar, onAplic
         {abierto && (
           <div style={s.dropdown}>
             <button style={s.dropItem} onClick={() => { setAbierto(false); onAgregar() }}>
-              ➕ Agregar artículo a DB
+              <Plus size={16} weight="bold" /> Agregar artículo a DB
             </button>
             <button style={s.dropItem} onClick={() => { setAbierto(false); onModificar() }}>
-              ✏️ Modificar artículo existente
+              <PencilSimple size={16} weight="bold" /> Modificar artículo existente
             </button>
             <div style={{ borderTop: '1px solid var(--surface-3)', margin: '4px 0' }} />
             {pendingCount === 0 ? (
               <button style={{ ...s.dropItem, color: 'var(--ink-muted)', cursor: 'not-allowed' }} disabled>
-                ⏳ Sin cambios pendientes
+                Sin cambios pendientes
               </button>
             ) : (
               <button style={{ ...s.dropItem, color: 'var(--ok)', fontWeight: 700 }} onClick={() => { setAbierto(false); onAplicar() }}>
-                ✅ Aplicar cambios pendientes ({pendingCount})
+                <CheckCircle size={16} weight="bold" /> Aplicar cambios pendientes ({pendingCount})
               </button>
             )}
           </div>
         )}
       </div>
       {pendingCount > 0 && (
-        <span style={{ color: 'var(--warn-ink)', fontSize: 12 }}>
+        <span style={{ color: 'var(--ink)', fontSize: 14, fontWeight: 600 }}>
           {pendingCount} cambio{pendingCount !== 1 ? 's' : ''} pendiente{pendingCount !== 1 ? 's' : ''} sin aplicar
         </span>
       )}
@@ -350,17 +350,17 @@ function ModalCrearArticulo({ onClose, onSuccess }) {
     <div style={s.overlay} onClick={e => e.target === e.currentTarget && onClose()}>
       <div style={s.modal}>
         <div style={s.modalHeader}>
-          <h3 style={s.modalTitulo}>➕ Agregar artículo</h3>
-          <button style={s.btnCerrar} onClick={onClose}>✕</button>
+          <h3 style={s.modalTitulo}>Agregar artículo</h3>
+          <button style={s.btnCerrar} aria-label="Cerrar" onClick={onClose}><X size={20} weight="bold" /></button>
         </div>
         <form onSubmit={handleSubmit} style={col}>
           <CamposProducto values={values} onChange={handleChange} />
-          {error && <div style={s.errorBox}>⚠ {error}</div>}
-          {exito && <div style={s.okBox}>✓ {exito}</div>}
+          {error && <div style={s.errorBox}><Warning size={16} weight="bold" style={{ verticalAlign: '-3px', marginRight: 6 }} />{error}</div>}
+          {exito && <div style={s.okBox}><Check size={16} weight="bold" /> {exito}</div>}
           <div style={s.modalFooter}>
             <button type="button" style={s.btnGris} onClick={onClose}>Cancelar</button>
             <button type="submit" style={s.btnAmarillo} disabled={loading || !!exito}>
-              {loading ? 'Guardando...' : '✓ Crear artículo'}
+              {loading ? 'Guardando...' : 'Crear artículo'}
             </button>
           </div>
         </form>
@@ -436,8 +436,8 @@ function ModalEditarArticulo({ onClose, onSuccess }) {
     <div style={s.overlay} onClick={e => e.target === e.currentTarget && onClose()}>
       <div style={{ ...s.modal, maxWidth: 640 }}>
         <div style={s.modalHeader}>
-          <h3 style={s.modalTitulo}>✏️ Modificar artículo</h3>
-          <button style={s.btnCerrar} onClick={onClose}>✕</button>
+          <h3 style={s.modalTitulo}>Modificar artículo</h3>
+          <button style={s.btnCerrar} aria-label="Cerrar" onClick={onClose}><X size={20} weight="bold" /></button>
         </div>
 
         {/* Fase 1: buscar */}
@@ -458,7 +458,7 @@ function ModalEditarArticulo({ onClose, onSuccess }) {
               </button>
             </div>
             {resultados.length > 0 && (
-              <div style={{ border: '1px solid var(--line)', borderRadius: 8, overflow: 'auto', maxHeight: 300 }}>
+              <div style={{ border: '1px solid var(--line)', borderRadius: 'var(--radius)', overflow: 'auto', maxHeight: 300 }}>
                 {resultados.map(p => (
                   <button key={p.id} type="button"
                     style={{ ...s.dropItem, display: 'flex', alignItems: 'center', gap: 8, width: '100%' }}
@@ -490,7 +490,7 @@ function ModalEditarArticulo({ onClose, onSuccess }) {
               </button>
             </div>
             <CamposProducto values={values} onChange={handleChange} modoEdicion />
-            {error && <div style={s.errorBox}>⚠ {error}</div>}
+            {error && <div style={s.errorBox}><Warning size={16} weight="bold" style={{ verticalAlign: '-3px', marginRight: 6 }} />{error}</div>}
             {exito && <div style={s.okBox}>⏳ {exito}</div>}
             <div style={s.modalFooter}>
               <button type="button" style={s.btnGris} onClick={onClose}>Cerrar</button>
@@ -543,8 +543,8 @@ function ModalAplicarPendientes({ onClose, onSuccess }) {
     <div style={s.overlay} onClick={e => e.target === e.currentTarget && !aplicando && onClose()}>
       <div style={{ ...s.modal, maxWidth: 720 }}>
         <div style={s.modalHeader}>
-          <h3 style={s.modalTitulo}>✅ Aplicar cambios pendientes</h3>
-          <button style={s.btnCerrar} onClick={onClose} disabled={aplicando}>✕</button>
+          <h3 style={s.modalTitulo}>Aplicar cambios pendientes</h3>
+          <button style={s.btnCerrar} aria-label="Cerrar" onClick={onClose} disabled={aplicando}><X size={20} weight="bold" /></button>
         </div>
 
         {loading && <p style={{ color: 'var(--ink-muted)' }}>Cargando pendientes...</p>}
@@ -589,14 +589,14 @@ function ModalAplicarPendientes({ onClose, onSuccess }) {
                           style={{ ...s.btnGris, fontSize: 10, padding: '2px 7px', color: 'var(--danger)', border: '1px solid #ef444433' }}
                           onClick={() => handleCancelar(p.id)}
                           disabled={aplicando}
-                        >✕ Cancelar</button>
+                        >Cancelar</button>
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            {error && <div style={s.errorBox}>⚠ {error}</div>}
+            {error && <div style={s.errorBox}><Warning size={16} weight="bold" style={{ verticalAlign: '-3px', marginRight: 6 }} />{error}</div>}
             <div style={s.modalFooter}>
               <button style={s.btnGris} onClick={onClose} disabled={aplicando}>Cerrar</button>
               <button
@@ -604,7 +604,7 @@ function ModalAplicarPendientes({ onClose, onSuccess }) {
                 onClick={handleAplicar}
                 disabled={aplicando || pendientes.length === 0}
               >
-                {aplicando ? 'Aplicando...' : `✅ Confirmar y aplicar ${pendientes.length} cambio${pendientes.length !== 1 ? 's' : ''}`}
+                {aplicando ? 'Aplicando...' : `Confirmar y aplicar ${pendientes.length} cambio${pendientes.length !== 1 ? 's' : ''}`}
               </button>
             </div>
           </>)}
@@ -612,8 +612,8 @@ function ModalAplicarPendientes({ onClose, onSuccess }) {
 
         {resultado && (
           <div style={col}>
-            <div style={{ background: 'var(--ok-bg)', border: '1px solid var(--ok)', borderRadius: 8, padding: 16 }}>
-              <p style={{ color: 'var(--ok)', fontWeight: 700, fontSize: '1rem', margin: '0 0 8px' }}>✅ Aplicación completada</p>
+            <div style={{ background: 'var(--ok-bg)', border: '1px solid var(--ok)', borderRadius: 'var(--radius)', padding: 16 }}>
+              <p style={{ color: 'var(--ok)', fontWeight: 700, fontSize: '1rem', margin: '0 0 8px' }}>Aplicación completada</p>
               <p style={{ color: 'var(--ink)', margin: '0 0 4px' }}>Aplicados correctamente: <strong>{resultado.applied}</strong></p>
               {resultado.failed > 0 && (
                 <p style={{ color: 'var(--danger)', margin: 0 }}>Fallidos: <strong>{resultado.failed}</strong> — marcados como FAILED en la cola (ver logs del servidor)</p>
@@ -668,16 +668,16 @@ function SeccionCatalogo({ pendingProductIds = new Set(), onRefreshPending }) {
   const paginados    = productos.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA)
 
   function stockColor(st) {
-    if (st === 'BAJO')   return { color: 'var(--danger)', bg: 'var(--danger-bg)' }
-    if (st === 'EXCESO') return { color: 'var(--warn-ink)', bg: 'var(--warn-bg)' }
-    if (st === 'OK')     return { color: 'var(--ok)', bg: 'var(--ok-bg)' }
+    if (st === 'BAJO')   return { color: 'var(--on-solid)', bg: 'var(--danger)' }
+    if (st === 'EXCESO') return { color: 'var(--ink)', bg: 'var(--warn)' }
+    if (st === 'OK')     return { color: 'var(--ink)', bg: 'transparent', border: '1px solid var(--ink)' }
     return { color: 'var(--ink-muted)', bg: 'transparent' }
   }
 
   return (
     <div style={col}>
       <div style={s.seccionHeader}>
-        <h2 style={s.seccionTitulo}>📦 Catálogo & Stock</h2>
+        <h2 style={s.seccionTitulo}>Catálogo y stock</h2>
         <p style={s.seccionSub}>
           {modoAlertas
             ? 'Productos bajo punto de reorden — todos los sectores'
@@ -691,7 +691,7 @@ function SeccionCatalogo({ pendingProductIds = new Set(), onRefreshPending }) {
         <button
           style={{ ...s.btnToggle, ...(modoAlertas ? s.btnToggleRojo : {}) }}
           onClick={() => { setModoAlertas(v => !v); setBuscar(''); setSectorId('') }}
-        >🔴 Alertas de stock</button>
+        ><BellRinging size={16} weight="bold" /> Alertas de stock</button>
         {!modoAlertas && (
           <select value={sectorId} onChange={e => setSectorId(e.target.value)} style={s.select}>
             <option value="">— Sin sector —</option>
@@ -705,11 +705,11 @@ function SeccionCatalogo({ pendingProductIds = new Set(), onRefreshPending }) {
             style={{ ...s.inputBuscar, flex: 1 }} />
         )}
         <button style={s.btnAmarillo} onClick={cargar} disabled={loading}>
-          {loading ? 'Cargando...' : '↻ Cargar'}
+          {loading ? 'Cargando...' : <><ArrowClockwise size={16} weight="bold" /> Cargar</>}
         </button>
       </div>
 
-      {error   && <div style={s.errorBox}>⚠ {error}</div>}
+      {error   && <div style={s.errorBox}><Warning size={16} weight="bold" style={{ verticalAlign: '-3px', marginRight: 6 }} />{error}</div>}
       {loading && <div style={s.cargando}>Cargando productos...</div>}
 
       {!loading && !error && productos.length === 0 && (
@@ -746,15 +746,15 @@ function SeccionCatalogo({ pendingProductIds = new Set(), onRefreshPending }) {
                   <tr key={p.id} style={{ background: pending ? 'var(--warn-bg)' : 'transparent' }}>
                     <td style={s.td}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                        <span style={{ color: 'var(--ink)', fontWeight: 500 }}>{p.nombre}</span>
+                        <span style={{ fontFamily: 'var(--font-cond)', fontSize: 16, fontWeight: 600, color: 'var(--ink)' }}>{p.nombre}</span>
                         {pending && (
-                          <span style={{ background: 'var(--warn-bg)', color: 'var(--warn-ink)', border: '1px solid #f59e0b55', borderRadius: 4, fontSize: 9, fontWeight: 700, padding: '1px 5px', whiteSpace: 'nowrap' }}>
-                            ⏳ cambio pendiente
+                          <span style={{ background: 'var(--warn)', color: 'var(--ink)', borderRadius: 2, fontSize: 11, fontWeight: 600, padding: '1px 6px', whiteSpace: 'nowrap' }}>
+                            cambio pendiente
                           </span>
                         )}
                         {p.sub_condition && <span style={s.chip}>{p.sub_condition}</span>}
                       </div>
-                      <div style={{ display: 'flex', gap: 3, marginTop: 2, flexWrap: 'wrap' }}>
+                      <div style={{ display: 'flex', gap: 6, marginTop: 1, flexWrap: 'wrap' }}>
                         {p.para_sucursal && <span style={s.flag}>suc</span>}
                         {p.cocina        && <span style={s.flag}>coc</span>}
                         {p.fabrica       && <span style={s.flag}>fab</span>}
@@ -763,11 +763,11 @@ function SeccionCatalogo({ pendingProductIds = new Set(), onRefreshPending }) {
                         {p.fracionable   && <span style={s.flag}>frac</span>}
                       </div>
                     </td>
-                    <td style={{ ...s.td, color: 'var(--ink-muted)', fontSize: 11 }}>{p.condition || '—'}</td>
-                    <td style={{ ...s.td, color: 'var(--ink-muted)', fontSize: 12 }}>{p.unidad}</td>
+                    <td style={{ ...s.td, color: 'var(--ink-2)' }}>{p.condition || ''}</td>
+                    <td style={{ ...s.td, color: 'var(--ink-2)' }}>{p.unidad}</td>
                     {modoAlertas && <td style={{ ...s.td, color: 'var(--info)', fontSize: 12 }}>{p.sector_name}</td>}
-                    <td style={{ ...s.td, textAlign: 'right', fontWeight: 700, color: p.stock_qty !== null ? 'var(--ink)' : 'var(--ink-faint)' }}>
-                      {p.stock_qty !== null ? p.stock_qty : '—'}
+                    <td style={{ ...s.td, ...s.num, textAlign: 'right', fontWeight: 700, color: p.stock_qty !== null ? 'var(--ink)' : 'var(--ink-faint)' }}>
+                      {p.stock_qty !== null ? p.stock_qty : '·'}
                     </td>
                     {!modoAlertas && (
                       <td
@@ -785,8 +785,8 @@ function SeccionCatalogo({ pendingProductIds = new Set(), onRefreshPending }) {
                     )}
                     <td style={{ ...s.td, textAlign: 'center' }}>
                       {p.stock_status
-                        ? <span style={{ background: sc.bg, color: sc.color, borderRadius: 4, padding: '2px 7px', fontSize: 10, fontWeight: 700 }}>{p.stock_status}</span>
-                        : <span style={{ color: 'var(--ink)', fontSize: 10 }}>—</span>}
+                        ? <span style={{ background: sc.bg, color: sc.color, border: sc.border || 'none', borderRadius: 2, padding: '1px 7px', fontSize: 12, fontWeight: 600 }}>{p.stock_status}</span>
+                        : <span style={{ color: 'var(--ink-faint)', fontSize: 12 }}>·</span>}
                     </td>
                     {(sectorId || modoAlertas) && (
                       <td style={{ ...s.td, fontSize: 10, color: 'var(--ink-muted)' }}>
@@ -852,13 +852,13 @@ function SeccionEstado() {
     <div style={col}>
       <div style={{ ...s.seccionHeader, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
-          <h2 style={s.seccionTitulo}>🟢 Estado en vivo</h2>
+          <h2 style={s.seccionTitulo}>Estado en vivo</h2>
           <p style={s.seccionSub}>Auto-actualización cada 60 segundos</p>
         </div>
-        <button style={s.btnGris} onClick={cargar} disabled={loading}>↻ Actualizar</button>
+        <button style={s.btnGris} onClick={cargar} disabled={loading}><ArrowClockwise size={16} weight="bold" /> Actualizar</button>
       </div>
 
-      {error   && <div style={s.errorBox}>⚠ {error}</div>}
+      {error   && <div style={s.errorBox}><Warning size={16} weight="bold" style={{ verticalAlign: '-3px', marginRight: 6 }} />{error}</div>}
       {loading && !data && <div style={s.cargando}>Cargando estado...</div>}
 
       {data && (<>
@@ -866,7 +866,7 @@ function SeccionEstado() {
           {data.workload.map(sec => {
             const c = semaforoColor(sec)
             return (
-              <div key={sec.sector} style={{ background: c.bg, border: `1px solid ${c.border}`, borderRadius: 10, padding: '14px 16px' }}>
+              <div key={sec.sector} style={{ background: c.bg, border: `1px solid ${c.border}`, borderRadius: 'var(--radius)', padding: '14px 16px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
                   <span style={{ width: 10, height: 10, borderRadius: '50%', background: c.dot, flexShrink: 0, boxShadow: `0 0 6px ${c.dot}` }} />
                   <span style={{ color: 'var(--ink)', fontWeight: 700, fontSize: 13 }}>{sec.sector}</span>
@@ -938,7 +938,7 @@ function SeccionEstado() {
                 const meta  = ev.metadata || {}
                 const label = meta.order_number || meta.branch_code || ev.entity_type
                 return (
-                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '5px 10px', background: 'var(--surface)', borderRadius: 6, fontSize: 12 }}>
+                  <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '5px 10px', background: 'var(--surface)', borderRadius: 'var(--radius)', fontSize: 12 }}>
                     <span style={{ color: 'var(--ink-muted)', flexShrink: 0, fontSize: 11 }}>{tsAR(ev.changed_at)}</span>
                     <span style={{ color: 'var(--warn-ink)', fontFamily: 'var(--font-num)', fontSize: 11, flexShrink: 0 }}>{label}</span>
                     <span style={{ color: cPrev, flexShrink: 0 }}>{STATUS_LABEL[ev.previous_status] || ev.previous_status || '·'}</span>
@@ -958,9 +958,9 @@ function SeccionEstado() {
 
 function MetricaMini({ label, valor, color }) {
   return (
-    <div style={{ background: 'var(--bg)', borderRadius: 6, padding: '5px 8px' }}>
+    <div style={{ background: 'var(--bg)', borderRadius: 'var(--radius)', padding: '5px 8px' }}>
       <div style={{ color: 'var(--ink-muted)', fontSize: 9, fontWeight: 700, letterSpacing: '.04em', textTransform: 'uppercase' }}>{label}</div>
-      <div style={{ color, fontWeight: 700, fontSize: 18, marginTop: 1 }}>{valor}</div>
+      <div style={{ fontFamily: 'var(--font-num)', color, fontWeight: 700, fontSize: 18, marginTop: 1 }}>{valor}</div>
     </div>
   )
 }
@@ -1014,9 +1014,9 @@ function SeccionPedidos() {
 
   return (
     <div style={col}>
-      <h2 style={s.seccionTitulo}>📋 Pedidos — Solo lectura</h2>
+      <h2 style={s.seccionTitulo}>Pedidos <span style={{ fontFamily: 'var(--font-ui)', fontSize: 14, fontWeight: 500, color: 'var(--ink-muted)' }}>solo lectura</span></h2>
       <div style={s.tabs}>
-        {[['sucursal','🏪 Pedidos de sucursal'],['interna','⚙️ Órdenes internas']].map(([id, label]) => (
+        {[['sucursal','Pedidos de sucursal'],['interna','Órdenes internas']].map(([id, label]) => (
           <button key={id} style={{ ...s.tab, ...(tab === id ? s.tabActivo : {}) }} onClick={() => setTab(id)}>{label}</button>
         ))}
       </div>
@@ -1032,11 +1032,11 @@ function SeccionPedidos() {
             {SUCURSALES.map(c => <option key={c} value={c}>{c}</option>)}
           </select>
         )}
-        <button style={s.btnAmarillo} onClick={() => cargar(0)} disabled={loading}>{loading ? 'Cargando...' : '↻ Buscar'}</button>
-        {fecha && <button style={s.btnGris} onClick={() => setFecha('')}>✕ Sin fecha</button>}
+        <button style={s.btnAmarillo} onClick={() => cargar(0)} disabled={loading}>{loading ? 'Cargando...' : <><ArrowClockwise size={16} weight="bold" /> Buscar</>}</button>
+        {fecha && <button style={s.btnGris} onClick={() => setFecha('')}><X size={16} weight="bold" /> Sin fecha</button>}
       </div>
 
-      {error   && <div style={s.errorBox}>⚠ {error}</div>}
+      {error   && <div style={s.errorBox}><Warning size={16} weight="bold" style={{ verticalAlign: '-3px', marginRight: 6 }} />{error}</div>}
       {loading && <div style={s.cargando}>Cargando pedidos...</div>}
 
       {!loading && data && (<>
@@ -1087,7 +1087,7 @@ function SeccionPedidos() {
                       </td>
                       <td style={{ ...s.td, textAlign: 'center' }}>{row.total_items}</td>
                       <td style={{ ...s.td, fontSize: 11, color: 'var(--ink-muted)' }}>{tsAR(row.created_at)}</td>
-                      <td style={{ ...s.td, textAlign: 'center', color: 'var(--ink-muted)', fontSize: 13 }}>{abierto ? '▲' : '▼'}</td>
+                      <td style={{ ...s.td, textAlign: 'center', color: 'var(--ink-muted)', fontSize: 13 }}>{abierto ? <CaretUp size={14} weight="bold" /> : <CaretDown size={14} weight="bold" />}</td>
                     </tr>
                     {abierto && (
                       <tr key={row.id + '-det'}>
@@ -1118,7 +1118,7 @@ function FilaDetalle({ detalle, loading }) {
   if (loading || !detalle.data) {
     return (
       <div style={{ padding: '16px 24px', color: 'var(--ink-muted)', fontSize: 13 }}>
-        {detalle.error ? `⚠ ${detalle.error}` : 'Cargando detalle...'}
+        {detalle.error ? detalle.error : 'Cargando detalle...'}
       </div>
     )
   }
@@ -1208,21 +1208,21 @@ function SeccionDashboard() {
     <div style={col}>
       <div style={{ ...s.seccionHeader, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div>
-          <h2 style={s.seccionTitulo}>📊 Dashboard</h2>
+          <h2 style={s.seccionTitulo}>Dashboard</h2>
           {data?.generado_at && <p style={s.seccionSub}>Datos al {tsAR(data.generado_at)}</p>}
         </div>
-        <button style={s.btnGris} onClick={cargar} disabled={loading}>↻ Actualizar</button>
+        <button style={s.btnGris} onClick={cargar} disabled={loading}><ArrowClockwise size={16} weight="bold" /> Actualizar</button>
       </div>
 
-      {error   && <div style={s.errorBox}>⚠ {error}</div>}
+      {error   && <div style={s.errorBox}><Warning size={16} weight="bold" style={{ verticalAlign: '-3px', marginRight: 6 }} />{error}</div>}
       {loading && !data && <div style={s.cargando}>Cargando dashboard...</div>}
 
       {data && (<>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 10 }}>
           {data.kpis.map(k => (
-            <div key={k.metrica} style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 8, padding: '12px 16px' }}>
+            <div key={k.metrica} style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', padding: '12px 16px' }}>
               <div style={{ color: 'var(--ink-muted)', fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: 4 }}>{k.metrica}</div>
-              <div style={{ color: 'var(--ink)', fontWeight: 700, fontSize: 28 }}>{k.valor}</div>
+              <div style={{ fontFamily: 'var(--font-num)', color: 'var(--ink)', fontWeight: 700, fontSize: 28 }}>{k.valor}</div>
             </div>
           ))}
         </div>
@@ -1339,73 +1339,76 @@ const col = { display: 'flex', flexDirection: 'column', gap: 16 }
 const s = {
   // Layout
   page:          { minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg)', fontFamily: 'var(--font-ui)' },
-  header:        { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 24px', borderBottom: '1px solid var(--surface-3)', background: 'var(--surface)', flexShrink: 0 },
-  logoBlanco:    { color: 'var(--ink)', fontSize: '1rem', fontWeight: 700, letterSpacing: '.06em' },
-  logoAmarillo:  { color: 'var(--warn-ink)', fontSize: '1rem', fontWeight: 700, letterSpacing: '.06em' },
-  headerSub:     { color: 'var(--ink-muted)', fontSize: 12, marginLeft: 4 },
-  userLabel:     { color: 'var(--ink-muted)', fontSize: 13 },
-  btnSalir:      { background: 'none', border: '1px solid var(--line)', borderRadius: 5, color: 'var(--ink-muted)', fontSize: 12, padding: '4px 10px', cursor: 'pointer' },
-  shell:         { display: 'flex', flex: 1, minHeight: 0 },
-  sidebar:       { width: 210, flexShrink: 0, background: 'var(--surface)', borderRight: '1px solid var(--surface-3)', padding: '20px 12px', display: 'flex', flexDirection: 'column', gap: 4 },
-  sidebarTitulo: { color: 'var(--ink-muted)', fontSize: 10, fontWeight: 700, letterSpacing: '.1em', textTransform: 'uppercase', margin: '0 0 8px', paddingLeft: 8 },
-  navBtn:        { background: 'none', border: 'none', borderRadius: 7, color: 'var(--ink-2)', fontSize: 13, fontWeight: 500, padding: '9px 12px', cursor: 'pointer', textAlign: 'left' },
-  navBtnActivo:  { background: 'var(--surface)', color: 'var(--warn-ink)', fontWeight: 700, border: '1px solid var(--line)' },
-  main:          { flex: 1, padding: '1.5rem 2rem', overflowY: 'auto' },
+  header:        { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, padding: '10px 24px', background: 'var(--surface)', flexShrink: 0 },
+  logoBlanco:    { fontFamily: 'var(--font-cond)', color: 'var(--ink)', fontSize: 22, fontWeight: 700, letterSpacing: '.02em' },
+  logoAmarillo:  { fontFamily: 'var(--font-cond)', color: 'var(--accent)', fontSize: 22, fontWeight: 700, letterSpacing: '.02em' },
+  headerSub:     { color: 'var(--ink-muted)', fontSize: 14, marginLeft: 6 },
+  userLabel:     { color: 'var(--ink-muted)', fontSize: 14 },
+  btnSalir:      { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', color: 'var(--ink-muted)', fontSize: 14, minHeight: 36, padding: '0 12px', cursor: 'pointer' },
+  shell:         { display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0 },
+  sidebar:       { order: -1, display: 'flex', flexWrap: 'wrap', gap: 4, padding: '0 24px', background: 'var(--surface)', borderBottom: '2px solid var(--ink)' },
+  sidebarTitulo: { display: 'none' },
+  navBtn:        { display: 'inline-flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', borderRadius: 'var(--radius) var(--radius) 0 0', color: 'var(--ink)', fontSize: 15, fontWeight: 500, padding: '10px 16px', cursor: 'pointer' },
+  navBtnActivo:  { background: 'var(--ink)', color: 'var(--on-solid)', fontWeight: 600 },
+  main:          { flex: 1, padding: '1.25rem 1.5rem', overflowY: 'auto' },
 
   // Barra de carga
-  barra:         { background: 'var(--surface)', borderBottom: '1px solid var(--surface-3)', padding: '6px 24px', display: 'flex', alignItems: 'center', gap: 14, flexShrink: 0 },
-  btnMenu:       { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 6, color: 'var(--ink)', fontSize: 13, fontWeight: 600, padding: '5px 14px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6 },
-  badgePending:  { background: 'var(--warn)', color: 'var(--ink)', borderRadius: '50%', fontSize: 10, fontWeight: 900, width: 16, height: 16, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  dropdown:      { position: 'absolute', top: 'calc(100% + 4px)', left: 0, background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 8, zIndex: 200, minWidth: 280, display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: '0 8px 24px rgba(0,0,0,.5)' },
-  dropItem:      { background: 'none', border: 'none', color: 'var(--ink)', fontSize: 13, padding: '10px 16px', cursor: 'pointer', textAlign: 'left', transition: 'background .1s' },
+  barra:         { background: 'var(--surface-2)', borderBottom: '1px solid var(--line)', padding: '8px 24px', display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', flexShrink: 0 },
+  barraAviso:    { background: 'var(--warn)', borderBottom: '1px solid var(--ink)' },
+  btnMenu:       { background: 'var(--surface)', border: '1px solid var(--ink)', borderRadius: 'var(--radius)', color: 'var(--ink)', fontSize: 14, fontWeight: 600, minHeight: 36, padding: '0 14px', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 8 },
+  badgePending:  { fontFamily: 'var(--font-num)', background: 'var(--ink)', color: 'var(--on-solid)', borderRadius: 2, fontSize: 12, fontWeight: 700, minWidth: 18, height: 18, padding: '0 4px', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+  dropdown:      { position: 'absolute', top: 'calc(100% + 4px)', left: 0, background: 'var(--surface)', border: '1px solid var(--ink)', borderRadius: 'var(--radius)', zIndex: 200, minWidth: 300, display: 'flex', flexDirection: 'column', overflow: 'hidden', boxShadow: '0 6px 18px rgba(28,28,26,.18)' },
+  dropItem:      { display: 'flex', alignItems: 'center', gap: 8, background: 'none', border: 'none', color: 'var(--ink)', fontSize: 14, padding: '11px 16px', cursor: 'pointer', textAlign: 'left' },
 
   // Secciones
   seccionHeader: { marginBottom: 4 },
-  seccionTitulo: { color: 'var(--ink)', fontSize: '1.2rem', fontWeight: 700, margin: 0 },
-  seccionSub:    { color: 'var(--ink-muted)', fontSize: 12, marginTop: 4 },
-  subSeccion:    { color: 'var(--ink-muted)', fontSize: 11, fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', margin: '4px 0 6px' },
+  seccionTitulo: { fontFamily: 'var(--font-cond)', color: 'var(--ink)', fontSize: 28, fontWeight: 700, margin: 0, lineHeight: 1.1 },
+  seccionSub:    { fontFamily: 'var(--font-num)', color: 'var(--ink-muted)', fontSize: 13, marginTop: 6 },
+  subSeccion:    { fontFamily: 'var(--font-cond)', color: 'var(--ink)', fontSize: 18, fontWeight: 700, margin: '8px 0 6px' },
 
   // Controles
-  controlesBar:  { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', background: 'var(--surface)', border: '1px solid var(--surface-3)', borderRadius: 8, padding: '10px 14px' },
-  select:        { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 6, color: 'var(--ink)', fontSize: 13, padding: '6px 10px', cursor: 'pointer', outline: 'none' },
-  inputBuscar:   { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 6, color: 'var(--ink)', fontSize: 13, padding: '6px 10px', outline: 'none', minWidth: 160 },
-  inputFecha:    { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 6, color: 'var(--ink)', fontSize: 13, padding: '6px 10px', outline: 'none', cursor: 'pointer' },
-  btnToggle:     { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 6, color: 'var(--ink-muted)', fontSize: 12, fontWeight: 600, padding: '6px 14px', cursor: 'pointer' },
-  btnToggleRojo: { background: 'var(--danger-bg)', border: '1px solid var(--danger)', color: 'var(--danger)' },
-  btnAmarillo:   { background: 'var(--surface)', border: '1px solid var(--warn)', borderRadius: 6, color: 'var(--warn-ink)', fontSize: 12, fontWeight: 700, padding: '6px 16px', cursor: 'pointer' },
-  btnGris:       { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 6, color: 'var(--ink-2)', fontSize: 12, fontWeight: 600, padding: '6px 14px', cursor: 'pointer' },
+  controlesBar:  { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
+  select:        { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', color: 'var(--ink)', fontSize: 14, fontWeight: 600, minHeight: 36, padding: '0 10px', cursor: 'pointer', outline: 'none' },
+  inputBuscar:   { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', color: 'var(--ink)', fontSize: 14, minHeight: 36, padding: '0 10px', outline: 'none', minWidth: 200, boxSizing: 'border-box' },
+  inputFecha:    { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', color: 'var(--ink)', fontSize: 14, minHeight: 36, padding: '0 10px', outline: 'none', cursor: 'pointer' },
+  btnToggle:     { display: 'inline-flex', alignItems: 'center', gap: 6, background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', color: 'var(--ink)', fontSize: 14, fontWeight: 600, minHeight: 36, padding: '0 14px', cursor: 'pointer' },
+  btnToggleRojo: { background: 'var(--danger)', border: '1px solid var(--danger)', color: 'var(--on-solid)' },
+  btnAmarillo:   { display: 'inline-flex', alignItems: 'center', gap: 6, background: 'var(--ink)', border: '1px solid var(--ink)', borderRadius: 'var(--radius)', color: 'var(--on-solid)', fontSize: 14, fontWeight: 600, minHeight: 36, padding: '0 16px', cursor: 'pointer' },
+  btnGris:       { display: 'inline-flex', alignItems: 'center', gap: 6, background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', color: 'var(--ink)', fontSize: 14, fontWeight: 600, minHeight: 36, padding: '0 14px', cursor: 'pointer' },
 
   // Tabs
-  tabs:          { display: 'flex', gap: 4, borderBottom: '1px solid var(--line)' },
-  tab:           { background: 'none', border: 'none', color: 'var(--ink-muted)', fontSize: 13, fontWeight: 600, padding: '8px 20px', cursor: 'pointer', borderBottom: '2px solid transparent' },
-  tabActivo:     { color: 'var(--warn-ink)', borderBottom: '2px solid var(--warn)' },
+  tabs:          { display: 'flex', gap: 4, borderBottom: '2px solid var(--ink)' },
+  tab:           { background: 'none', border: 'none', borderRadius: 'var(--radius) var(--radius) 0 0', color: 'var(--ink)', fontSize: 14, fontWeight: 500, padding: '8px 18px', cursor: 'pointer' },
+  tabActivo:     { background: 'var(--ink)', color: 'var(--on-solid)', fontWeight: 600 },
 
   // Tabla
-  tablaWrap:     { overflow: 'auto', border: '1px solid var(--surface-3)', borderRadius: 8 },
-  tabla:         { width: '100%', borderCollapse: 'collapse', fontSize: 13 },
-  th:            { background: 'var(--surface)', color: 'var(--ink-muted)', padding: '8px 12px', textAlign: 'left', fontSize: 10, fontWeight: 700, letterSpacing: '.06em', textTransform: 'uppercase', borderBottom: '1px solid var(--surface-3)', position: 'sticky', top: 0, whiteSpace: 'nowrap' },
-  td:            { color: 'var(--ink)', padding: '7px 12px', borderBottom: '1px solid var(--surface)', verticalAlign: 'middle' },
+  tablaWrap:     { overflow: 'auto', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius)' },
+  tabla:         { width: '100%', borderCollapse: 'separate', borderSpacing: 0, fontSize: 14 },
+  th:            { background: 'var(--surface-2)', color: 'var(--ink-muted)', padding: '8px 12px', textAlign: 'left', fontSize: 13, fontWeight: 600, borderBottom: '2px solid var(--ink)', position: 'sticky', top: 0, whiteSpace: 'nowrap' },
+  td:            { color: 'var(--ink)', padding: '8px 12px', borderBottom: '1px solid var(--line-soft)', verticalAlign: 'middle' },
+
+  num:           { fontFamily: 'var(--font-num)' },
 
   // Badges / chips
-  chip:          { display: 'inline-block', background: 'var(--line-soft)', color: 'var(--info)', border: '1px solid var(--line)', borderRadius: 3, fontSize: 9, fontWeight: 600, padding: '0 5px', marginLeft: 6, verticalAlign: 'middle' },
-  flag:          { background: 'var(--bg)', color: 'var(--ink-muted)', border: '1px solid var(--surface-3)', borderRadius: 3, fontSize: 9, padding: '0 4px', letterSpacing: '.03em' },
+  chip:          { display: 'inline-block', color: 'var(--ink-muted)', fontSize: 12, fontWeight: 500, marginLeft: 4, verticalAlign: 'baseline' },
+  flag:          { color: 'var(--ink-muted)', fontSize: 12 },
 
   // Paginación / mensajes
   paginacion:    { display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, padding: '12px 0' },
   cargando:      { padding: '3rem', textAlign: 'center', color: 'var(--ink-muted)' },
-  errorBox:      { background: 'var(--danger-bg)', border: '1px solid var(--danger)', borderRadius: 8, color: 'var(--danger)', padding: '12px 16px', fontSize: 13 },
-  okBox:         { background: 'var(--ok-bg)', border: '1px solid var(--ok)', borderRadius: 8, color: 'var(--ok)', padding: '12px 16px', fontSize: 13 },
+  errorBox:      { background: 'var(--danger-bg)', border: '1px solid var(--danger)', borderRadius: 'var(--radius)', color: 'var(--ink)', padding: '12px 16px', fontSize: 14 },
+  okBox:         { background: 'var(--ok-bg)', border: '1px solid var(--ok)', borderRadius: 'var(--radius)', color: 'var(--ink)', padding: '12px 16px', fontSize: 14 },
 
   // Modales
   overlay:       { position: 'fixed', inset: 0, background: 'rgba(28,28,26,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 24 },
-  modal:         { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 12, padding: '24px 28px', width: '100%', maxWidth: 580, maxHeight: '90vh', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 16 },
+  modal:         { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', padding: '24px 28px', width: '100%', maxWidth: 580, maxHeight: '90vh', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 16 },
   modalHeader:   { display: 'flex', justifyContent: 'space-between', alignItems: 'center' },
-  modalTitulo:   { color: 'var(--ink)', margin: 0, fontSize: '1rem', fontWeight: 700 },
+  modalTitulo:   { fontFamily: 'var(--font-cond)', color: 'var(--ink)', margin: 0, fontSize: 22, fontWeight: 700 },
   modalFooter:   { display: 'flex', gap: 8, justifyContent: 'flex-end' },
-  btnCerrar:     { background: 'none', border: 'none', color: 'var(--ink-muted)', fontSize: 18, cursor: 'pointer', padding: '0 4px', lineHeight: 1 },
+  btnCerrar:     { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 40, height: 40, background: 'none', border: 'none', color: 'var(--ink)', cursor: 'pointer' },
 
   // Formulario (modales)
-  label:         { color: 'var(--ink-muted)', fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '.04em', marginBottom: 4, display: 'block' },
-  input:         { background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: 6, color: 'var(--ink)', fontSize: 13, padding: '7px 10px', width: '100%', outline: 'none', boxSizing: 'border-box' },
-  inputSel:      { background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: 6, color: 'var(--ink)', fontSize: 13, padding: '7px 10px', width: '100%', outline: 'none', cursor: 'pointer' },
+  label:         { color: 'var(--ink-2)', fontSize: 13, fontWeight: 600, marginBottom: 4, display: 'block' },
+  input:         { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', color: 'var(--ink)', fontSize: 14, padding: '8px 10px', width: '100%', outline: 'none', boxSizing: 'border-box' },
+  inputSel:      { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', color: 'var(--ink)', fontSize: 14, padding: '8px 10px', width: '100%', outline: 'none', cursor: 'pointer' },
 }

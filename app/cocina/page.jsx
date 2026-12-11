@@ -3,6 +3,7 @@ import { useSession, signOut } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import StockCocina from '@/components/StockCocina'
+import { Package, BookOpen, Play, Pause, Stop, Timer, BellSlash, ArrowClockwise, Check, X } from '@phosphor-icons/react'
 
 function fechaHoy() {
   return new Intl.DateTimeFormat('es-AR', {
@@ -284,7 +285,7 @@ export default function CocinaPage() {
         <span style={s.fecha}>{fechaHoy()}</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <span style={s.userLabel}>{session?.user?.name}</span>
-          <button style={s.btnStock} onClick={() => setStockModal(true)}>📦 Stock</button>
+          <button style={s.btnStock} onClick={() => setStockModal(true)}><Package size={18} weight="bold" /> Stock</button>
           <button style={s.btnSalir} onClick={() => signOut({ callbackUrl: '/' })}>Salir</button>
         </div>
       </header>
@@ -307,8 +308,9 @@ export default function CocinaPage() {
           {/* ── DOS COLUMNAS: rellenos de empanada y otras recetas ── */}
           <div style={s.cols}>
             <Columna
-              titulo="RELLENOS DE EMPANADA"
+              titulo="Rellenos de empanada"
               color="var(--accent)"
+              solido
               items={ordenes.emp}
               cantidades={cantidades}
               confirmados={confirmados}
@@ -320,8 +322,8 @@ export default function CocinaPage() {
               {...timerProps}
             />
             <Columna
-              titulo="OTRAS RECETAS"
-              color="var(--info)"
+              titulo="Otras recetas"
+              color="var(--ink)"
               items={ordenes.fracc}
               cantidades={cantidades}
               confirmados={confirmados}
@@ -342,7 +344,7 @@ export default function CocinaPage() {
                 <span style={{ color: 'var(--ink-muted)', fontSize: '12px' }}>
                   para {cantidades[recetaActiva.item.id] ?? recetaActiva.item.requested_quantity} {recetaActiva.item.unit}
                 </span>
-                <button style={s.btnCerrarReceta} onClick={() => setRecetaActiva(null)}>✕</button>
+                <button style={s.btnCerrarReceta} aria-label="Cerrar receta" onClick={() => setRecetaActiva(null)}><X size={18} weight="bold" /></button>
               </div>
 
               {loadingReceta ? (
@@ -365,7 +367,7 @@ export default function CocinaPage() {
                           {ing.nombre}
                           {ing.opcional && <span style={{ fontSize: '10px', marginLeft: '6px', color: 'var(--ink-muted)' }}>(opcional)</span>}
                         </td>
-                        <td style={{ ...s.td, textAlign: 'center', fontWeight: '700', color: 'var(--warn-ink)' }}>
+                        <td style={{ ...s.td, textAlign: 'center', fontWeight: '700', fontFamily: 'var(--font-num)' }}>
                           {ing.cantidad}
                         </td>
                         <td style={{ ...s.td, color: 'var(--ink-muted)', fontSize: '12px' }}>{ing.unidad}</td>
@@ -380,7 +382,7 @@ export default function CocinaPage() {
           {/* Botón recargar */}
           <div style={{ textAlign: 'center', padding: '1rem 0 2rem' }}>
             <button style={s.btnRecargar} onClick={cargarOrdenes}>
-              ↻ Recargar órdenes
+              <ArrowClockwise size={18} weight="bold" /> Recargar órdenes
             </button>
           </div>
 
@@ -395,14 +397,14 @@ export default function CocinaPage() {
 }
 
 // ─── Componente columna ───────────────────────────────────────────────────────
-function Columna({ titulo, color, items, cantidades, confirmados, confirmando, recetaActiva, onCantidad, onVerReceta, onConfirmar, ...timerProps }) {
+function Columna({ titulo, color, solido, items, cantidades, confirmados, confirmando, recetaActiva, onCantidad, onVerReceta, onConfirmar, ...timerProps }) {
   const pendientes   = items.filter(i => !confirmados[i.id])
   const confirmadosL = items.filter(i => confirmados[i.id])
 
   return (
     <div style={col.wrapper}>
-      <div style={{ ...col.header, borderColor: color }}>
-        <span style={{ ...col.titulo, color }}>PEDIDO — {titulo}</span>
+      <div style={col.header}>
+        <span style={{ ...col.titulo, borderColor: color, background: solido ? color : 'transparent', color: solido ? 'var(--on-solid)' : color }}>{titulo}</span>
         <span style={col.badge}>
           {pendientes.length} pendiente{pendientes.length !== 1 ? 's' : ''}
         </span>
@@ -416,11 +418,11 @@ function Columna({ titulo, color, items, cantidades, confirmados, confirmando, r
         <table style={col.tabla}>
           <thead>
             <tr>
-              <th style={col.th}>Descripción</th>
-              <th style={{ ...col.th, width: '110px', textAlign: 'center' }}>Cant. pedida</th>
-              <th style={{ ...col.th, width: '110px', textAlign: 'center' }}>Producir</th>
-              <th style={{ ...col.th, width: '40px' }}></th>
-              <th style={{ ...col.th, width: '80px', textAlign: 'center' }}>✓</th>
+              <th style={col.th}>Producto</th>
+              <th style={{ ...col.th, width: '100px', textAlign: 'right' }}>Pedido</th>
+              <th style={{ ...col.th, width: '100px', textAlign: 'center' }}>Hice</th>
+              <th style={{ ...col.th, width: '64px', textAlign: 'center' }}>Receta</th>
+              <th style={{ ...col.th, width: '64px', textAlign: 'center' }}>Listo</th>
             </tr>
           </thead>
           <tbody>
@@ -464,17 +466,17 @@ function FilaProduccion({ item, cantidad, confirmado, confirmando, esActiva, onC
   return (
     <tr
       style={{
-        background: confirmado ? 'var(--ok-bg)' : esActiva ? 'var(--ok-bg)' : 'transparent',
-        opacity: confirmado ? 0.6 : 1,
+        background: confirmado ? 'var(--surface-2)' : esActiva ? 'var(--warn-bg)' : 'transparent',
+        opacity: confirmado ? 0.75 : 1,
         cursor: 'pointer',
       }}
       onClick={() => !confirmado && onVerReceta(item)}
     >
-      <td style={{ ...col.td, textDecoration: confirmado ? 'line-through' : 'none', color: confirmado ? 'var(--ink-muted)' : 'var(--ink)' }}>
-        {item.product_name}
+      <td style={{ ...col.td, color: confirmado ? 'var(--ink-muted)' : 'var(--ink)' }}>
+        <span style={{ ...col.nombre, textDecoration: confirmado ? 'line-through' : 'none' }}>{item.product_name}</span>
         {item.origen_sector && (
-          <span style={{ fontSize: '10px', color: 'var(--ink-muted)', marginLeft: '6px' }}>
-            [{item.origen_sector}]
+          <span style={{ display: 'block', fontSize: '13px', color: 'var(--ink-muted)', textTransform: 'capitalize' }}>
+            de {String(item.origen_sector).toLowerCase()}
           </span>
         )}
         {!confirmado && onTimer && (
@@ -488,8 +490,8 @@ function FilaProduccion({ item, cantidad, confirmado, confirmando, esActiva, onC
           />
         )}
       </td>
-      <td style={{ ...col.td, textAlign: 'center', color: 'var(--info)', fontWeight: '600' }}>
-        {item.requested_quantity} {item.unit}
+      <td style={{ ...col.td, ...col.num, textAlign: 'right' }}>
+        {item.requested_quantity} <span style={col.unidad}>{item.unit}</span>
       </td>
       <td style={{ ...col.td, textAlign: 'center' }} onClick={e => e.stopPropagation()}>
         <input
@@ -504,28 +506,31 @@ function FilaProduccion({ item, cantidad, confirmado, confirmando, esActiva, onC
             ...col.input,
             opacity: confirmado ? 0.5 : 1,
             cursor:  confirmado ? 'not-allowed' : 'text',
-            borderColor: Number(cantidad) !== item.requested_quantity ? 'var(--warn)' : 'var(--line)',
+            background: !confirmado && Number(cantidad) !== item.requested_quantity ? 'var(--warn)' : 'var(--surface)',
           }}
         />
       </td>
       <td style={{ ...col.td, textAlign: 'center' }} onClick={e => { e.stopPropagation(); !confirmado && onVerReceta(item) }}>
-        <span style={{ fontSize: '14px', cursor: confirmado ? 'default' : 'pointer' }}>
-          {confirmado ? '' : '📖'}
-        </span>
+        {!confirmado && (
+          <button style={col.btnIcono} aria-label="Ver receta" title="Ver receta">
+            <BookOpen size={20} />
+          </button>
+        )}
       </td>
       <td style={{ ...col.td, textAlign: 'center' }} onClick={e => e.stopPropagation()}>
         <button
           style={{
             ...col.btnCheck,
-            background:  confirmado ? 'var(--ok-bg)' : 'var(--surface)',
-            borderColor: confirmado ? 'var(--ok)' : 'var(--line)',
-            color:       confirmado ? 'var(--ok)' : 'var(--ink-2)',
+            background:  confirmado ? 'var(--ok)' : 'var(--surface)',
+            borderColor: confirmado ? 'var(--ok)' : 'var(--ink)',
+            color:       confirmado ? 'var(--on-solid)' : 'var(--ink)',
             cursor:      confirmado || confirmando ? 'not-allowed' : 'pointer',
           }}
           disabled={confirmado || confirmando}
+          aria-label={confirmado ? 'Confirmado' : 'Confirmar'}
           onClick={() => !confirmado && onConfirmar(item)}
         >
-          {confirmando ? '...' : '✓'}
+          {confirmando ? '…' : <Check size={20} weight="bold" />}
         </button>
       </td>
     </tr>
@@ -563,19 +568,19 @@ function ControlTimer({ item, timer, limite, segundos, onTimer, onLimite }) {
   return (
     <div style={pt.fila} onClick={e => e.stopPropagation()}>
       {st === 'RUNNING'
-        ? <button style={pt.mini} title="Pausa" onClick={() => onTimer(item, 'pause')}>⏸</button>
-        : <button style={{ ...pt.mini, color: 'var(--ok)' }} title={st === 'PAUSED' ? 'Seguir' : 'Iniciar'} onClick={() => onTimer(item, 'start')}>▶</button>}
+        ? <button style={pt.mini} title="Pausa" aria-label="Pausa" onClick={() => onTimer(item, 'pause')}><Pause size={14} weight="fill" /></button>
+        : <button style={pt.mini} title={st === 'PAUSED' ? 'Seguir' : 'Iniciar'} aria-label={st === 'PAUSED' ? 'Seguir' : 'Iniciar'} onClick={() => onTimer(item, 'start')}><Play size={14} weight="fill" /></button>}
       {(st === 'RUNNING' || st === 'PAUSED') && (
-        <button style={pt.mini} title="Terminar" onClick={() => onTimer(item, 'stop')}>⏹</button>
+        <button style={pt.mini} title="Terminar" aria-label="Terminar" onClick={() => onTimer(item, 'stop')}><Stop size={14} weight="fill" /></button>
       )}
       {timer && (
         <span style={{ fontFamily: 'var(--font-num)', fontSize: '13px', fontWeight: 700, color }}>
           {restante !== null && restante <= 0 && st !== 'STOPPED' ? '+' : ''}{fmtTiempo(mostrar)}
         </span>
       )}
-      {st === 'STOPPED' && <span style={{ fontSize: '10px', color: 'var(--ink-muted)' }}>terminado</span>}
-      <button style={{ ...pt.mini, fontSize: '10px', color: 'var(--ink-muted)' }} title="Tiempo de cocción" onClick={() => onLimite(item)}>
-        {limite?.minutes ? `⏱ ${limite.minutes} min` : '⏱ fijar tiempo'}
+      {st === 'STOPPED' && <span style={{ fontSize: '12px', color: 'var(--ink-muted)' }}>terminado</span>}
+      <button style={{ ...pt.mini, color: 'var(--ink-muted)' }} title="Tiempo de cocción" onClick={() => onLimite(item)}>
+        <Timer size={14} /> {limite?.minutes ? `${limite.minutes} min` : 'fijar tiempo'}
       </button>
     </div>
   )
@@ -594,28 +599,29 @@ function PanelTemporizadores({ items, timers, tiempos, segundosDe, onTimer, onLi
         const { restante, fase } = estadoTimer(seg, lim)
         const pausado = tm.status === 'PAUSED'
         const color = pausado ? 'var(--ink-muted)' : COLOR_FASE[fase]
+        const fondo = pausado ? 'var(--surface)' : fase === 'cerca' ? 'var(--warn)' : fase === 'pasado' ? 'var(--danger-bg)' : 'var(--surface)'
         const grande = restante === null ? seg : Math.abs(restante)
         const parpadea = !pausado && (fase === 'cerca' || fase === 'pasado')
         return (
-          <div key={item.id} style={{ ...pt.tarjeta, borderColor: color, animation: parpadea ? 'kdsTimerBlink 1s step-start infinite' : 'none' }}>
+          <div key={item.id} style={{ ...pt.tarjeta, background: fondo, borderColor: fase === 'pasado' && !pausado ? 'var(--danger)' : 'var(--ink)', animation: parpadea ? 'kdsTimerBlink 1s step-start infinite' : 'none' }}>
             <div style={pt.nombre}>{item.product_name}</div>
-            <div style={{ ...pt.reloj, color }}>
+            <div style={{ ...pt.reloj, color: fase === 'pasado' && !pausado ? 'var(--danger)' : 'var(--ink)' }}>
               {restante !== null && restante <= 0 ? '+' : ''}{fmtTiempo(grande)}
             </div>
             <div style={pt.leyenda}>
-              {pausado ? '⏸ en pausa · ' : ''}
+              {pausado ? 'en pausa · ' : ''}
               {restante === null
                 ? 'transcurrido · sin tiempo fijado'
                 : restante > 0 ? `faltan · cocción ${lim.minutes} min` : `pasado de los ${lim.minutes} min`}
             </div>
             <div style={{ display: 'flex', gap: '8px', justifyContent: 'center', flexWrap: 'wrap' }}>
               {pausado
-                ? <button style={pt.btn} onClick={() => onTimer(item, 'start')}>▶ Seguir</button>
-                : <button style={pt.btn} onClick={() => onTimer(item, 'pause')}>⏸ Pausa</button>}
-              <button style={pt.btn} onClick={() => onTimer(item, 'stop')}>⏹ Stop</button>
-              <button style={pt.btn} title="Tiempo de cocción" onClick={() => onLimite(item)}>⏱</button>
+                ? <button style={pt.btn} onClick={() => onTimer(item, 'start')}><Play size={16} weight="fill" /> Seguir</button>
+                : <button style={pt.btn} onClick={() => onTimer(item, 'pause')}><Pause size={16} weight="fill" /> Pausa</button>}
+              <button style={pt.btn} onClick={() => onTimer(item, 'stop')}><Stop size={16} weight="fill" /> Stop</button>
+              <button style={pt.btn} title="Tiempo de cocción" aria-label="Tiempo de cocción" onClick={() => onLimite(item)}><Timer size={18} /></button>
               {fase === 'pasado' && !silenciados[item.id] && (
-                <button style={{ ...pt.btn, borderColor: 'var(--danger)', color: 'var(--danger)' }} onClick={() => onSilenciar(item.id)}>🔕 Silenciar</button>
+                <button style={{ ...pt.btn, borderColor: 'var(--danger)', color: 'var(--danger)' }} onClick={() => onSilenciar(item.id)}><BellSlash size={16} weight="bold" /> Silenciar</button>
               )}
             </div>
           </div>
@@ -627,51 +633,55 @@ function PanelTemporizadores({ items, timers, tiempos, segundosDe, onTimer, onLi
 }
 
 const pt = {
-  grilla:  { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '12px', marginBottom: '20px' },
-  tarjeta: { background: 'var(--surface)', border: '2px solid', borderRadius: '12px', padding: '12px 14px' },
-  nombre:  { color: 'var(--ink)', fontSize: '14px', fontWeight: '700', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
-  reloj:   { fontFamily: '"var(--font-num)", monospace', fontSize: '64px', fontWeight: '800', lineHeight: 1.1, textAlign: 'center', letterSpacing: '2px' },
-  leyenda: { color: 'var(--ink-muted)', fontSize: '11px', textAlign: 'center', marginBottom: '10px' },
-  btn:     { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '8px', color: 'var(--ink)', fontSize: '15px', fontWeight: '600', padding: '8px 14px', cursor: 'pointer' },
+  grilla:  { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '14px', marginBottom: '20px' },
+  tarjeta: { background: 'var(--surface)', border: '2px solid var(--ink)', borderRadius: 'var(--radius)', padding: '12px 16px' },
+  nombre:  { fontFamily: 'var(--font-cond)', color: 'var(--ink)', fontSize: '20px', fontWeight: '700', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  reloj:   { fontFamily: 'var(--font-num)', fontSize: '60px', fontWeight: '700', lineHeight: 1.1, textAlign: 'left', letterSpacing: '-0.02em' },
+  leyenda: { color: 'var(--ink-2)', fontSize: '13px', fontWeight: '500', marginBottom: '10px' },
+  btn:     { display: 'inline-flex', alignItems: 'center', gap: '6px', minHeight: '44px', background: 'var(--surface)', border: '1px solid var(--ink)', borderRadius: 'var(--radius)', color: 'var(--ink)', fontSize: '15px', fontWeight: '600', padding: '0 14px', cursor: 'pointer' },
   fila:    { display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px', flexWrap: 'wrap' },
-  mini:    { background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: '5px', color: 'var(--ink)', fontSize: '12px', padding: '2px 8px', cursor: 'pointer' },
+  mini:    { display: 'inline-flex', alignItems: 'center', gap: '4px', minHeight: '30px', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', color: 'var(--ink)', fontSize: '12px', fontWeight: '600', padding: '0 8px', cursor: 'pointer' },
 }
 
 // ─── Estilos columna ──────────────────────────────────────────────────────────
 const col = {
-  wrapper:  { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '10px', overflow: 'hidden' },
-  header:   { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 16px', background: 'var(--bg)', borderBottom: '2px solid', borderLeft: '4px solid' },
-  titulo:   { fontWeight: '700', fontSize: '13px', letterSpacing: '.08em' },
-  badge:    { background: 'var(--surface-3)', color: 'var(--ink-2)', fontSize: '11px', padding: '2px 8px', borderRadius: '10px' },
-  tabla:    { width: '100%', borderCollapse: 'collapse', fontSize: '13px' },
-  th:       { background: 'var(--bg)', color: 'var(--ink-muted)', padding: '6px 10px', textAlign: 'left', fontSize: '10px', fontWeight: '700', letterSpacing: '.06em', textTransform: 'uppercase', borderBottom: '1px solid var(--line)' },
-  td:       { color: 'var(--ink)', padding: '8px 10px', borderBottom: '1px solid var(--line-soft)' },
-  input:    { background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: '5px', color: 'var(--ink)', fontSize: '14px', fontWeight: '600', padding: '4px 6px', width: '80px', textAlign: 'center', outline: 'none' },
-  btnCheck: { border: '1px solid', borderRadius: '6px', fontSize: '14px', fontWeight: '700', padding: '4px 10px', width: '40px' },
+  wrapper:  { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', overflow: 'hidden' },
+  header:   { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', padding: '12px 16px', borderBottom: '2px solid var(--ink)' },
+  titulo:   { fontFamily: 'var(--font-cond)', fontWeight: '700', fontSize: '20px', letterSpacing: '.01em', border: '2px solid', borderRadius: '2px', padding: '2px 10px' },
+  badge:    { fontFamily: 'var(--font-num)', color: 'var(--ink)', fontSize: '14px', fontWeight: '600' },
+  tabla:    { width: '100%', borderCollapse: 'collapse', fontSize: '15px' },
+  th:       { background: 'var(--surface-2)', color: 'var(--ink-muted)', padding: '8px 12px', textAlign: 'left', fontSize: '13px', fontWeight: '600', borderBottom: '1px solid var(--line)' },
+  td:       { color: 'var(--ink)', padding: '10px 12px', borderBottom: '1px solid var(--line-soft)', verticalAlign: 'middle' },
+  nombre:   { fontFamily: 'var(--font-cond)', fontSize: '19px', fontWeight: '600', lineHeight: 1.15 },
+  num:      { fontFamily: 'var(--font-num)', fontSize: '17px', fontWeight: '700', whiteSpace: 'nowrap' },
+  unidad:   { fontSize: '13px', fontWeight: '500', color: 'var(--ink-muted)' },
+  input:    { background: 'var(--surface)', border: '2px solid var(--ink)', borderRadius: 'var(--radius)', color: 'var(--ink)', fontFamily: 'var(--font-num)', fontSize: '17px', fontWeight: '700', height: '44px', width: '76px', boxSizing: 'border-box', textAlign: 'center', outline: 'none' },
+  btnIcono: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '44px', height: '44px', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', color: 'var(--ink)', cursor: 'pointer' },
+  btnCheck: { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', border: '2px solid', borderRadius: 'var(--radius)', width: '44px', height: '44px', padding: 0 },
 }
 
 // ─── Estilos página ───────────────────────────────────────────────────────────
 const s = {
-  page:      { minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg)', fontFamily: 'var(--font-ui)' },
-  header:    { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 24px', borderBottom: '1px solid var(--surface-3)', background: 'var(--surface)', flexShrink: 0, gap: '16px' },
-  logoBlanco:{ color: 'var(--ink)', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
-  logoCyan:  { color: 'var(--danger)', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
-  fecha:     { color: 'var(--ink-muted)', fontSize: '13px', flex: 1, textAlign: 'center' },
-  userLabel: { color: 'var(--ink-muted)', fontSize: '13px' },
-  btnSalir:  { background: 'none', border: '1px solid var(--line)', borderRadius: '5px', color: 'var(--ink-muted)', fontSize: '12px', padding: '4px 10px', cursor: 'pointer' },
-  btnStock:  { background: 'none', border: '1px solid var(--line)', borderRadius: '5px', color: 'var(--info)', fontSize: '12px', padding: '4px 10px', cursor: 'pointer' },
-  main:      { flex: 1, padding: '1.5rem 2rem', maxWidth: '1200px', width: '100%', margin: '0 auto' },
-  cols:      { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '20px' },
+  page:      { minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg)', fontFamily: 'var(--font-ui)', color: 'var(--ink)' },
+  header:    { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', padding: '10px 24px', borderBottom: '2px solid var(--ink)', background: 'var(--surface)', flexShrink: 0, gap: '16px' },
+  logoBlanco:{ fontFamily: 'var(--font-cond)', color: 'var(--ink)', fontSize: '22px', fontWeight: '700', letterSpacing: '.02em' },
+  logoCyan:  { fontFamily: 'var(--font-cond)', color: 'var(--accent)', fontSize: '22px', fontWeight: '700', letterSpacing: '.02em' },
+  fecha:     { color: 'var(--ink-2)', fontSize: '15px', flex: 1, textAlign: 'center', textTransform: 'capitalize' },
+  userLabel: { color: 'var(--ink-muted)', fontSize: '15px' },
+  btnSalir:  { minHeight: '40px', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', color: 'var(--ink-muted)', fontSize: '15px', fontWeight: '500', padding: '0 14px', cursor: 'pointer' },
+  btnStock:  { display: 'inline-flex', alignItems: 'center', gap: '6px', minHeight: '40px', background: 'var(--surface)', border: '1px solid var(--ink)', borderRadius: 'var(--radius)', color: 'var(--ink)', fontSize: '15px', fontWeight: '600', padding: '0 14px', cursor: 'pointer' },
+  main:      { flex: 1, padding: '1.25rem 1.5rem', maxWidth: '1280px', width: '100%', margin: '0 auto', boxSizing: 'border-box' },
+  cols:      { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(460px, 1fr))', gap: '20px', marginBottom: '20px', alignItems: 'start' },
 
-  insumosPanel:    { background: 'var(--surface)', border: '1px solid var(--warn)', borderRadius: '10px', overflow: 'hidden', marginBottom: '20px' },
-  insumosTitulo:   { display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 16px', background: 'var(--bg)', borderBottom: '1px solid var(--line)' },
-  btnCerrarReceta: { marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--ink-muted)', fontSize: '16px', cursor: 'pointer' },
+  insumosPanel:    { background: 'var(--surface)', border: '2px solid var(--ink)', borderRadius: 'var(--radius)', overflow: 'hidden', marginBottom: '20px' },
+  insumosTitulo:   { display: 'flex', alignItems: 'center', gap: '12px', padding: '10px 16px', background: 'var(--warn-bg)', borderBottom: '1px solid var(--line)', fontSize: '15px' },
+  btnCerrarReceta: { marginLeft: 'auto', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '40px', height: '40px', background: 'none', border: 'none', color: 'var(--ink)', cursor: 'pointer' },
 
-  tabla:      { width: '100%', borderCollapse: 'collapse', fontSize: '13px' },
-  th:         { background: 'var(--bg)', color: 'var(--ink-muted)', padding: '8px 12px', textAlign: 'left', fontSize: '11px', fontWeight: '700', letterSpacing: '.06em', textTransform: 'uppercase', borderBottom: '1px solid var(--line)' },
+  tabla:      { width: '100%', borderCollapse: 'collapse', fontSize: '15px' },
+  th:         { background: 'var(--surface-2)', color: 'var(--ink-muted)', padding: '8px 12px', textAlign: 'left', fontSize: '13px', fontWeight: '600', borderBottom: '1px solid var(--line)' },
   td:         { color: 'var(--ink)', padding: '8px 12px', borderBottom: '1px solid var(--line-soft)' },
-  btnRecargar:{ background: 'none', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink-2)', fontSize: '13px', padding: '8px 20px', cursor: 'pointer' },
-  toast:      { position: 'fixed', bottom: '24px', right: '24px', border: '1px solid', borderRadius: '8px', color: 'var(--ink)', fontSize: '13px', fontWeight: '600', padding: '12px 20px', zIndex: 200 },
+  btnRecargar:{ display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: '44px', background: 'var(--surface)', border: '1px solid var(--ink)', borderRadius: 'var(--radius)', color: 'var(--ink)', fontSize: '15px', fontWeight: '600', padding: '0 20px', cursor: 'pointer' },
+  toast:      { position: 'fixed', bottom: '24px', right: '24px', border: '2px solid', borderRadius: 'var(--radius)', color: 'var(--ink)', fontSize: '15px', fontWeight: '600', padding: '12px 20px', zIndex: 200 },
 }
 
 // ─── Estilos modal ────────────────────────────────────────────────────────────

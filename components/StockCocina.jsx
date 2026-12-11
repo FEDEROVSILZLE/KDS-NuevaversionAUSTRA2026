@@ -1,4 +1,5 @@
 'use client'
+import { Package, ArrowClockwise, X } from '@phosphor-icons/react'
 import { useState, useEffect, useCallback } from 'react'
 
 // Stock de Depósito de los productos que usa / produce Cocina
@@ -61,18 +62,18 @@ export default function StockCocina({ onClose }) {
       <div style={m.modal} onClick={e => e.stopPropagation()}>
 
         <div style={m.header}>
-          <span style={m.titulo}>📦 Stock para Cocina</span>
+          <span style={{ ...m.titulo, display: 'inline-flex', alignItems: 'center', gap: '8px' }}><Package size={20} weight="bold" /> Stock para Cocina</span>
           <span style={m.sub}>stock de Depósito</span>
-          <button style={m.btnAccion} onClick={cargar} disabled={loading}>↻ Actualizar</button>
-          <button style={m.btnCerrar} onClick={onClose}>✕</button>
+          <button style={{ ...m.btnAccion, display: 'inline-flex', alignItems: 'center', gap: '6px' }} onClick={cargar} disabled={loading}><ArrowClockwise size={16} weight="bold" /> Actualizar</button>
+          <button style={m.btnCerrar} aria-label="Cerrar" onClick={onClose}><X size={20} weight="bold" /></button>
         </div>
 
         <div style={m.barra}>
           <button style={tab === 'INSUMO' ? m.tabOn : m.tab} onClick={() => { setTab('INSUMO'); setGrupo('') }}>
-            🧂 Lo que usamos ({nInsumos})
+            Lo que usamos ({nInsumos})
           </button>
           <button style={tab === 'PRODUCE' ? m.tabOn : m.tab} onClick={() => { setTab('PRODUCE'); setGrupo('') }}>
-            🍲 Lo que producimos ({nProduce})
+            Lo que producimos ({nProduce})
           </button>
           <select style={m.select} value={grupo} onChange={e => setGrupo(e.target.value)}>
             <option value="">Todos los grupos</option>
