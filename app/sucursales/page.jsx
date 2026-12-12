@@ -1,4 +1,5 @@
 'use client'
+import { pedirConfirmacion } from '@/components/Dialogo'
 import { useSession, signOut } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useState, useEffect, useCallback, useRef } from 'react'
@@ -91,7 +92,7 @@ export default function SucursalesPage() {
         lockRef.current = false
         return
       }
-      if (!confirm('ATENCIÓN: pedido directo a FÁBRICA (entrega mañana). ¿Continuar?')) {
+      if (!(await pedirConfirmacion({ titulo: 'Pedido a Fábrica', mensaje: 'Es un pedido directo a FÁBRICA y se entrega mañana.', textoConfirmar: 'Continuar', peligro: true }))) {
         lockRef.current = false
         return
       }
@@ -176,7 +177,7 @@ export default function SucursalesPage() {
     if (!carrito.length) { mostrarToast('El carrito está vacío.', 'err'); return }
     if (esAdmin && !branchAdmin) { mostrarToast('Elegí la sucursal arriba a la derecha.', 'err'); return }
     const tipo = modoRetiro ? 'RETIRO' : 'PEDIDO'
-    if (!confirm(`¿Confirmar envío de ${tipo}?`)) return
+    if (!(await pedirConfirmacion({ titulo: 'Confirmar envío', mensaje: `Se envía el pedido de ${tipo}.`, textoConfirmar: 'Enviar' }))) return
 
     setEnviando(true)
 

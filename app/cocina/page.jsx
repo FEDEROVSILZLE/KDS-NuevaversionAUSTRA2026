@@ -1,4 +1,5 @@
 'use client'
+import { pedirConfirmacion, pedirValor } from '@/components/Dialogo'
 import { useSession, signOut } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useState, useEffect, useCallback, useRef } from 'react'
@@ -146,7 +147,7 @@ export default function CocinaPage() {
   const editarLimite = async (item) => {
     activarAudio()
     const actual = tiempos[item.product_id]?.minutes ?? ''
-    const resp = window.prompt(`Tiempo de cocción de ${item.product_name} (en minutos).\nDejalo vacío para sacarlo.`, actual)
+    const resp = await pedirValor({ titulo: 'Tiempo de cocción', mensaje: `${item.product_name}\nEn minutos. Dejalo vacío para sacarlo.`, valor: actual, tipoInput: 'number', placeholder: 'minutos' })
     if (resp === null) return
     const minutos = resp.trim().replace(',', '.')
     if (minutos !== '' && (isNaN(Number(minutos)) || Number(minutos) <= 0)) {
@@ -241,7 +242,7 @@ export default function CocinaPage() {
       mostrarToast('Ingresá la cantidad producida', 'err')
       return
     }
-    if (!confirm(`¿Confirmar ${cantidad} ${item.unit} de ${item.product_name}?`)) return
+    if (!(await pedirConfirmacion({ titulo: 'Confirmar producción', mensaje: 'Se informa a Armado lo producido:', detalle: [[item.product_name, `${cantidad} ${item.unit}`]], textoConfirmar: 'Confirmar' }))) return
 
     setConfirmando(prev => ({ ...prev, [item.id]: true }))
     try {

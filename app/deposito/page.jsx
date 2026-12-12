@@ -1,4 +1,5 @@
 'use client'
+import { pedirConfirmacion } from '@/components/Dialogo'
 import { useSession, signOut } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useState, useEffect, useCallback } from 'react'
@@ -122,7 +123,7 @@ export default function DepositoPage() {
       }))
 
     if (!payload.length) { mostrarToast('Marcá al menos un item como listo', 'err'); return }
-    if (!confirm(`¿Confirmar ${payload.length} item${payload.length > 1 ? 's' : ''} como pickeados?`)) return
+    if (!(await pedirConfirmacion({ titulo: 'Confirmar pickeo', mensaje: `Se marcan ${payload.length} ítem${payload.length > 1 ? 's' : ''} como pickeados.`, textoConfirmar: 'Confirmar pickeados' }))) return
 
     setEnviando(true)
     try {

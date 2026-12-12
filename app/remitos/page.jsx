@@ -1,4 +1,5 @@
 'use client'
+import { pedirConfirmacion } from '@/components/Dialogo'
 import { useSession, signOut } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useState, useEffect, useCallback } from 'react'
@@ -207,7 +208,7 @@ export default function RemitosPage() {
 
   // ── Generar remito y marcar como despachado ───────────────────────────────
   const generarRemito = async (suc) => {
-    if (!confirm(`¿Generar remito para ${suc.branch_name || suc.branch_code} y marcar como despachado?`)) return
+    if (!(await pedirConfirmacion({ titulo: 'Generar remito', mensaje: `Se genera el remito para ${suc.branch_name || suc.branch_code} y los ítems quedan como despachados.`, textoConfirmar: 'Generar remito' }))) return
 
     setGenerando(suc.branch_code)
     try {

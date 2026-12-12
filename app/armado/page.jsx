@@ -1,4 +1,5 @@
 'use client'
+import { pedirConfirmacion } from '@/components/Dialogo'
 import { ArrowClockwise, ArrowLeft, Check, ClipboardText, CookingPot, NotePencil, Printer } from '@phosphor-icons/react'
 import { useSession, signOut } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
@@ -140,7 +141,13 @@ export default function ArmadoPage() {
         unit:       p.base_unit || 'KG',
       }))
     if (!items.length) { mostrarToast('Ingresá al menos una cantidad', 'err'); return }
-    if (!confirm(`¿Confirmar pedido a Cocina con ${items.length} producto${items.length > 1 ? 's' : ''}?`)) return
+    const nombreDe = id => [...productosCocina.emp, ...productosCocina.fracc].find(p => p.product_id === id)?.product_name || ''
+    if (!(await pedirConfirmacion({
+      titulo: 'Pedido a Cocina',
+      mensaje: `Se envía a Cocina un pedido con ${items.length} producto${items.length > 1 ? 's' : ''}:`,
+      detalle: items.map(i => [nombreDe(i.product_id), `${i.quantity} ${String(i.unit).toLowerCase()}`]),
+      textoConfirmar: 'Enviar a Cocina',
+    }))) return
     setEnviandoCocina(true)
     try {
       const res = await fetch('/api/armado/cocina', {
@@ -169,7 +176,7 @@ export default function ArmadoPage() {
       .map(([item_id, { listo, cantidad }]) => ({ item_id, listo, confirmed_quantity: cantidad }))
     const listos = payload.filter(p => p.listo)
     if (!listos.length) { mostrarToast('Marcá al menos un item como listo', 'err'); return }
-    if (!confirm(`¿Confirmar ${listos.length} item${listos.length > 1 ? 's' : ''} como listos?`)) return
+    if (!(await pedirConfirmacion({ titulo: 'Confirmar listos', mensaje: `Se marcan ${listos.length} ítem${listos.length > 1 ? 's' : ''} como listos para remitir.`, textoConfirmar: 'Confirmar listos' }))) return
 
     setEnviando(true)
     try {

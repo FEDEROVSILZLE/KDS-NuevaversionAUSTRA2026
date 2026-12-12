@@ -1,4 +1,5 @@
 'use client'
+import { pedirConfirmacion } from '@/components/Dialogo'
 import { ArrowClockwise, ArrowLeft, Check, Factory, NotePencil } from '@phosphor-icons/react'
 import { useSession, signOut } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
@@ -149,7 +150,7 @@ export default function FabricaPage() {
       mostrarToast('No hay items marcados para confirmar', 'err')
       return
     }
-    if (!confirm(`¿Confirmar ${enProceso.length} item${enProceso.length > 1 ? 's' : ''} como producidos?`)) return
+    if (!(await pedirConfirmacion({ titulo: 'Confirmar producidos', mensaje: `Se marcan ${enProceso.length} ítem${enProceso.length > 1 ? 's' : ''} como producidos.`, textoConfirmar: 'Confirmar producidos' }))) return
 
     setEnviando(true)
     try {

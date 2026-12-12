@@ -1,4 +1,5 @@
 'use client'
+import { pedirConfirmacion } from '@/components/Dialogo'
 import { useSession, signOut } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useState, useEffect, useCallback, useRef } from 'react'
@@ -261,7 +262,7 @@ export default function StockPage() {
       const msg = hayFiltro
         ? `En este grupo hay ${sinContarGrupo} sin contar (${sinContar.length} en todo el sector). Se guarda solo lo que cargaste. ¿Confirmás?`
         : `Hay ${sinContar.length} producto${sinContar.length > 1 ? 's' : ''} sin contar. ¿Confirmás igual?`
-      if (!confirm(msg)) return
+      if (!(await pedirConfirmacion({ titulo: 'Hay productos sin contar', mensaje: msg, textoConfirmar: 'Guardar igual' }))) return
     }
 
     setGuardando(true)

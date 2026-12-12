@@ -1,4 +1,5 @@
 'use client'
+import { pedirConfirmacion } from '@/components/Dialogo'
 import { ArrowClockwise, ArrowLeft, Check, CheckCircle, ClipboardText, NotePencil, Package, X } from '@phosphor-icons/react'
 import { useSession, signOut } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
@@ -235,7 +236,7 @@ export default function FraccionadoPage() {
     const todosItems = datos.por_sucursal.flatMap(s => s.items)
     const enProceso  = todosItems.filter(i => i.item_status === 'IN_PRODUCTION')
     if (!enProceso.length) { mostrarToast('No hay items marcados', 'err'); return }
-    if (!confirm(`¿Confirmar ${enProceso.length} item${enProceso.length > 1 ? 's' : ''} como listos?`)) return
+    if (!(await pedirConfirmacion({ titulo: 'Confirmar listos', mensaje: `Se marcan ${enProceso.length} ítem${enProceso.length > 1 ? 's' : ''} como listos.`, textoConfirmar: 'Confirmar listos' }))) return
 
     setEnviando(true)
     try {
