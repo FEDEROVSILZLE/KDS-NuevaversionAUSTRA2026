@@ -15,6 +15,15 @@ function serialize(rows) {
   ))
 }
 
+// BAJO si está en o por debajo del mínimo, EXCESO si llega al máximo, OK si no.
+// Sin stock contado → null (no se puede opinar).
+function estadoStock(qty, minimo, maximo) {
+  if (qty === null || qty === undefined) return null
+  if (minimo != null && qty <= Number(minimo)) return 'BAJO'
+  if (maximo != null && qty >= Number(maximo)) return 'EXCESO'
+  return 'OK'
+}
+
 export async function GET(request) {
   const session = await getServerSession(authOptions)
   if (!session || !canAccess(session.user?.sector, 'ADMIN')) return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
@@ -31,23 +40,32 @@ export async function GET(request) {
   // para alertas (sin reorder_point configurado no hay alerta posible)
   if (alertas) {
     try {
+      // Consulta directa a operations.stock: solo filas contadas (last_movement_type
+      // no nulo) con un mínimo cargado y stock igual o por debajo de ese mínimo.
       const rows = await prisma.$queryRaw`
         SELECT
-          sd.product_id,
-          sd.product,
-          sd.condition,
-          sd.sector_id,
-          sd.sector_code,
-          sd.sector_name,
-          sd.quantity,
-          sd.unit,
-          sd.min_stock,
-          sd.reorder_point,
-          sd.stock_status,
-          sd.last_updated
-        FROM operations.stock_detailed sd
-        WHERE sd.stock_status = 'BAJO'
-        ORDER BY sd.sector_name, sd.product
+          st.product_id::text || '-' || st.sector_id::text AS id,
+          st.product_id,
+          p.official_name   AS nombre,
+          p.condition,
+          st.sector_id,
+          sec.code          AS sector_code,
+          sec.name          AS sector_name,
+          st.quantity       AS stock_qty,
+          st.unit           AS unidad,
+          st.last_movement_type AS last_movement,
+          st.min_stock,
+          st.reorder_point,
+          st.max_stock,
+          'BAJO'            AS stock_status,
+          st.last_updated
+        FROM operations.stock st
+        JOIN core.products p  ON p.id  = st.product_id AND p.is_active = true
+        JOIN core.sectors  sec ON sec.id = st.sector_id
+        WHERE st.reorder_point IS NOT NULL
+          AND st.last_movement_type IS NOT NULL
+          AND st.quantity <= st.reorder_point
+        ORDER BY sec.name, p.official_name
       `
       return NextResponse.json(serialize(rows))
     } catch (err) {
@@ -85,11 +103,14 @@ export async function GET(request) {
         p.is_produced_in_armado    AS armado,
         p.is_produced_in_fraccionado AS fraccionado,
         p.is_fractionable          AS fracionable,
-        st.quantity                AS stock_qty,
+        -- Fila creada solo para guardar límites (sin conteo todavía) → stock desconocido
+        CASE WHEN st.last_movement_type IS NULL AND st.last_updated IS NULL
+             THEN NULL ELSE st.quantity END AS stock_qty,
         st.quantity_units          AS stock_units,
         st.unit                    AS stock_unit,
         st.min_stock,
         st.reorder_point,
+        st.max_stock,
         st.last_updated,
         st.last_movement_type      AS last_movement
       FROM core.supply_rules sr
@@ -111,7 +132,7 @@ export async function GET(request) {
       // motivo faltara (fila vieja) pero el producto tiene conversion_factor, se
       // deriva acá mismo a partir del peso total.
       const conversionFactor = r.conversion_factor ? Number(r.conversion_factor) : null
-      const stockQty = r.stock_qty ? Number(r.stock_qty) : null
+      const stockQty = r.stock_qty != null ? Number(r.stock_qty) : null
       const stockUnits = r.stock_units != null
         ? Number(r.stock_units)
         : (conversionFactor && stockQty != null ? stockQty / conversionFactor : null)
@@ -122,11 +143,10 @@ export async function GET(request) {
         conversion_factor: conversionFactor,
         stock_qty:         stockQty,
         stock_units:       stockUnits != null ? Math.round(stockUnits) : null,
-        min_stock:         r.min_stock ? Number(r.min_stock) : null,
-        reorder_point:     r.reorder_point ? Number(r.reorder_point) : null,
-        stock_status: stockQty !== null
-          ? (r.reorder_point && stockQty <= Number(r.reorder_point) ? 'BAJO' : 'OK')
-          : null,
+        min_stock:         r.min_stock != null ? Number(r.min_stock) : null,
+        reorder_point:     r.reorder_point != null ? Number(r.reorder_point) : null,
+        max_stock:         r.max_stock != null ? Number(r.max_stock) : null,
+        stock_status: estadoStock(stockQty, r.reorder_point, r.max_stock),
       }
     })
 

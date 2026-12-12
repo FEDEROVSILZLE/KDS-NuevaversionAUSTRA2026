@@ -135,11 +135,26 @@ export async function POST(request) {
       }
     })
 
-    // ── Detectar productos en 0 y enviar alerta ───────────────────────────
-    const productosEnCero = conteosLimpios.filter(c => Number(c.quantity) === 0)
+    // ── Detectar productos bajo su mínimo y enviar alerta ─────────────────
+    // Con mínimo cargado (operations.stock.reorder_point) → alerta si quedó en o por
+    // debajo del mínimo. Sin mínimo cargado → se mantiene la regla vieja: alerta en 0.
+    const ids = conteosLimpios.map(c => c.product_id)
+    const limites = ids.length
+      ? await prisma.$queryRaw`
+          SELECT product_id::text AS product_id, reorder_point
+            FROM operations.stock
+           WHERE sector_id = ${sectorIdInt} AND product_id = ANY(${ids}::uuid[])
+        `
+      : []
+    const minimoDe = new Map(limites.map(l => [l.product_id, l.reorder_point != null ? Number(l.reorder_point) : null]))
+
+    const productosBajos = conteosLimpios
+      .map(c => ({ ...c, minimo: minimoDe.get(c.product_id) ?? null }))
+      .filter(c => c.minimo != null ? Number(c.quantity) <= c.minimo : Number(c.quantity) === 0)
+    const productosEnCero = productosBajos.filter(c => Number(c.quantity) === 0)
 
     let alertaResultado = null
-    if (productosEnCero.length > 0) {
+    if (productosBajos.length > 0) {
       const sector = await prisma.sectors.findUnique({
         where: { id: sectorIdInt },
         select: { name: true },
@@ -147,10 +162,11 @@ export async function POST(request) {
 
       alertaResultado = await enviarAlertaStockBajo({
         sector: sector?.name || `Sector ${sector_id}`,
-        productos: productosEnCero.map(p => ({
+        productos: productosBajos.map(p => ({
           product_name: p.product_name,
           quantity: p.quantity,
           unit: p.unit,
+          minimo: p.minimo,
         })),
         usuario,
       })
@@ -160,6 +176,7 @@ export async function POST(request) {
       ok: true,
       guardados: conteosLimpios.length,
       productos_en_0: productosEnCero.length,
+      productos_bajo_minimo: productosBajos.length,
       alerta: alertaResultado,
     })
 

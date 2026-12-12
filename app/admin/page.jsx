@@ -31,6 +31,14 @@ function hoyAR() {
   }).format(new Date())
 }
 
+// BAJO si está en o por debajo del mínimo, EXCESO si llega al máximo (igual que la API)
+function estadoStock(qty, minimo, maximo) {
+  if (qty === null || qty === undefined) return null
+  if (minimo != null && qty <= Number(minimo)) return 'BAJO'
+  if (maximo != null && qty >= Number(maximo)) return 'EXCESO'
+  return 'OK'
+}
+
 // ── Constantes ────────────────────────────────────────────────────────────────
 const VALID_UNITS   = ['KG', 'LITRO', 'UNIDAD', 'GRAMO', 'ML', 'DOCENA']
 const CONDITIONS    = ['INSUMO', 'MATERIA PRIMA', 'PRODUCIDO', 'REVENTA']
@@ -663,6 +671,22 @@ function SeccionCatalogo({ pendingProductIds = new Set(), onRefreshPending }) {
 
   useEffect(() => { cargar() }, [modoAlertas]) // eslint-disable-line
 
+  async function guardarLimite(productId, campo, valor) {
+    const res  = await fetch('/api/admin/stock-limites', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sector_id: sectorId, product_id: productId, campo, valor }),
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) throw new Error(data.error || 'No se pudo guardar')
+    setProductos(prev => prev.map(p => p.id !== productId ? p : {
+      ...p,
+      reorder_point: data.reorder_point,
+      max_stock:     data.max_stock,
+      stock_status:  estadoStock(p.stock_qty, data.reorder_point, data.max_stock),
+    }))
+  }
+
   const sectorNombre = sectores.find(x => x.id === parseInt(sectorId))?.name || null
   const totalPags    = Math.ceil(productos.length / POR_PAGINA)
   const paginados    = productos.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA)
@@ -709,6 +733,12 @@ function SeccionCatalogo({ pendingProductIds = new Set(), onRefreshPending }) {
         </button>
       </div>
 
+      {(sectorId && !modoAlertas) && (
+        <p style={s.ayuda}>
+          <b>Mínimo</b>: si el stock contado queda en ese valor o menos, el producto pasa a BAJO, aparece en Alertas de stock y se avisa por mail.
+          {' '}<b>Máximo</b>: marca EXCESO. Escribí el número y apretá Enter; dejalo vacío para borrarlo. Los valores son por sector.
+        </p>
+      )}
       {error   && <div style={s.errorBox}><Warning size={16} weight="bold" style={{ verticalAlign: '-3px', marginRight: 6 }} />{error}</div>}
       {loading && <div style={s.cargando}>Cargando productos...</div>}
 
@@ -731,7 +761,8 @@ function SeccionCatalogo({ pendingProductIds = new Set(), onRefreshPending }) {
                 {modoAlertas && <th style={s.th}>Sector</th>}
                 <th style={{ ...s.th, textAlign: 'right' }}>Stock</th>
                 {!modoAlertas && <th style={{ ...s.th, textAlign: 'right' }}>Cant.</th>}
-                {(sectorId && !modoAlertas) && <th style={{ ...s.th, textAlign: 'right' }}>Reorden</th>}
+                {(sectorId || modoAlertas) && <th style={{ ...s.th, textAlign: 'right' }} title="Si el stock queda en este valor o menos, el producto pasa a BAJO">Mínimo</th>}
+                {(sectorId && !modoAlertas) && <th style={{ ...s.th, textAlign: 'right' }} title="Si el stock llega a este valor, el producto pasa a EXCESO">Máximo</th>}
                 <th style={{ ...s.th, textAlign: 'center' }}>Estado</th>
                 {(sectorId || modoAlertas) && <th style={s.th}>Último mov.</th>}
                 <th style={{ ...s.th, textAlign: 'center' }}>Tango</th>
@@ -778,10 +809,16 @@ function SeccionCatalogo({ pendingProductIds = new Set(), onRefreshPending }) {
                         {p.stock_units !== null && !p.conversion_factor ? ' *' : ''}
                       </td>
                     )}
-                    {(sectorId && !modoAlertas) && (
-                      <td style={{ ...s.td, textAlign: 'right', color: 'var(--ink-muted)', fontSize: 12 }}>
-                        {p.reorder_point !== null ? p.reorder_point : '—'}
+                    {(sectorId && !modoAlertas) && (<>
+                      <td style={{ ...s.td, textAlign: 'right' }}>
+                        <CeldaLimite valor={p.reorder_point} etiqueta={`Mínimo de ${p.nombre}`} onGuardar={v => guardarLimite(p.id, 'reorder_point', v)} />
                       </td>
+                      <td style={{ ...s.td, textAlign: 'right' }}>
+                        <CeldaLimite valor={p.max_stock} etiqueta={`Máximo de ${p.nombre}`} onGuardar={v => guardarLimite(p.id, 'max_stock', v)} />
+                      </td>
+                    </>)}
+                    {modoAlertas && (
+                      <td style={{ ...s.td, ...s.num, textAlign: 'right' }}>{p.reorder_point ?? ''}</td>
                     )}
                     <td style={{ ...s.td, textAlign: 'center' }}>
                       {p.stock_status
@@ -813,6 +850,54 @@ function SeccionCatalogo({ pendingProductIds = new Set(), onRefreshPending }) {
         )}
       </>)}
     </div>
+  )
+}
+
+// Input chico para editar un límite de stock en la tabla. Guarda al salir o con Enter,
+// Escape descarta. Verde = guardado, rojo = error (el motivo queda en el tooltip).
+function CeldaLimite({ valor, etiqueta, onGuardar }) {
+  const [texto, setTexto]   = useState(valor ?? '')
+  const [estado, setEstado] = useState('idle') // idle | guardando | ok | error
+  const [msg, setMsg]       = useState('')
+  const cancelar = useRef(false)
+
+  useEffect(() => { setTexto(valor ?? '') }, [valor])
+
+  async function guardar() {
+    if (cancelar.current) { cancelar.current = false; setTexto(valor ?? ''); return }
+    const limpio = String(texto).trim().replace(',', '.')
+    const actual = valor == null ? '' : String(valor)
+    if (limpio === actual) return
+    setEstado('guardando'); setMsg('')
+    try {
+      await onGuardar(limpio === '' ? null : limpio)
+      setEstado('ok'); setTimeout(() => setEstado('idle'), 1200)
+    } catch (e) {
+      setEstado('error'); setMsg(e.message)
+    }
+  }
+
+  return (
+    <input
+      type="text"
+      inputMode="decimal"
+      value={texto}
+      placeholder="·"
+      aria-label={etiqueta}
+      title={estado === 'error' ? msg : 'Enter para guardar · vacío para borrar · Esc para cancelar'}
+      disabled={estado === 'guardando'}
+      onChange={e => { setTexto(e.target.value); if (estado === 'error') setEstado('idle') }}
+      onBlur={guardar}
+      onKeyDown={e => {
+        if (e.key === 'Enter')  e.currentTarget.blur()
+        if (e.key === 'Escape') { cancelar.current = true; e.currentTarget.blur() }
+      }}
+      style={{
+        ...s.inputLimite,
+        borderColor: estado === 'error' ? 'var(--danger)' : estado === 'ok' ? 'var(--ok)' : 'var(--line)',
+        background:  estado === 'error' ? 'var(--danger-bg)' : estado === 'ok' ? 'var(--ok-bg)' : 'var(--surface)',
+      }}
+    />
   )
 }
 
@@ -1216,6 +1301,9 @@ function SeccionDashboard() {
 
       {error   && <div style={s.errorBox}><Warning size={16} weight="bold" style={{ verticalAlign: '-3px', marginRight: 6 }} />{error}</div>}
       {loading && !data && <div style={s.cargando}>Cargando dashboard...</div>}
+      {data?.errores?.length > 0 && (
+        <div style={s.errorBox}><Warning size={16} weight="bold" style={{ verticalAlign: '-3px', marginRight: 6 }} />Algunos bloques no cargaron: {data.errores.join(' · ')}</div>
+      )}
 
       {data && (<>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))', gap: 10 }}>
@@ -1388,6 +1476,8 @@ const s = {
   td:            { color: 'var(--ink)', padding: '8px 12px', borderBottom: '1px solid var(--line-soft)', verticalAlign: 'middle' },
 
   num:           { fontFamily: 'var(--font-num)' },
+  inputLimite:   { fontFamily: 'var(--font-num)', fontSize: 14, fontWeight: 600, textAlign: 'right', width: 84, height: 32, boxSizing: 'border-box', padding: '0 8px', border: '1px solid var(--line)', borderRadius: 'var(--radius)', color: 'var(--ink)', outline: 'none' },
+  ayuda:         { color: 'var(--ink-2)', fontSize: 13, margin: 0, lineHeight: 1.5 },
 
   // Badges / chips
   chip:          { display: 'inline-block', color: 'var(--ink-muted)', fontSize: 12, fontWeight: 500, marginLeft: 4, verticalAlign: 'baseline' },
