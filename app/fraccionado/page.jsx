@@ -27,6 +27,67 @@ function sigla(nombre) {
 }
 
 // ─── Modal de fraccionamiento ─────────────────────────────────────────────────
+// ── Etiquetas físicas del bulk ───────────────────────────────────────────────
+// Color del día en que Cocina produjo el bulk (el mismo código de colores que las
+// etiquetas de las bandejas). Índice 0 = lunes … 6 = domingo.
+const COLORES_DIA = [
+  { nombre: 'Lunes',     corto: 'LUN', fondo: '#FFFFFF', texto: '#1C1C1A' },
+  { nombre: 'Martes',    corto: 'MAR', fondo: '#F2C230', texto: '#1C1C1A' },
+  { nombre: 'Miércoles', corto: 'MIÉ', fondo: '#2E8B47', texto: '#FFFFFF' },
+  { nombre: 'Jueves',    corto: 'JUE', fondo: '#E8772E', texto: '#1C1C1A' },
+  { nombre: 'Viernes',   corto: 'VIE', fondo: '#F4A6C6', texto: '#1C1C1A' },
+  { nombre: 'Sábado',    corto: 'SÁB', fondo: '#2D63C8', texto: '#FFFFFF' },
+  { nombre: 'Domingo',   corto: 'DOM', fondo: '#C62828', texto: '#FFFFFF' },
+]
+
+function fechaCorta(str) {
+  if (!str) return ''
+  const d = new Date(str)
+  return `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}`
+}
+
+// Cuadrado con el color del día de producción, como la etiqueta pegada en la bandeja
+function EtiquetaDia({ lote, chica = false }) {
+  const c = COLORES_DIA[lote.dia_semana] || COLORES_DIA[0]
+  const lado = chica ? 40 : 60
+  return (
+    <div
+      role="img"
+      aria-label={`Producido el ${c.nombre.toLowerCase()} ${fechaCorta(lote.produced_at)}`}
+      title={`Producido el ${c.nombre.toLowerCase()} ${fechaCorta(lote.produced_at)}`}
+      style={{
+        width: lado, height: lado, flexShrink: 0, boxSizing: 'border-box',
+        background: c.fondo, color: c.texto, border: '2px solid var(--ink)', borderRadius: '2px',
+        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', lineHeight: 1.05,
+      }}
+    >
+      <span style={{ fontFamily: 'var(--font-cond)', fontWeight: 700, fontSize: chica ? '14px' : '19px' }}>{c.corto}</span>
+      {!chica && <span style={{ fontFamily: 'var(--font-num)', fontSize: '12px', fontWeight: 600 }}>{fechaCorta(lote.produced_at)}</span>}
+    </div>
+  )
+}
+
+// Cuadrado rojo con el número de bandeja (la etiqueta roja que marca cada bandeja)
+function EtiquetaBandeja({ numero, chica = false }) {
+  if (numero == null) return null
+  const lado = chica ? 40 : 60
+  return (
+    <div
+      role="img"
+      aria-label={`Bandeja ${numero}`}
+      title={`Bandeja ${numero}`}
+      style={{
+        width: lado, height: lado, flexShrink: 0, boxSizing: 'border-box',
+        background: '#C62828', color: '#FFFFFF', border: '2px solid var(--ink)', borderRadius: '2px',
+        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', lineHeight: 1.05,
+      }}
+    >
+      {!chica && <span style={{ fontSize: '11px', fontWeight: 600, letterSpacing: '.04em' }}>BANDEJA</span>}
+      <span style={{ fontFamily: 'var(--font-num)', fontWeight: 700, fontSize: chica ? '17px' : '22px' }}>{numero}</span>
+    </div>
+  )
+}
+
 function ModalFraccionar({ lote, onConfirmar, onCerrar }) {
   const [kg, setKg] = useState(lote.quantity_kg)
   const porciones = lote.fraction_weight_kg
@@ -39,7 +100,11 @@ function ModalFraccionar({ lote, onConfirmar, onCerrar }) {
     <div style={m.overlay} onClick={onCerrar}>
       <div style={m.modal} onClick={e => e.stopPropagation()}>
         <div style={m.header}>
-          <div>
+          <div style={{ display: 'flex', gap: '6px', marginRight: '12px' }}>
+            <EtiquetaDia lote={lote} chica />
+            <EtiquetaBandeja numero={lote.tray_number} chica />
+          </div>
+          <div style={{ flex: 1, minWidth: 0 }}>
             <h3 style={m.titulo}>{lote.product_name}</h3>
             <p style={m.subtitulo}>
               Disponible: {lote.quantity_kg} {lote.unit} ·
@@ -532,12 +597,16 @@ export default function FraccionadoPage() {
                   borderColor: lote.dias_restantes <= 1 ? 'var(--danger)' :
                                lote.dias_restantes <= 2 ? 'var(--warn)' : 'var(--line)',
                 }}>
+                  <div style={{ display: 'flex', gap: '8px', flexShrink: 0 }}>
+                    <EtiquetaDia lote={lote} />
+                    <EtiquetaBandeja numero={lote.tray_number} />
+                  </div>
                   <div style={s.loteInfo}>
                     <div style={s.loteNombre}>{lote.product_name}</div>
                     <div style={s.loteDatos}>
-                      <span style={{ color: 'var(--info)', fontWeight: '700' }}>{lote.quantity_kg} {lote.unit}</span>
+                      <span style={{ fontFamily: 'var(--font-num)', fontWeight: '700' }}>{lote.quantity_kg} {lote.unit}</span>
                       <span style={{ color: 'var(--ink-muted)' }}>·</span>
-                      <span>Porción: {lote.fraction_weight_kg ?? '—'} {lote.unit}</span>
+                      <span>Porción: {lote.fraction_weight_kg != null ? `${lote.fraction_weight_kg} ${lote.unit}` : 'sin definir'}</span>
                       <span style={{ color: 'var(--ink-muted)' }}>·</span>
                       <span>{lote.porciones_posibles ?? '—'} porciones posibles</span>
                       <span style={{ color: 'var(--ink-muted)' }}>·</span>

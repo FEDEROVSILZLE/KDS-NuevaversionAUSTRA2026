@@ -44,6 +44,10 @@ export async function GET() {
         unit:               lot.unit,
         quantity_kg:        Number(lot.quantity_kg),
         produced_at:        lot.produced_at,
+        // produced_at es DATE: el día de la semana se toma en UTC para no correrlo de día.
+        // 0 = lunes … 6 = domingo (para el color de la etiqueta del día)
+        dia_semana:         (new Date(lot.produced_at).getUTCDay() + 6) % 7,
+        tray_number:        lot.tray_number ?? null,
         expires_at:         lot.expires_at,
         fraction_weight_kg: lot.products.fraction_weight_kg
           ? Number(lot.products.fraction_weight_kg) : null,
