@@ -7,6 +7,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/app/api/auth/[...nextauth]/route'
 import { canAccess } from '@/lib/access'
 import { prisma } from '@/lib/prisma'
+import { esRellenoEmpanada } from '@/lib/rellenos'
 
 export async function GET() {
   const session = await getServerSession(authOptions)
@@ -15,12 +16,18 @@ export async function GET() {
   }
 
   try {
-    const sector = await prisma.sectors.findUnique({ where: { code: 'FRACCIONADO' } })
+    // El trigger generate_lots_after_production_confirm crea el bulk en el sector que lo
+    // produjo (COCINA), y los restos de un fraccionamiento heredan ese sector. Se leen los
+    // lotes de COCINA y de FRACCIONADO (por si en algún momento se mueven allá).
+    const sectores = await prisma.sectors.findMany({
+      where: { code: { in: ['COCINA', 'FRACCIONADO'] } },
+      select: { id: true },
+    })
 
-    // Lotes bulk pendientes de fraccionar en el sector Fraccionado
-    const lotes = await prisma.stock_lots.findMany({
+    // Lotes bulk pendientes de fraccionar
+    const todos = await prisma.stock_lots.findMany({
       where: {
-        sector_id:        sector.id,
+        sector_id:        { in: sectores.map(x => x.id) },
         is_bulk_remainder: true,
         is_consumed:       false,
         expires_at:        { gte: new Date() },
@@ -28,13 +35,16 @@ export async function GET() {
       include: {
         products: {
           select: {
-            id: true, official_name: true, base_unit: true,
+            id: true, official_name: true, base_unit: true, sub_condition: true,
             fraction_weight_kg: true,
           },
         },
       },
-      orderBy: { expires_at: 'asc' }, // primero los que vencen antes
+      orderBy: [{ expires_at: 'asc' }, { produced_at: 'asc' }], // primero los que vencen antes
     })
+
+    // Los rellenos de empanada son para Armado, no se fraccionan
+    const lotes = todos.filter(l => !esRellenoEmpanada(l.products.official_name, l.products.sub_condition))
 
     return NextResponse.json(
       lotes.map(lot => ({

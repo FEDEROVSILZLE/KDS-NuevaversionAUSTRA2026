@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/app/api/auth/[...nextauth]/route'
 import { canAccess } from '@/lib/access'
 import { prisma } from '@/lib/prisma'
+import { esRellenoEmpanada } from '@/lib/rellenos'
 
 export async function GET() {
   const session = await getServerSession(authOptions)
@@ -50,9 +51,7 @@ export async function GET() {
     // Separar en emp (rellenos de empanada) y fracc (el resto de las recetas: salsas, tucos, etc.)
     // Los rellenos se reconocen por el nombre ("RELL. EMPANADA ...", "RELLENO EMPANADA ...") o por
     // la sub-categoría "relleno" / "relleno empanada", que se puede asignar desde Admin → Catálogo.
-    const EMP_SUBCONDITIONS = ['relleno', 'relleno empanada', 'rellenos', 'horno', 'freir', 'semillas', 'hojaldre', 'copetin']
-    const esRelleno = (nombre, subCond) =>
-      EMP_SUBCONDITIONS.includes(subCond) || /^RELL(\.|ENO)?\s*(DE\s+)?EMP/i.test((nombre || '').trim())
+    const esRelleno = esRellenoEmpanada   // regla compartida en lib/rellenos.js
 
     const emp  = []
     const fracc = []
