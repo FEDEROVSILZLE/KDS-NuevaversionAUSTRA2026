@@ -107,9 +107,7 @@ function ModalFraccionar({ lote, onConfirmar, onCerrar }) {
           <div style={{ flex: 1, minWidth: 0 }}>
             <h3 style={m.titulo}>{lote.product_name}</h3>
             <p style={m.subtitulo}>
-              Disponible: {lote.quantity_kg} {lote.unit} ·
-              Porción: {lote.fraction_weight_kg} {lote.unit} ·
-              Vence: {fechaLegible(lote.expires_at)}
+              Disponible: {lote.quantity_kg} {lote.unit} · Vence: {fechaLegible(lote.expires_at)}
             </p>
           </div>
           <button style={m.btnClose} aria-label="Cerrar" onClick={onCerrar}><X size={20} weight="bold" /></button>
@@ -136,11 +134,17 @@ function ModalFraccionar({ lote, onConfirmar, onCerrar }) {
             </button>
           </div>
 
+          {lote.destino && lote.fraction_weight_kg && (
+            <p style={{ margin: '0 0 12px', fontSize: '16px', color: 'var(--ink)' }}>
+              Se convierte en <b>{lote.destino.nombre}</b>, de {lote.fraction_weight_kg} {lote.unit} cada uno.
+            </p>
+          )}
+
           {/* Resultado calculado */}
-          {lote.fraction_weight_kg && (
+          {lote.destino && lote.fraction_weight_kg && (
             <div style={m.resumen}>
               <div style={m.resumenItem}>
-                <span style={m.resumenLabel}>Porciones</span>
+                <span style={m.resumenLabel}>Unidades</span>
                 <span style={{ ...m.resumenValor, color: 'var(--ok)' }}>{porciones}</span>
               </div>
               <div style={m.resumenItem}>
@@ -156,9 +160,10 @@ function ModalFraccionar({ lote, onConfirmar, onCerrar }) {
             </div>
           )}
 
-          {!lote.fraction_weight_kg && (
-            <p style={{ color: 'var(--danger)', fontSize: '13px', marginBottom: '1rem' }}>
-              Este producto no tiene peso de porción definido. Configuralo en la DB antes de fraccionar.
+          {(!lote.destino || !lote.fraction_weight_kg) && (
+            <p style={{ color: 'var(--danger)', fontSize: '15px', margin: '0 0 1rem' }}>
+              Falta definir {!lote.destino ? 'en qué producto se fracciona' : 'los kg por unidad'} de {lote.product_name}.
+              Se carga en Admin → Catálogo y stock (columnas "Se fracciona en" y "Kg por unidad").
             </p>
           )}
         </div>
@@ -171,10 +176,10 @@ function ModalFraccionar({ lote, onConfirmar, onCerrar }) {
               opacity: (!porciones || porciones === 0) ? 0.5 : 1,
               cursor:  (!porciones || porciones === 0) ? 'not-allowed' : 'pointer',
             }}
-            disabled={!porciones || porciones === 0}
+            disabled={!lote.destino || !porciones || porciones === 0}
             onClick={() => onConfirmar(lote.id, Number(kg))}
           >
-            Fraccionar → {porciones} porciones
+            Fraccionar → {porciones || 0} {lote.destino ? lote.destino.nombre : 'unidades'}
           </button>
         </div>
       </div>
@@ -334,13 +339,13 @@ export default function FraccionadoPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ lot_id, kg_a_fraccionar }),
       })
-      if (!res.ok) throw new Error()
-      const data = await res.json()
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.error || 'Error al fraccionar')
       setFraccionando(null)
-      mostrarToast(`✓ ${data.porciones} porciones generadas${data.kg_resto > 0.001 ? ` · Resto: ${data.kg_resto.toFixed(3)} kg` : ''}`)
+      mostrarToast(`${data.porciones} × ${data.destino} a Depósito${data.kg_resto > 0.001 ? ` · Resto bulk: ${data.kg_resto.toFixed(3)} kg` : ''}`)
       cargarBulk()
-    } catch {
-      mostrarToast('Error al fraccionar', 'err')
+    } catch (e) {
+      mostrarToast(e.message || 'Error al fraccionar', 'err')
     }
   }
 
@@ -606,9 +611,9 @@ export default function FraccionadoPage() {
                     <div style={s.loteDatos}>
                       <span style={{ fontFamily: 'var(--font-num)', fontWeight: '700' }}>{lote.quantity_kg} {lote.unit}</span>
                       <span style={{ color: 'var(--ink-muted)' }}>·</span>
-                      <span>Porción: {lote.fraction_weight_kg != null ? `${lote.fraction_weight_kg} ${lote.unit}` : 'sin definir'}</span>
-                      <span style={{ color: 'var(--ink-muted)' }}>·</span>
-                      <span>{lote.porciones_posibles ?? '—'} porciones posibles</span>
+                      {lote.destino && lote.fraction_weight_kg
+                        ? <span>→ {lote.porciones_posibles} × {lote.destino.nombre}</span>
+                        : <span style={{ color: 'var(--danger)', fontWeight: 600 }}>Falta definir en qué se fracciona</span>}
                       <span style={{ color: 'var(--ink-muted)' }}>·</span>
                       <span style={{
                         color: lote.dias_restantes <= 1 ? 'var(--danger)' :

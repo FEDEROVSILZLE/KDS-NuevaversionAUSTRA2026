@@ -698,6 +698,17 @@ function SeccionCatalogo({ pendingProductIds = new Set(), onRefreshPending }) {
     setProductos(prev => prev.map(p => p.id !== productId ? p : { ...p, porcion_kg: data.porcion_kg }))
   }
 
+  async function guardarDestino(productId, target) {
+    const res  = await fetch('/api/admin/productos/destino', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ product_id: productId, target_id: target?.id || null }),
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) throw new Error(data.error || 'No se pudo guardar')
+    setProductos(prev => prev.map(p => p.id !== productId ? p : { ...p, destino_id: data.destino_id, destino_nombre: data.destino_nombre }))
+  }
+
   const sectorNombre = sectores.find(x => x.id === parseInt(sectorId))?.name || null
   const totalPags    = Math.ceil(productos.length / POR_PAGINA)
   const paginados    = productos.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA)
@@ -748,7 +759,7 @@ function SeccionCatalogo({ pendingProductIds = new Set(), onRefreshPending }) {
         <p style={s.ayuda}>
           <b>Mínimo</b>: si el stock contado queda en ese valor o menos, el producto pasa a BAJO, aparece en Alertas de stock y se avisa por mail.
           {' '}<b>Máximo</b>: marca EXCESO. Escribí el número y apretá Enter; dejalo vacío para borrarlo. Mínimo y máximo son por sector.
-          {' '}<b>Porción</b>: peso de cada porción al fraccionar el bulk (en la unidad del producto); es del producto, vale para todos los sectores.
+          {' '}<b>Se fracciona en</b> y <b>Kg por unidad</b>: en qué producto se convierte al fraccionarlo y cuántos kg lleva cada unidad (ej. 4 QUESOS → FRACC. SALSA 4 QUESOS 2KG, 2). Son del producto, valen para todos los sectores.
         </p>
       )}
       {error   && <div style={s.errorBox}><Warning size={16} weight="bold" style={{ verticalAlign: '-3px', marginRight: 6 }} />{error}</div>}
@@ -779,7 +790,8 @@ function SeccionCatalogo({ pendingProductIds = new Set(), onRefreshPending }) {
                 {(sectorId || modoAlertas) && <th style={s.th}>Último mov.</th>}
                 <th style={{ ...s.th, textAlign: 'center' }}>Tango</th>
                 <th style={{ ...s.th, textAlign: 'center' }}>Conv.</th>
-                {!modoAlertas && <th style={{ ...s.th, textAlign: 'right' }} title="Peso de una porción al fraccionar el bulk (lo usa Fraccionado)">Porción</th>}
+                {!modoAlertas && <th style={s.th} title="Producto en el que se fracciona (ej. 4 QUESOS → FRACC. SALSA 4 QUESOS 2KG)">Se fracciona en</th>}
+                {!modoAlertas && <th style={{ ...s.th, textAlign: 'right' }} title="Kg de este producto que lleva cada unidad del producto fraccionado">Kg por unidad</th>}
               </tr>
             </thead>
             <tbody>
@@ -848,13 +860,27 @@ function SeccionCatalogo({ pendingProductIds = new Set(), onRefreshPending }) {
                     <td style={{ ...s.td, textAlign: 'center', color: 'var(--ink-muted)', fontSize: 11 }}>
                       {p.conversion_factor ? `${p.conversion_factor} kg` : ''}
                     </td>
-                    {!modoAlertas && (
-                      <td style={{ ...s.td, textAlign: 'right' }}>
-                        {(p.cocina || p.fracionable || p.porcion_kg != null)
-                          ? <CeldaLimite valor={p.porcion_kg} etiqueta={`Porción de ${p.nombre}`} onGuardar={v => guardarPorcion(p.id, v)} />
-                          : null}
-                      </td>
-                    )}
+                    {!modoAlertas && (() => {
+                      const fraccionable = p.cocina || p.fracionable || p.porcion_kg != null || p.destino_id
+                      return (<>
+                        <td style={{ ...s.td, minWidth: 220 }}>
+                          {fraccionable
+                            ? <SelectorDestino
+                                valorId={p.destino_id}
+                                valorNombre={p.destino_nombre}
+                                excluirId={p.id}
+                                etiqueta={`En qué se fracciona ${p.nombre}`}
+                                onGuardar={t => guardarDestino(p.id, t)}
+                              />
+                            : null}
+                        </td>
+                        <td style={{ ...s.td, textAlign: 'right' }}>
+                          {fraccionable
+                            ? <CeldaLimite valor={p.porcion_kg} etiqueta={`Kg por unidad de ${p.nombre}`} onGuardar={v => guardarPorcion(p.id, v)} />
+                            : null}
+                        </td>
+                      </>)
+                    })()}
                   </tr>
                 )
               })}
@@ -918,6 +944,93 @@ function CeldaLimite({ valor, etiqueta, onGuardar }) {
         background:  estado === 'error' ? 'var(--danger-bg)' : estado === 'ok' ? 'var(--ok-bg)' : 'var(--surface)',
       }}
     />
+  )
+}
+
+// Selector de producto con búsqueda, para "Se fracciona en". Guarda al elegir.
+function SelectorDestino({ valorId, valorNombre, excluirId, etiqueta, onGuardar }) {
+  const [abierto, setAbierto]     = useState(false)
+  const [texto, setTexto]         = useState('')
+  const [resultados, setResultados] = useState([])
+  const [estado, setEstado]       = useState('idle') // idle | buscando | guardando | ok | error
+  const [msg, setMsg]             = useState('')
+  const caja = useRef(null)
+
+  useEffect(() => {
+    if (!abierto) return
+    function fuera(e) { if (caja.current && !caja.current.contains(e.target)) setAbierto(false) }
+    document.addEventListener('mousedown', fuera)
+    return () => document.removeEventListener('mousedown', fuera)
+  }, [abierto])
+
+  useEffect(() => {
+    if (!abierto || texto.trim().length < 2) { setResultados([]); return }
+    const t = setTimeout(async () => {
+      setEstado('buscando')
+      try {
+        const res = await fetch(`/api/admin/articulos?buscar=${encodeURIComponent(texto.trim())}`)
+        const data = await res.json()
+        setResultados((Array.isArray(data) ? data : []).filter(r => r.id !== excluirId && r.is_active !== false).slice(0, 8))
+      } catch { setResultados([]) }
+      setEstado('idle')
+    }, 250)
+    return () => clearTimeout(t)
+  }, [texto, abierto, excluirId])
+
+  async function elegir(prod) {
+    setAbierto(false); setEstado('guardando'); setMsg('')
+    try {
+      await onGuardar(prod)
+      setEstado('ok'); setTimeout(() => setEstado('idle'), 1200)
+    } catch (e) { setEstado('error'); setMsg(e.message) }
+  }
+
+  const borde = estado === 'error' ? 'var(--danger)' : estado === 'ok' ? 'var(--ok)' : 'var(--line)'
+  const fondo = estado === 'error' ? 'var(--danger-bg)' : estado === 'ok' ? 'var(--ok-bg)' : 'var(--surface)'
+
+  return (
+    <div ref={caja} style={{ position: 'relative' }}>
+      {!abierto ? (
+        <button
+          type="button"
+          aria-label={etiqueta}
+          title={estado === 'error' ? msg : 'Elegir el producto en el que se fracciona'}
+          disabled={estado === 'guardando'}
+          onClick={() => { setTexto(''); setAbierto(true) }}
+          style={{ ...s.selectorDestino, borderColor: borde, background: fondo, color: valorNombre ? 'var(--ink)' : 'var(--ink-muted)' }}
+        >
+          {estado === 'guardando' ? 'Guardando…' : (valorNombre || 'Elegir…')}
+        </button>
+      ) : (
+        <>
+          <input
+            autoFocus
+            value={texto}
+            placeholder="Buscar producto…"
+            aria-label={etiqueta}
+            onChange={e => setTexto(e.target.value)}
+            onKeyDown={e => { if (e.key === 'Escape') setAbierto(false) }}
+            style={{ ...s.selectorDestino, borderColor: 'var(--ink)', cursor: 'text' }}
+          />
+          <div style={s.selectorLista} role="listbox">
+            {valorId && (
+              <button type="button" style={{ ...s.selectorItem, color: 'var(--danger)' }} onClick={() => elegir(null)}>
+                Quitar ({valorNombre})
+              </button>
+            )}
+            {texto.trim().length < 2 && <div style={s.selectorAyuda}>Escribí al menos 2 letras</div>}
+            {estado === 'buscando' && <div style={s.selectorAyuda}>Buscando…</div>}
+            {texto.trim().length >= 2 && estado !== 'buscando' && resultados.length === 0 && <div style={s.selectorAyuda}>Sin resultados</div>}
+            {resultados.map(r => (
+              <button key={r.id} type="button" role="option" aria-selected={r.id === valorId} style={s.selectorItem} onClick={() => elegir(r)}>
+                <span>{r.official_name}</span>
+                <span style={{ color: 'var(--ink-muted)', fontSize: 12 }}>{r.base_unit}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
   )
 }
 
@@ -1497,6 +1610,10 @@ const s = {
 
   num:           { fontFamily: 'var(--font-num)' },
   inputLimite:   { fontFamily: 'var(--font-num)', fontSize: 14, fontWeight: 600, textAlign: 'right', width: 84, height: 32, boxSizing: 'border-box', padding: '0 8px', border: '1px solid var(--line)', borderRadius: 'var(--radius)', color: 'var(--ink)', outline: 'none' },
+  selectorDestino: { width: '100%', minHeight: 32, boxSizing: 'border-box', textAlign: 'left', fontSize: 14, padding: '0 8px', border: '1px solid var(--line)', borderRadius: 'var(--radius)', background: 'var(--surface)', cursor: 'pointer', outline: 'none', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' },
+  selectorLista:   { marginTop: 4, minWidth: 260, maxHeight: 280, overflowY: 'auto', zIndex: 300, background: 'var(--surface)', border: '1px solid var(--ink)', borderRadius: 'var(--radius)', boxShadow: '0 6px 18px rgba(28,28,26,.18)', display: 'flex', flexDirection: 'column' },
+  selectorItem:    { display: 'flex', justifyContent: 'space-between', gap: 12, background: 'none', border: 'none', borderBottom: '1px solid var(--line-soft)', textAlign: 'left', fontSize: 14, color: 'var(--ink)', padding: '10px 12px', cursor: 'pointer' },
+  selectorAyuda:   { fontSize: 13, color: 'var(--ink-muted)', padding: '10px 12px' },
   ayuda:         { color: 'var(--ink-2)', fontSize: 13, margin: 0, lineHeight: 1.5 },
 
   // Badges / chips

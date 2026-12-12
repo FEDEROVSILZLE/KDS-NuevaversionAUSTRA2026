@@ -98,6 +98,8 @@ export async function GET(request) {
         p.codigo_tango,
         p.conversion_factor,
         p.fraction_weight_kg       AS porcion_kg,
+        p.fraction_target_product_id AS destino_id,
+        (SELECT t.official_name FROM core.products t WHERE t.id = p.fraction_target_product_id) AS destino_nombre,
         p.is_for_branches          AS para_sucursal,
         p.is_produced_in_kitchen   AS cocina,
         p.is_produced_in_fabrica   AS fabrica,

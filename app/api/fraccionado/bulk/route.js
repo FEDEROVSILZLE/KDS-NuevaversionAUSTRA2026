@@ -36,7 +36,7 @@ export async function GET() {
         products: {
           select: {
             id: true, official_name: true, base_unit: true, sub_condition: true,
-            fraction_weight_kg: true,
+            fraction_weight_kg: true, fraction_target_product_id: true,
           },
         },
       },
@@ -45,6 +45,13 @@ export async function GET() {
 
     // Los rellenos de empanada son para Armado, no se fraccionan
     const lotes = todos.filter(l => !esRellenoEmpanada(l.products.official_name, l.products.sub_condition))
+
+    // Producto en el que se fracciona cada bulk (ej. 4 QUESOS → FRACC. SALSA 4 QUESOS 2KG)
+    const idsDestino = [...new Set(lotes.map(l => l.products.fraction_target_product_id).filter(Boolean))]
+    const destinos = idsDestino.length
+      ? await prisma.products.findMany({ where: { id: { in: idsDestino } }, select: { id: true, official_name: true, base_unit: true } })
+      : []
+    const destinoDe = new Map(destinos.map(d => [d.id, d]))
 
     return NextResponse.json(
       lotes.map(lot => ({
@@ -61,6 +68,10 @@ export async function GET() {
         expires_at:         lot.expires_at,
         fraction_weight_kg: lot.products.fraction_weight_kg
           ? Number(lot.products.fraction_weight_kg) : null,
+        destino: (() => {
+          const d = destinoDe.get(lot.products.fraction_target_product_id)
+          return d ? { id: d.id, nombre: d.official_name, unidad: d.base_unit } : null
+        })(),
         porciones_posibles: lot.products.fraction_weight_kg
           ? Math.floor(Number(lot.quantity_kg) / Number(lot.products.fraction_weight_kg))
           : null,
@@ -96,9 +107,20 @@ export async function POST(request) {
 
     if (!lot) return NextResponse.json({ error: 'Lote no encontrado' }, { status: 404 })
     if (lot.is_consumed) return NextResponse.json({ error: 'Lote ya consumido' }, { status: 400 })
-    if (!lot.products.fraction_weight_kg) {
-      return NextResponse.json({ error: 'Producto sin peso de porción definido' }, { status: 400 })
+    if (!lot.products.fraction_target_product_id) {
+      return NextResponse.json({ error: `Falta definir en qué se fracciona ${lot.products.official_name} (Admin → Catálogo)` }, { status: 400 })
     }
+    if (!lot.products.fraction_weight_kg) {
+      return NextResponse.json({ error: `Falta definir los kg por unidad de ${lot.products.official_name} (Admin → Catálogo)` }, { status: 400 })
+    }
+    const destino = await prisma.products.findUnique({
+      where: { id: lot.products.fraction_target_product_id },
+      select: { id: true, official_name: true, base_unit: true },
+    })
+    if (!destino) return NextResponse.json({ error: 'El producto destino ya no existe' }, { status: 400 })
+    // Las unidades fraccionadas van a la cámara de Depósito (paso 19)
+    const deposito = await prisma.sectors.findUnique({ where: { code: 'DEPOSITO' }, select: { id: true } })
+    if (!deposito) return NextResponse.json({ error: 'Sector DEPOSITO no configurado' }, { status: 500 })
 
     const kgDisponible    = Number(lot.quantity_kg)
     const fraccionPeso    = Number(lot.products.fraction_weight_kg)
@@ -115,19 +137,21 @@ export async function POST(request) {
         data: { is_consumed: true, consumed_at: new Date() },
       })
 
-      // Crear porciones fraccionadas (heredan fecha original)
+      // Crear las unidades del producto fraccionado (heredan fecha y vencimiento del bulk,
+      // así conservan el color del día). Una fila por unidad, en Depósito.
       if (porciones > 0) {
         await tx.stock_lots.createMany({
           data: Array.from({ length: porciones }, () => ({
-            sector_id:         lot.sector_id,
-            product_id:        lot.product_id,
+            sector_id:         deposito.id,
+            product_id:        destino.id,
             origin_order_id:   lot.origin_order_id,
             quantity_kg:       fraccionPeso,
-            unit:              lot.unit,
+            unit:              destino.base_unit,
             produced_at:       lot.produced_at,
             expires_at:        lot.expires_at,
             is_bulk_remainder: false,
             created_by:        session.user.name || 'FRACCIONADO',
+            notes:             `Fraccionado de ${lot.products.official_name} (lote ${lot.id})`,
           })),
         })
       }
@@ -154,6 +178,7 @@ export async function POST(request) {
     return NextResponse.json({
       ok:        true,
       porciones,
+      destino:   destino.official_name,
       kg_usado:  kgUsado,
       kg_resto:  kgResto,
       fue_total: esFraccionTotal,
