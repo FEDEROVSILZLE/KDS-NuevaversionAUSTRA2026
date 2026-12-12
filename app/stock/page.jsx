@@ -36,6 +36,11 @@ function usaConversor(p) {
   return p.condition !== 'REVENTA' && p.base_unit !== 'UNIDAD'
 }
 
+// Fecha (AAAA-MM-DD) y hora de Buenos Aires para mostrar el conteo anterior
+const diaAR  = d => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Argentina/Buenos_Aires', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(d))
+const horaAR = d => new Intl.DateTimeFormat('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', hour: '2-digit', minute: '2-digit' }).format(new Date(d))
+const fechaCortaAR = d => new Intl.DateTimeFormat('es-AR', { timeZone: 'America/Argentina/Buenos_Aires', day: '2-digit', month: '2-digit' }).format(new Date(d))
+
 // ── Borrador del conteo en la tablet (sobrevive a cortes de WiFi y recargas) ──
 const BORRADOR_HORAS = 24
 function claveBorrador(sectorId) { return `conteo_borrador_${sectorId}` }
@@ -172,15 +177,12 @@ export default function StockPage() {
       const data = await res.json()
       setProductos(data)
       const conv = cargarConversor(data)
-      // Pre-cargar con el último conteo si existe — salvo que el conversor esté
-      // activo para ese producto, en cuyo caso el campo es "cantidad de artículos"
-      // y precargar el último total en KG rompería el cálculo (KG_viejo × peso).
+      // Los campos arrancan VACÍOS: solo cuenta lo que se tipea en este conteo.
+      // (Antes se precargaba el último conteo y, al confirmar, esos valores viejos
+      // viajaban como conteo nuevo y podían pisar stock que había cambiado.)
+      // El conteo anterior se muestra al lado como referencia y se puede copiar.
       const initCant = {}
-      data.forEach(p => {
-        initCant[p.product_id] = conv[p.product_id]?.activo
-          ? ''
-          : (p.ultimo_conteo !== null ? p.ultimo_conteo : '')
-      })
+      data.forEach(p => { initCant[p.product_id] = '' })
       // Borrador guardado en la tablet (conteo que no llegó al servidor)
       const borrador = leerBorrador(sector.id)
       let recuperados = 0
@@ -489,6 +491,8 @@ export default function StockPage() {
                   const kgEquivalente = tieneValor ? calcularKG(prod, cant) : undefined
                   const cambioDesdeUltimo = tieneValor && prod.ultimo_conteo !== null &&
                     kgEquivalente !== undefined && Number(kgEquivalente) !== prod.ultimo_conteo
+                  const contadoHoy = !!prod.ultima_fecha && diaAR(prod.ultima_fecha) === diaAR(Date.now())
+                  const convActivo = !!conversor[prod.product_id]?.activo
 
                   return (
                     <div
@@ -504,9 +508,9 @@ export default function StockPage() {
                         <div style={s.productoNombre}>{prod.product_name}</div>
                         <div style={s.productoMeta}>
                           {prod.base_unit}
-                          {prod.ultimo_conteo !== null && (
-                            <span style={{ marginLeft: '8px', color: 'var(--ink-muted)' }}>
-                              · Último: {prod.ultimo_conteo} {prod.base_unit}
+                          {contadoHoy && (
+                            <span style={{ marginLeft: '8px', fontWeight: 600, color: 'var(--ok)' }}>
+                              · contado hoy {horaAR(prod.ultima_fecha)}
                             </span>
                           )}
                           {cambioDesdeUltimo && (
@@ -515,11 +519,32 @@ export default function StockPage() {
                               color: Number(kgEquivalente) > prod.ultimo_conteo ? 'var(--ok)' : 'var(--danger)'
                             }}>
                               {Number(kgEquivalente) > prod.ultimo_conteo ? '▲' : '▼'}
-                              {Math.abs(Number(kgEquivalente) - prod.ultimo_conteo)} vs ayer
+                              {Math.abs(Number(kgEquivalente) - prod.ultimo_conteo)} vs anterior
                             </span>
                           )}
                         </div>
                       </div>
+
+                      {/* Conteo anterior: referencia; tocarlo copia el valor al campo */}
+                      <button
+                        type="button"
+                        style={{ ...s.celdaAnterior, cursor: prod.ultimo_conteo !== null && !convActivo ? 'pointer' : 'default' }}
+                        disabled={prod.ultimo_conteo === null || convActivo}
+                        title={prod.ultimo_conteo === null ? 'Sin conteo anterior'
+                          : convActivo ? 'Con el conversor activo el campo es cantidad de artículos: no se copia'
+                          : 'Copiar el conteo anterior (no cambió)'}
+                        onClick={() => setCantidades(prev => ({ ...prev, [prod.product_id]: prod.ultimo_conteo }))}
+                      >
+                        <span style={s.anteriorEtiqueta}>Anterior</span>
+                        {prod.ultimo_conteo !== null ? (
+                          <>
+                            <span style={s.anteriorValor}>{prod.ultimo_conteo} <span style={s.anteriorUnidad}>{prod.base_unit}</span></span>
+                            <span style={s.anteriorFecha}>{fechaCortaAR(prod.ultima_fecha)}{prod.ultimo_usuario ? ` · ${prod.ultimo_usuario}` : ''}</span>
+                          </>
+                        ) : (
+                          <span style={s.anteriorValor}>·</span>
+                        )}
+                      </button>
 
                       {/* Input de cantidad + conversor */}
                       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px', flexShrink: 0 }}>
@@ -857,6 +882,11 @@ const s = {
   listaProductos: { display: 'flex', flexDirection: 'column', gap: '8px', flex: 1, overflowY: 'auto', paddingBottom: '80px' },
   filaProducto:   { display: 'flex', alignItems: 'center', justifyContent: 'space-between', border: '1px solid', borderRadius: '10px', padding: '12px 16px', gap: '12px', transition: 'all .15s' },
   productoInfo:   { flex: 1, minWidth: 0 },
+  celdaAnterior:  { display: 'flex', flexDirection: 'column', alignItems: 'flex-end', justifyContent: 'center', gap: '1px', minWidth: '96px', minHeight: '56px', padding: '4px 10px', background: 'var(--surface-2)', border: '1px dashed var(--line)', borderRadius: 'var(--radius)', color: 'var(--ink-2)', flexShrink: 0, textAlign: 'right' },
+  anteriorEtiqueta: { fontSize: '11px', color: 'var(--ink-muted)' },
+  anteriorValor:  { fontFamily: 'var(--font-num)', fontSize: '18px', fontWeight: 600, color: 'var(--ink-2)', lineHeight: 1.1 },
+  anteriorUnidad: { fontSize: '12px', fontWeight: 500, color: 'var(--ink-muted)' },
+  anteriorFecha:  { fontSize: '11px', color: 'var(--ink-muted)', whiteSpace: 'nowrap', maxWidth: '140px', overflow: 'hidden', textOverflow: 'ellipsis' },
   productoNombre: { color: 'var(--ink)', fontWeight: '600', fontSize: '14px', lineHeight: 1.3 },
   productoMeta:   { color: 'var(--ink-muted)', fontSize: '11px', marginTop: '2px' },
 
