@@ -97,6 +97,7 @@ export async function GET(request) {
         p.sub_condition,
         p.codigo_tango,
         p.conversion_factor,
+        p.fraction_weight_kg       AS porcion_kg,
         p.is_for_branches          AS para_sucursal,
         p.is_produced_in_kitchen   AS cocina,
         p.is_produced_in_fabrica   AS fabrica,
@@ -146,6 +147,7 @@ export async function GET(request) {
         min_stock:         r.min_stock != null ? Number(r.min_stock) : null,
         reorder_point:     r.reorder_point != null ? Number(r.reorder_point) : null,
         max_stock:         r.max_stock != null ? Number(r.max_stock) : null,
+        porcion_kg:        r.porcion_kg != null ? Number(r.porcion_kg) : null,
         stock_status: estadoStock(stockQty, r.reorder_point, r.max_stock),
       }
     })

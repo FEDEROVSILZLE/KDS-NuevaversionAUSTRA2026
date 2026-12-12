@@ -687,6 +687,17 @@ function SeccionCatalogo({ pendingProductIds = new Set(), onRefreshPending }) {
     }))
   }
 
+  async function guardarPorcion(productId, valor) {
+    const res  = await fetch('/api/admin/productos/porcion', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ product_id: productId, valor }),
+    })
+    const data = await res.json().catch(() => ({}))
+    if (!res.ok) throw new Error(data.error || 'No se pudo guardar')
+    setProductos(prev => prev.map(p => p.id !== productId ? p : { ...p, porcion_kg: data.porcion_kg }))
+  }
+
   const sectorNombre = sectores.find(x => x.id === parseInt(sectorId))?.name || null
   const totalPags    = Math.ceil(productos.length / POR_PAGINA)
   const paginados    = productos.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA)
@@ -736,7 +747,8 @@ function SeccionCatalogo({ pendingProductIds = new Set(), onRefreshPending }) {
       {(sectorId && !modoAlertas) && (
         <p style={s.ayuda}>
           <b>Mínimo</b>: si el stock contado queda en ese valor o menos, el producto pasa a BAJO, aparece en Alertas de stock y se avisa por mail.
-          {' '}<b>Máximo</b>: marca EXCESO. Escribí el número y apretá Enter; dejalo vacío para borrarlo. Los valores son por sector.
+          {' '}<b>Máximo</b>: marca EXCESO. Escribí el número y apretá Enter; dejalo vacío para borrarlo. Mínimo y máximo son por sector.
+          {' '}<b>Porción</b>: peso de cada porción al fraccionar el bulk (en la unidad del producto); es del producto, vale para todos los sectores.
         </p>
       )}
       {error   && <div style={s.errorBox}><Warning size={16} weight="bold" style={{ verticalAlign: '-3px', marginRight: 6 }} />{error}</div>}
@@ -767,6 +779,7 @@ function SeccionCatalogo({ pendingProductIds = new Set(), onRefreshPending }) {
                 {(sectorId || modoAlertas) && <th style={s.th}>Último mov.</th>}
                 <th style={{ ...s.th, textAlign: 'center' }}>Tango</th>
                 <th style={{ ...s.th, textAlign: 'center' }}>Conv.</th>
+                {!modoAlertas && <th style={{ ...s.th, textAlign: 'right' }} title="Peso de una porción al fraccionar el bulk (lo usa Fraccionado)">Porción</th>}
               </tr>
             </thead>
             <tbody>
@@ -835,6 +848,13 @@ function SeccionCatalogo({ pendingProductIds = new Set(), onRefreshPending }) {
                     <td style={{ ...s.td, textAlign: 'center', color: 'var(--ink-muted)', fontSize: 11 }}>
                       {p.conversion_factor ? `${p.conversion_factor} kg` : ''}
                     </td>
+                    {!modoAlertas && (
+                      <td style={{ ...s.td, textAlign: 'right' }}>
+                        {(p.cocina || p.fracionable || p.porcion_kg != null)
+                          ? <CeldaLimite valor={p.porcion_kg} etiqueta={`Porción de ${p.nombre}`} onGuardar={v => guardarPorcion(p.id, v)} />
+                          : null}
+                      </td>
+                    )}
                   </tr>
                 )
               })}
