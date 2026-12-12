@@ -1,4 +1,5 @@
 'use client'
+import { ArrowClockwise, ArrowLeft, Check, ClipboardText, CookingPot, NotePencil, Printer } from '@phosphor-icons/react'
 import { useSession, signOut } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useState, useEffect } from 'react'
@@ -288,7 +289,7 @@ export default function ArmadoPage() {
       <header style={s.header}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           {vista !== 'landing' && (
-            <button style={s.btnBack} onClick={() => setVista('landing')}>← Volver</button>
+            <button style={s.btnBack} onClick={() => setVista('landing')}><ArrowLeft size={16} weight="bold" /> Volver</button>
           )}
           <span style={s.logoBlanco}>AUSTRA</span>
           <span style={s.logoCyan}>ARMADO</span>
@@ -305,17 +306,17 @@ export default function ArmadoPage() {
           <h2 style={s.titulo}>Sector Armado</h2>
           <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', justifyContent: 'center', marginTop: '1.5rem' }}>
             <button style={s.btnLanding} onClick={irAPedidos}>
-              <span style={{ fontSize: '2rem' }}>📋</span>
+              <ClipboardText size={36} />
               <span>Pedido del día</span>
               <span style={s.btnSub}>Ver y confirmar pedidos</span>
             </button>
-            <button style={{ ...s.btnLanding, borderColor: 'var(--accent)', background: 'var(--warn-bg)' }} onClick={irACocina}>
-              <span style={{ fontSize: '2rem' }}>🍳</span>
+            <button style={s.btnLanding} onClick={irACocina}>
+              <CookingPot size={36} />
               <span>Pedir a Cocina</span>
               <span style={s.btnSub}>Seleccioná recetas y kg</span>
             </button>
-            <button style={{ ...s.btnLanding, borderColor: 'var(--extra)' }} onClick={() => setVista('produccion')}>
-              <span style={{ fontSize: '2rem' }}>📝</span>
+            <button style={s.btnLanding} onClick={() => setVista('produccion')}>
+              <NotePencil size={36} />
               <span>Producción del día</span>
               <span style={s.btnSub}>Cargar insumos y producido</span>
             </button>
@@ -378,7 +379,7 @@ export default function ArmadoPage() {
                   ) : datos.total_por_tipo.map(grupo => {
                     const col = COLORES_TIPO[grupo.tipo] || { bg: 'var(--surface)', border: 'var(--line)', label: 'var(--ink-2)' }
                     return (
-                      <div key={grupo.tipo} style={{ border: `1px solid ${col.border}`, borderRadius: '10px', overflow: 'hidden' }}>
+                      <div key={grupo.tipo} style={{ border: `1px solid ${col.border}`, borderRadius: 'var(--radius)', overflow: 'hidden' }}>
                         <div style={{ background: col.bg, padding: '8px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: `1px solid ${col.border}` }}>
                           <span style={{ color: col.label, fontWeight: '700', fontSize: '13px', letterSpacing: '.06em', textTransform: 'uppercase' }}>
                             {grupo.label}
@@ -413,16 +414,16 @@ export default function ArmadoPage() {
 
                   {/* Resumen de tapas */}
                   {datos.resumen_tapas?.length > 0 && (
-                    <div style={{ background: 'var(--bg)', border: '1px solid var(--warn)', borderRadius: '10px', padding: '16px', marginTop: '8px' }}>
+                    <div style={{ background: 'var(--bg)', border: '1px solid var(--warn)', borderRadius: 'var(--radius)', padding: '16px', marginTop: '8px' }}>
                       <p style={{ color: 'var(--warn-ink)', fontWeight: '700', fontSize: '13px', letterSpacing: '.06em', textTransform: 'uppercase', marginBottom: '12px' }}>
                         Resumen de tapas — pendientes hasta {fechaLegible(fechaSeleccionada)}
                       </p>
                       <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
                         {datos.resumen_tapas.map(t => (
-                          <div key={t.tipo} style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '8px', padding: '10px 20px', textAlign: 'center' }}>
-                            <div style={{ color: 'var(--ink-muted)', fontSize: '11px', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '.04em' }}>{t.tipo}</div>
+                          <div key={t.tipo} style={{ background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', padding: '10px 20px', textAlign: 'center' }}>
+                            <div style={{ color: 'var(--ink-muted)', fontSize: '13px', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '.04em' }}>{t.tipo}</div>
                             <div style={{ color: 'var(--ink)', fontWeight: '700', fontSize: '22px', marginTop: '4px' }}>{t.total}</div>
-                            <div style={{ color: 'var(--ink-muted)', fontSize: '10px' }}>unidades</div>
+                            <div style={{ color: 'var(--ink-muted)', fontSize: '12px' }}>unidades</div>
                           </div>
                         ))}
                       </div>
@@ -462,8 +463,8 @@ export default function ArmadoPage() {
                             return (
                               <tr key={item.id} style={{ background: conf.listo ? 'var(--ok-bg)' : 'transparent' }}>
                                 <td style={s.td}>{item.product_name}</td>
-                                <td style={{ ...s.td, fontSize: '11px' }}>
-                                  <span style={{ background: col.bg || 'var(--surface)', color: col.label || 'var(--ink-muted)', border: `1px solid ${col.border || 'var(--line)'}`, borderRadius: '4px', padding: '1px 6px', fontSize: '10px', fontWeight: '600' }}>
+                                <td style={{ ...s.td, fontSize: '13px' }}>
+                                  <span style={{ background: col.bg || 'var(--surface)', color: col.label || 'var(--ink-muted)', border: `1px solid ${col.border || 'var(--line)'}`, borderRadius: '4px', padding: '1px 6px', fontSize: '12px', fontWeight: '600' }}>
                                     {item.sub_condition === 'horno' ? 'Horno' : item.sub_condition === 'freir' ? 'Freír' : item.sub_condition === 'semillas' ? 'Semillas' : item.sub_condition || '—'}
                                   </span>
                                 </td>
@@ -497,13 +498,13 @@ export default function ArmadoPage() {
               )}
 
               <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap', marginTop: '1.5rem', paddingBottom: '2rem' }}>
-                <button style={s.btnRecargar} onClick={() => cargarPedidos()}>↻ Recargar</button>
-                <button style={s.btnImprimir} onClick={imprimirComandas}>🖨️ Imprimir comandas A5</button>
+                <button style={s.btnRecargar} onClick={() => cargarPedidos()}><ArrowClockwise size={18} weight="bold" /> Recargar</button>
+                <button style={s.btnImprimir} onClick={imprimirComandas}><Printer size={18} weight="bold" /> Imprimir comandas A5</button>
                 <button
                   style={{ ...s.btnConfirmar, opacity: (!hayListos || enviando) ? 0.5 : 1, cursor: (!hayListos || enviando) ? 'not-allowed' : 'pointer' }}
                   onClick={confirmar} disabled={!hayListos || enviando}
                 >
-                  {enviando ? 'Confirmando...' : '✓ Confirmar listos'}
+                  {enviando ? 'Confirmando...' : <><Check size={18} weight="bold" /> Confirmar listos</>}
                 </button>
               </div>
             </>
@@ -521,8 +522,8 @@ export default function ArmadoPage() {
             <>
               <div style={ck.grid}>
                 <div style={ck.col}>
-                  <div style={{ ...ck.colHeader, borderColor: 'var(--warn)' }}>
-                    <span style={{ ...ck.colTitulo, color: 'var(--warn-ink)' }}>EMP</span>
+                  <div style={ck.colHeader}>
+                    <span style={{ ...ck.colTitulo, borderColor: 'var(--accent)', background: 'var(--accent)', color: 'var(--on-solid)' }}>EMP</span>
                     <span style={ck.colSub}>Rellenos de empanada</span>
                   </div>
                   <table style={ck.tabla}>
@@ -550,8 +551,8 @@ export default function ArmadoPage() {
                   </table>
                 </div>
                 <div style={ck.col}>
-                  <div style={{ ...ck.colHeader, borderColor: 'var(--info)' }}>
-                    <span style={{ ...ck.colTitulo, color: 'var(--info)' }}>FRACC</span>
+                  <div style={ck.colHeader}>
+                    <span style={{ ...ck.colTitulo, borderColor: 'var(--ink)', color: 'var(--ink)' }}>FRACC</span>
                     <span style={ck.colSub}>Otros productos bulk</span>
                   </div>
                   <table style={ck.tabla}>
@@ -595,7 +596,7 @@ export default function ArmadoPage() {
                   style={{ ...s.btnConfirmar, opacity: enviandoCocina ? 0.5 : 1, cursor: enviandoCocina ? 'not-allowed' : 'pointer' }}
                   disabled={enviandoCocina} onClick={enviarPedidoCocina}
                 >
-                  {enviandoCocina ? 'Enviando...' : '✓ Confirmar pedido a Cocina'}
+                  {enviandoCocina ? 'Enviando...' : <><Check size={18} weight="bold" /> Confirmar pedido a Cocina</>}
                 </button>
               </div>
             </>
@@ -607,51 +608,51 @@ export default function ArmadoPage() {
 }
 
 const ck = {
-  grid:      { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px', marginBottom: '1rem' },
-  col:       { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '10px', overflow: 'hidden' },
-  colHeader: { display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 16px', background: 'var(--bg)', borderBottom: '2px solid', borderLeft: '4px solid' },
-  colTitulo: { fontWeight: '700', fontSize: '13px', letterSpacing: '.1em' },
-  colSub:    { color: 'var(--ink-muted)', fontSize: '11px' },
-  tabla:     { width: '100%', borderCollapse: 'collapse', fontSize: '13px' },
-  th:        { background: 'var(--surface)', color: 'var(--ink-muted)', padding: '6px 12px', textAlign: 'left', fontSize: '10px', fontWeight: '700', letterSpacing: '.06em', textTransform: 'uppercase', borderBottom: '1px solid var(--line)' },
-  td:        { color: 'var(--ink)', padding: '7px 12px', borderBottom: '1px solid var(--line-soft)' },
-  input:     { background: 'var(--bg)', border: '1px solid', borderRadius: '5px', color: 'var(--ink)', fontSize: '14px', fontWeight: '600', padding: '4px 6px', width: '90px', textAlign: 'center', outline: 'none' },
-  resumen:   { background: 'var(--ok-bg)', border: '1px solid var(--ok)', borderRadius: '8px', padding: '10px 16px', margin: '0 0 8px', textAlign: 'center' },
-  resumenTxt:{ color: 'var(--ok)', fontSize: '12px', lineHeight: '1.6' },
+  grid:      { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(420px, 1fr))', gap: '16px', marginBottom: '1rem' },
+  col:       { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', overflow: 'hidden' },
+  colHeader: { display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 16px', background: 'var(--surface)', borderBottom: '2px solid var(--ink)' },
+  colTitulo: { fontFamily: 'var(--font-cond)', fontWeight: '700', fontSize: '20px', border: '2px solid', borderRadius: '2px', padding: '2px 10px' },
+  colSub:    { color: 'var(--ink-muted)', fontSize: '13px' },
+  tabla:     { width: '100%', borderCollapse: 'separate', borderSpacing: 0, fontSize: '15px' },
+  th:        { background: 'var(--surface-2)', color: 'var(--ink-muted)', padding: '8px 12px', textAlign: 'left', fontSize: '13px', fontWeight: '600', borderBottom: '1px solid var(--line)' },
+  td:        { color: 'var(--ink)', padding: '8px 12px', borderBottom: '1px solid var(--line-soft)', verticalAlign: 'middle' },
+  input:     { background: 'var(--surface)', border: '2px solid', borderRadius: 'var(--radius)', color: 'var(--ink)', fontFamily: 'var(--font-num)', fontSize: '17px', fontWeight: '700', height: '44px', boxSizing: 'border-box', padding: '0 6px', width: '90px', textAlign: 'center', outline: 'none' },
+  resumen:   { background: 'var(--ok-bg)', border: '1px solid var(--ok)', borderRadius: 'var(--radius)', padding: '10px 16px', margin: '0 0 8px', textAlign: 'center' },
+  resumenTxt:{ color: 'var(--ink)', fontSize: '14px', lineHeight: '1.6' },
 }
 
 const s = {
   page:             { minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg)', fontFamily: 'var(--font-ui)' },
-  header:           { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 24px', borderBottom: '1px solid var(--surface-3)', background: 'var(--surface)', flexShrink: 0 },
-  logoBlanco:       { color: 'var(--ink)', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
-  logoCyan:         { color: 'var(--warn-ink)', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
-  userLabel:        { color: 'var(--ink-muted)', fontSize: '13px' },
-  btnSalir:         { background: 'none', border: '1px solid var(--line)', borderRadius: '5px', color: 'var(--ink-muted)', fontSize: '12px', padding: '4px 10px', cursor: 'pointer' },
-  btnBack:          { background: 'none', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink-2)', fontSize: '13px', padding: '5px 12px', cursor: 'pointer' },
+  header:           { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', padding: '10px 24px', borderBottom: '2px solid var(--ink)', background: 'var(--surface)', flexShrink: 0 },
+  logoBlanco:       { fontFamily: 'var(--font-cond)', color: 'var(--ink)', fontSize: '22px', fontWeight: '700', letterSpacing: '.02em' },
+  logoCyan:         { fontFamily: 'var(--font-cond)', color: 'var(--accent)', fontSize: '22px', fontWeight: '700', letterSpacing: '.02em' },
+  userLabel:        { color: 'var(--ink-muted)', fontSize: '15px' },
+  btnSalir:         { minHeight: '40px', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', color: 'var(--ink-muted)', fontSize: '15px', padding: '0 14px', cursor: 'pointer' },
+  btnBack:          { display: 'inline-flex', alignItems: 'center', gap: '6px', minHeight: '40px', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', color: 'var(--ink)', fontSize: '15px', fontWeight: '500', padding: '0 12px', cursor: 'pointer' },
   main:             { flex: 1, padding: '1.5rem 2rem', maxWidth: '1100px', width: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column' },
-  titulo:           { color: 'var(--ink)', fontSize: '1.5rem', fontWeight: '700', textAlign: 'center' },
-  subtitulo:        { color: 'var(--ink-2)', fontSize: '14px', textAlign: 'center', marginBottom: '1rem' },
-  btnLanding:       { background: 'var(--surface)', border: '2px solid var(--warn)', borderRadius: '12px', color: 'var(--ink)', fontSize: '15px', fontWeight: '700', padding: '2rem 2.5rem', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', minWidth: '200px' },
-  btnSub:           { color: 'var(--ink-muted)', fontSize: '11px', fontWeight: '400' },
-  fechaBar:         { display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '1rem', flexWrap: 'wrap', padding: '10px 14px', background: 'var(--surface)', borderRadius: '8px', border: '1px solid var(--surface-3)' },
-  btnFechaShortcut: { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink-2)', fontSize: '12px', fontWeight: '600', padding: '5px 14px', cursor: 'pointer' },
-  btnFechaActivo:   { background: 'var(--warn-bg)', border: '1px solid var(--warn)', color: 'var(--warn-ink)' },
-  inputFecha:       { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink)', fontSize: '13px', padding: '5px 10px', cursor: 'pointer', outline: 'none' },
-  fechaLabel:       { color: 'var(--ink-muted)', fontSize: '12px', marginLeft: '4px' },
-  tabs:             { display: 'flex', gap: '4px', marginBottom: '1rem', borderBottom: '1px solid var(--line)' },
-  tab:              { background: 'none', border: 'none', color: 'var(--ink-muted)', fontSize: '14px', fontWeight: '600', padding: '8px 20px', cursor: 'pointer', borderBottom: '2px solid transparent' },
-  tabActivo:        { color: 'var(--warn-ink)', borderBottom: '2px solid var(--warn)' },
-  tabla:            { width: '100%', borderCollapse: 'collapse', fontSize: '13px' },
-  th:               { background: 'var(--bg)', color: 'var(--ink-muted)', padding: '8px 12px', textAlign: 'left', fontSize: '11px', fontWeight: '700', letterSpacing: '.06em', textTransform: 'uppercase', borderBottom: '1px solid var(--line)', position: 'sticky', top: 0 },
-  td:               { color: 'var(--ink)', padding: '8px 12px', borderBottom: '1px solid var(--line-soft)' },
-  inputCantidad:    { background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: '5px', color: 'var(--ink)', fontSize: '15px', fontWeight: '600', padding: '5px 8px', width: '75px', textAlign: 'center', outline: 'none' },
-  sucCard:          { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '10px', overflow: 'hidden' },
-  sucHeader:        { display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', background: 'var(--bg)', borderBottom: '1px solid var(--line)' },
-  sucSigla:         { background: 'var(--warn)', color: 'var(--ink)', fontWeight: '900', fontSize: '18px', padding: '4px 10px', borderRadius: '6px', letterSpacing: '1px' },
-  sucNombre:        { color: 'var(--ink)', fontWeight: '700', fontSize: '14px' },
-  sucFecha:         { color: 'var(--ink-muted)', fontSize: '11px' },
-  btnRecargar:      { background: 'none', border: '1px solid var(--line)', borderRadius: '7px', color: 'var(--ink-2)', fontSize: '13px', fontWeight: '600', padding: '10px 20px', cursor: 'pointer' },
-  btnImprimir:      { background: 'none', border: '1px solid var(--warn)', borderRadius: '7px', color: 'var(--warn-ink)', fontSize: '13px', fontWeight: '600', padding: '10px 20px', cursor: 'pointer' },
-  btnConfirmar:     { background: 'var(--ok)', border: 'none', borderRadius: '7px', color: 'var(--on-solid)', fontSize: '13px', fontWeight: '700', padding: '10px 24px', cursor: 'pointer' },
-  toast:            { position: 'fixed', bottom: '24px', right: '24px', border: '1px solid', borderRadius: '8px', color: 'var(--ink)', fontSize: '13px', fontWeight: '600', padding: '12px 20px', zIndex: 200 },
+  titulo:           { fontFamily: 'var(--font-cond)', color: 'var(--ink)', fontSize: '30px', fontWeight: '700', textAlign: 'center', margin: 0 },
+  subtitulo:        { color: 'var(--ink-2)', fontSize: '15px', textAlign: 'center', marginBottom: '1rem' },
+  btnLanding:       { position: 'relative', background: 'var(--surface)', border: '2px solid var(--ink)', borderRadius: 'var(--radius)', color: 'var(--ink)', fontSize: '18px', fontWeight: '600', padding: '1.75rem 2rem', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', minWidth: '220px' },
+  btnSub:           { color: 'var(--ink-muted)', fontSize: '13px', fontWeight: '400' },
+  fechaBar:         { display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '1rem', flexWrap: 'wrap', padding: '10px 14px', background: 'var(--surface)', borderRadius: 'var(--radius)', border: '1px solid var(--line)' },
+  btnFechaShortcut: { minHeight: '40px', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', color: 'var(--ink)', fontSize: '15px', fontWeight: '600', padding: '0 16px', cursor: 'pointer' },
+  btnFechaActivo:   { background: 'var(--ink)', border: '1px solid var(--ink)', color: 'var(--on-solid)' },
+  inputFecha:       { minHeight: '40px', boxSizing: 'border-box', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', color: 'var(--ink)', fontSize: '15px', padding: '0 10px', cursor: 'pointer', outline: 'none' },
+  fechaLabel:       { color: 'var(--ink-muted)', fontSize: '14px', marginLeft: '4px' },
+  tabs:             { display: 'flex', flexWrap: 'wrap', gap: '4px', marginBottom: '1rem', borderBottom: '2px solid var(--ink)' },
+  tab:              { background: 'none', border: 'none', borderRadius: 'var(--radius) var(--radius) 0 0', color: 'var(--ink)', fontSize: '15px', fontWeight: '500', padding: '10px 18px', cursor: 'pointer' },
+  tabActivo:        { background: 'var(--ink)', color: 'var(--on-solid)', fontWeight: '600' },
+  tabla:            { width: '100%', borderCollapse: 'separate', borderSpacing: 0, fontSize: '15px' },
+  th:               { background: 'var(--surface-2)', color: 'var(--ink-muted)', padding: '8px 12px', textAlign: 'left', fontSize: '13px', fontWeight: '600', borderBottom: '2px solid var(--ink)', position: 'sticky', top: 0 },
+  td:               { color: 'var(--ink)', padding: '10px 12px', borderBottom: '1px solid var(--line-soft)', verticalAlign: 'middle' },
+  inputCantidad:    { background: 'var(--surface)', border: '2px solid var(--ink)', borderRadius: 'var(--radius)', color: 'var(--ink)', fontFamily: 'var(--font-num)', fontSize: '17px', fontWeight: '700', height: '44px', width: '80px', boxSizing: 'border-box', textAlign: 'center', outline: 'none' },
+  sucCard:          { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', overflow: 'hidden' },
+  sucHeader:        { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '12px', padding: '12px 16px', background: 'var(--surface-2)', borderBottom: '2px solid var(--ink)' },
+  sucSigla:         { fontFamily: 'var(--font-cond)', background: 'var(--ink)', color: 'var(--on-solid)', fontWeight: '700', fontSize: '20px', padding: '2px 10px', borderRadius: '2px', letterSpacing: '.02em' },
+  sucNombre:        { fontFamily: 'var(--font-cond)', color: 'var(--ink)', fontWeight: '700', fontSize: '19px' },
+  sucFecha:         { fontFamily: 'var(--font-num)', color: 'var(--ink-muted)', fontSize: '13px' },
+  btnRecargar:      { display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: '44px', background: 'var(--surface)', border: '1px solid var(--ink)', borderRadius: 'var(--radius)', color: 'var(--ink)', fontSize: '15px', fontWeight: '600', padding: '0 20px', cursor: 'pointer' },
+  btnImprimir:      { display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: '44px', background: 'var(--surface)', border: '1px solid var(--ink)', borderRadius: 'var(--radius)', color: 'var(--ink)', fontSize: '15px', fontWeight: '600', padding: '0 20px', cursor: 'pointer' },
+  btnConfirmar:     { display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: '44px', background: 'var(--ink)', border: 'none', borderRadius: 'var(--radius)', color: 'var(--on-solid)', fontSize: '15px', fontWeight: '600', padding: '0 24px', cursor: 'pointer' },
+  toast:            { position: 'fixed', bottom: '24px', right: '24px', border: '2px solid', borderRadius: 'var(--radius)', color: 'var(--ink)', fontSize: '15px', fontWeight: '600', padding: '12px 20px', zIndex: 200 },
 }

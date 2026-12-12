@@ -1,4 +1,5 @@
 'use client'
+import { ArrowClockwise, ArrowLeft, Check, CheckCircle, ClipboardText, NotePencil, Package, X } from '@phosphor-icons/react'
 import { useSession, signOut } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useState, useEffect, useCallback, useRef } from 'react'
@@ -45,7 +46,7 @@ function ModalFraccionar({ lote, onConfirmar, onCerrar }) {
               Vence: {fechaLegible(lote.expires_at)}
             </p>
           </div>
-          <button style={m.btnClose} onClick={onCerrar}>✕</button>
+          <button style={m.btnClose} aria-label="Cerrar" onClick={onCerrar}><X size={20} weight="bold" /></button>
         </div>
 
         <div style={m.body}>
@@ -309,7 +310,7 @@ export default function FraccionadoPage() {
       <header style={s.header}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           {vista !== 'landing' && (
-            <button style={s.btnBack} onClick={() => setVista('landing')}>← Volver</button>
+            <button style={s.btnBack} onClick={() => setVista('landing')}><ArrowLeft size={16} weight="bold" /> Volver</button>
           )}
           <span style={s.logoBlanco}>AUSTRA</span>
           <span style={s.logoCyan}>FRACCIONADO</span>
@@ -347,20 +348,20 @@ export default function FraccionadoPage() {
           <h2 style={s.titulo}>Sector Fraccionado</h2>
           <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', justifyContent: 'center', marginTop: '1.5rem' }}>
             <button style={s.btnLanding} onClick={irAPedidos}>
-              <span style={{ fontSize: '2rem' }}>📋</span>
+              <ClipboardText size={36} />
               <span>Pedidos del día</span>
               <span style={s.btnSub}>Pedidos de sucursales</span>
             </button>
-            <button style={{ ...s.btnLanding, borderColor: 'var(--warn)' }} onClick={irABulk}>
-              <span style={{ fontSize: '2rem' }}>🏭</span>
+            <button style={s.btnLanding} onClick={irABulk}>
+              <Package size={36} />
               <span>Bulk pendiente</span>
               <span style={s.btnSub}>Fraccionar de Cocina</span>
               {lotesBulk.length > 0 && (
                 <span style={s.badgeBulk}>{lotesBulk.length}</span>
               )}
             </button>
-            <button style={{ ...s.btnLanding, borderColor: 'var(--extra)' }} onClick={() => setVista('produccion')}>
-              <span style={{ fontSize: '2rem' }}>📝</span>
+            <button style={s.btnLanding} onClick={() => setVista('produccion')}>
+              <NotePencil size={36} />
               <span>Producción del día</span>
               <span style={s.btnSub}>Cargar insumos y producido</span>
             </button>
@@ -438,7 +439,7 @@ export default function FraccionadoPage() {
                               style={{ ...s.btnToggleAll, background: todosMarcados ? 'var(--ok-bg)' : 'var(--surface)', borderColor: todosMarcados ? 'var(--ok)' : 'var(--line)', color: todosMarcados ? 'var(--ok)' : 'var(--ink-2)' }}
                               onClick={() => toggleSucursal(suc, !todosMarcados)}
                             >
-                              {todosMarcados ? '✓ Todo' : 'Marcar todo'}
+                              {todosMarcados ? <><Check size={14} weight="bold" /> Todo</> : 'Marcar todo'}
                             </button>
                           )}
                         </div>
@@ -474,7 +475,7 @@ export default function FraccionadoPage() {
                                   </td>
                                   <td style={{ ...s.td, textAlign: 'center' }}>
                                     {yaConf ? (
-                                      <span style={{ color: 'var(--ok)', fontWeight: '700', fontSize: '16px' }}>✓</span>
+                                      <Check size={18} weight="bold" color="var(--ok)" aria-label="Listo" />
                                     ) : (
                                       <input type="checkbox" checked={enProc}
                                         onChange={e => toggleMarcado(item, e.target.checked)}
@@ -494,12 +495,12 @@ export default function FraccionadoPage() {
               )}
 
               <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', marginTop: '1.5rem', paddingBottom: '2rem' }}>
-                <button style={s.btnRecargar} onClick={cargarPedidos}>↻ Recargar</button>
+                <button style={s.btnRecargar} onClick={cargarPedidos}><ArrowClockwise size={18} weight="bold" /> Recargar</button>
                 <button
                   style={{ ...s.btnConfirmar, opacity: (!enProceso || enviando) ? 0.5 : 1, cursor: (!enProceso || enviando) ? 'not-allowed' : 'pointer' }}
                   onClick={confirmar} disabled={!enProceso || enviando}
                 >
-                  {enviando ? 'Confirmando...' : `✓ Confirmar listos${enProceso > 0 ? ` (${enProceso})` : ''}`}
+                  {enviando ? 'Confirmando...' : <><Check size={18} weight="bold" /> Confirmar listos{enProceso > 0 ? ` (${enProceso})` : ''}</>}
                 </button>
               </div>
             </>
@@ -519,7 +520,7 @@ export default function FraccionadoPage() {
             <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--ink-muted)' }}>Cargando...</div>
           ) : lotesBulk.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--ink-muted)' }}>
-              <p style={{ fontSize: '2rem', marginBottom: '1rem' }}>✓</p>
+              <p style={{ marginBottom: '1rem', color: 'var(--ok)' }}><CheckCircle size={44} /></p>
               <p>No hay bulk pendiente de fraccionar</p>
             </div>
           ) : (
@@ -562,7 +563,7 @@ export default function FraccionadoPage() {
           )}
 
           <div style={{ textAlign: 'center', marginTop: '1.5rem', paddingBottom: '2rem' }}>
-            <button style={s.btnRecargar} onClick={cargarBulk}>↻ Recargar</button>
+            <button style={s.btnRecargar} onClick={cargarBulk}><ArrowClockwise size={18} weight="bold" /> Recargar</button>
           </div>
         </main>
       )}
@@ -573,60 +574,60 @@ export default function FraccionadoPage() {
 // ─── Estilos modal ────────────────────────────────────────────────────────────
 const m = {
   overlay:      { position: 'fixed', inset: 0, background: 'rgba(28,28,26,.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: '1rem' },
-  modal:        { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '12px', width: '100%', maxWidth: '500px', display: 'flex', flexDirection: 'column', overflow: 'hidden' },
+  modal:        { background: 'var(--surface)', border: '2px solid var(--ink)', borderRadius: 'var(--radius)', width: '100%', maxWidth: '500px', display: 'flex', flexDirection: 'column', overflow: 'hidden' },
   header:       { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', padding: '1.25rem', borderBottom: '1px solid var(--line)' },
-  titulo:       { color: 'var(--ink)', fontSize: '1rem', fontWeight: '700', margin: 0 },
-  subtitulo:    { color: 'var(--ink-muted)', fontSize: '12px', marginTop: '4px' },
-  btnClose:     { background: 'none', border: 'none', color: 'var(--ink-muted)', fontSize: '18px', cursor: 'pointer' },
+  titulo:       { fontFamily: 'var(--font-cond)', color: 'var(--ink)', fontSize: '22px', fontWeight: '700', margin: 0 },
+  subtitulo:    { color: 'var(--ink-muted)', fontSize: '14px', marginTop: '4px' },
+  btnClose:     { display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '40px', height: '40px', background: 'none', border: 'none', color: 'var(--ink)', cursor: 'pointer' },
   body:         { padding: '1.25rem' },
-  label:        { color: 'var(--ink-2)', fontSize: '12px', fontWeight: '600', display: 'block', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '.04em' },
-  input:        { background: 'var(--bg)', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink)', fontSize: '18px', fontWeight: '700', padding: '8px 12px', width: '120px', textAlign: 'center', outline: 'none' },
-  btnTodo:      { background: 'none', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink-2)', fontSize: '12px', padding: '6px 12px', cursor: 'pointer' },
-  resumen:      { display: 'flex', gap: '12px', background: 'var(--bg)', borderRadius: '8px', padding: '12px' },
+  label:        { color: 'var(--ink-2)', fontSize: '14px', fontWeight: '600', display: 'block', marginBottom: '8px' },
+  input:        { background: 'var(--surface)', border: '2px solid var(--ink)', borderRadius: 'var(--radius)', color: 'var(--ink)', fontFamily: 'var(--font-num)', fontSize: '20px', fontWeight: '700', height: '48px', boxSizing: 'border-box', padding: '0 12px', width: '130px', textAlign: 'center', outline: 'none' },
+  btnTodo:      { minHeight: '40px', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', color: 'var(--ink)', fontSize: '14px', fontWeight: '600', padding: '0 12px', cursor: 'pointer' },
+  resumen:      { display: 'flex', gap: '12px', background: 'var(--surface-2)', borderRadius: 'var(--radius)', padding: '12px' },
   resumenItem:  { flex: 1, textAlign: 'center' },
-  resumenLabel: { color: 'var(--ink-muted)', fontSize: '11px', display: 'block', marginBottom: '4px', textTransform: 'uppercase' },
-  resumenValor: { color: 'var(--ink)', fontSize: '20px', fontWeight: '700' },
+  resumenLabel: { color: 'var(--ink-muted)', fontSize: '13px', display: 'block', marginBottom: '4px' },
+  resumenValor: { fontFamily: 'var(--font-num)', color: 'var(--ink)', fontSize: '22px', fontWeight: '700' },
   footer:       { padding: '1rem 1.25rem', borderTop: '1px solid var(--line)', display: 'flex', justifyContent: 'flex-end', gap: '8px' },
-  btnCancelar:  { background: 'none', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink-2)', fontSize: '13px', padding: '8px 16px', cursor: 'pointer' },
-  btnConfirmar: { background: 'var(--ok)', border: 'none', borderRadius: '6px', color: 'var(--on-solid)', fontSize: '13px', fontWeight: '700', padding: '8px 20px' },
+  btnCancelar:  { minHeight: '44px', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', color: 'var(--ink)', fontSize: '15px', padding: '0 16px', cursor: 'pointer' },
+  btnConfirmar: { display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: '44px', background: 'var(--ink)', border: 'none', borderRadius: 'var(--radius)', color: 'var(--on-solid)', fontSize: '15px', fontWeight: '600', padding: '0 20px' },
 }
 
 // ─── Estilos página ───────────────────────────────────────────────────────────
 const s = {
   page:         { minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--bg)', fontFamily: 'var(--font-ui)' },
-  header:       { display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 24px', borderBottom: '1px solid var(--surface-3)', background: 'var(--surface)', flexShrink: 0, gap: '12px' },
-  logoBlanco:   { color: 'var(--ink)', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
-  logoCyan:     { color: 'var(--ok)', fontSize: '1rem', fontWeight: '700', letterSpacing: '.06em' },
-  userLabel:    { color: 'var(--ink-muted)', fontSize: '13px' },
-  btnSalir:     { background: 'none', border: '1px solid var(--line)', borderRadius: '5px', color: 'var(--ink-muted)', fontSize: '12px', padding: '4px 10px', cursor: 'pointer' },
-  btnBack:      { background: 'none', border: '1px solid var(--line)', borderRadius: '6px', color: 'var(--ink-2)', fontSize: '13px', padding: '5px 12px', cursor: 'pointer' },
+  header:       { display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', padding: '10px 24px', borderBottom: '2px solid var(--ink)', background: 'var(--surface)', flexShrink: 0 },
+  logoBlanco:   { fontFamily: 'var(--font-cond)', color: 'var(--ink)', fontSize: '22px', fontWeight: '700', letterSpacing: '.02em' },
+  logoCyan:     { fontFamily: 'var(--font-cond)', color: 'var(--accent)', fontSize: '22px', fontWeight: '700', letterSpacing: '.02em' },
+  userLabel:    { color: 'var(--ink-muted)', fontSize: '15px' },
+  btnSalir:     { minHeight: '40px', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', color: 'var(--ink-muted)', fontSize: '15px', padding: '0 14px', cursor: 'pointer' },
+  btnBack:      { display: 'inline-flex', alignItems: 'center', gap: '6px', minHeight: '40px', background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', color: 'var(--ink)', fontSize: '15px', fontWeight: '500', padding: '0 12px', cursor: 'pointer' },
   progreso:     { display: 'flex', gap: '8px', flexWrap: 'wrap' },
-  progresoBadge:{ fontSize: '11px', fontWeight: '600', padding: '3px 10px', borderRadius: '10px' },
+  progresoBadge:{ fontFamily: 'var(--font-num)', fontSize: '13px', fontWeight: '600', padding: '2px 10px', borderRadius: '2px' },
   main:         { flex: 1, padding: '1.5rem 2rem', maxWidth: '1100px', width: '100%', margin: '0 auto', display: 'flex', flexDirection: 'column' },
-  titulo:       { color: 'var(--ink)', fontSize: '1.5rem', fontWeight: '700', textAlign: 'center' },
-  subtitulo:    { color: 'var(--ink-2)', fontSize: '14px', textAlign: 'center', marginBottom: '1rem' },
-  btnLanding:   { background: 'var(--surface)', border: '2px solid var(--ok)', borderRadius: '12px', color: 'var(--on-solid)', fontSize: '15px', fontWeight: '700', padding: '2rem 2.5rem', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', minWidth: '200px', position: 'relative' },
-  btnSub:       { color: 'var(--ink-muted)', fontSize: '11px', fontWeight: '400' },
-  badgeBulk:    { position: 'absolute', top: '8px', right: '8px', background: 'var(--warn)', color: 'var(--ink)', fontSize: '11px', fontWeight: '700', borderRadius: '50%', width: '20px', height: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center' },
-  tabs:         { display: 'flex', gap: '4px', marginBottom: '1rem', borderBottom: '1px solid var(--line)' },
-  tab:          { background: 'none', border: 'none', color: 'var(--ink-muted)', fontSize: '14px', fontWeight: '600', padding: '8px 20px', cursor: 'pointer', borderBottom: '2px solid transparent' },
-  tabActivo:    { color: 'var(--ok)', borderBottom: '2px solid var(--ok)' },
-  tabla:        { width: '100%', borderCollapse: 'collapse', fontSize: '13px' },
-  th:           { background: 'var(--bg)', color: 'var(--ink-muted)', padding: '8px 12px', textAlign: 'left', fontSize: '11px', fontWeight: '700', letterSpacing: '.06em', textTransform: 'uppercase', borderBottom: '1px solid var(--line)', position: 'sticky', top: 0 },
-  td:           { color: 'var(--ink)', padding: '8px 12px', borderBottom: '1px solid var(--line-soft)' },
-  inputCantidad:{ background: 'var(--bg)', border: '1px solid', borderRadius: '5px', color: 'var(--ink)', fontSize: '14px', fontWeight: '600', padding: '4px 6px', width: '80px', textAlign: 'center', outline: 'none' },
-  sucCard:      { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '10px', overflow: 'hidden' },
-  sucHeader:    { display: 'flex', alignItems: 'center', gap: '12px', padding: '12px 16px', background: 'var(--bg)', borderBottom: '1px solid var(--line)' },
-  sucSigla:     { background: 'var(--ok)', color: 'var(--on-solid)', fontWeight: '900', fontSize: '18px', padding: '4px 10px', borderRadius: '6px', letterSpacing: '1px' },
-  sucNombre:    { color: 'var(--ink)', fontWeight: '700', fontSize: '14px' },
-  sucFecha:     { color: 'var(--ink-muted)', fontSize: '11px' },
-  btnToggleAll: { border: '1px solid', borderRadius: '6px', fontSize: '12px', fontWeight: '600', padding: '5px 12px', cursor: 'pointer' },
-  loteCard:     { background: 'var(--surface)', border: '1px solid', borderRadius: '10px', padding: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px' },
+  titulo:       { fontFamily: 'var(--font-cond)', color: 'var(--ink)', fontSize: '30px', fontWeight: '700', textAlign: 'center', margin: 0 },
+  subtitulo:    { color: 'var(--ink-2)', fontSize: '15px', textAlign: 'center', marginBottom: '1rem' },
+  btnLanding:   { position: 'relative', background: 'var(--surface)', border: '2px solid var(--ink)', borderRadius: 'var(--radius)', color: 'var(--ink)', fontSize: '18px', fontWeight: '600', padding: '1.75rem 2rem', cursor: 'pointer', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', minWidth: '220px' },
+  btnSub:       { color: 'var(--ink-muted)', fontSize: '13px', fontWeight: '400' },
+  badgeBulk:    { position: 'absolute', top: '8px', right: '8px', background: 'var(--warn)', color: 'var(--ink)', fontSize: '13px', fontWeight: '700', borderRadius: '50%', width: '20px', height: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center' },
+  tabs:         { display: 'flex', flexWrap: 'wrap', gap: '4px', marginBottom: '1rem', borderBottom: '2px solid var(--ink)' },
+  tab:          { background: 'none', border: 'none', borderRadius: 'var(--radius) var(--radius) 0 0', color: 'var(--ink)', fontSize: '15px', fontWeight: '500', padding: '10px 18px', cursor: 'pointer' },
+  tabActivo:    { background: 'var(--ink)', color: 'var(--on-solid)', fontWeight: '600' },
+  tabla:        { width: '100%', borderCollapse: 'separate', borderSpacing: 0, fontSize: '15px' },
+  th:           { background: 'var(--surface-2)', color: 'var(--ink-muted)', padding: '8px 12px', textAlign: 'left', fontSize: '13px', fontWeight: '600', borderBottom: '2px solid var(--ink)', position: 'sticky', top: 0 },
+  td:           { color: 'var(--ink)', padding: '10px 12px', borderBottom: '1px solid var(--line-soft)', verticalAlign: 'middle' },
+  inputCantidad:{ background: 'var(--surface)', border: '2px solid var(--ink)', borderRadius: 'var(--radius)', color: 'var(--ink)', fontFamily: 'var(--font-num)', fontSize: '17px', fontWeight: '700', height: '44px', width: '80px', boxSizing: 'border-box', textAlign: 'center', outline: 'none' },
+  sucCard:      { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: 'var(--radius)', overflow: 'hidden' },
+  sucHeader:    { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '12px', padding: '12px 16px', background: 'var(--surface-2)', borderBottom: '2px solid var(--ink)' },
+  sucSigla:     { fontFamily: 'var(--font-cond)', background: 'var(--ink)', color: 'var(--on-solid)', fontWeight: '700', fontSize: '20px', padding: '2px 10px', borderRadius: '2px', letterSpacing: '.02em' },
+  sucNombre:    { fontFamily: 'var(--font-cond)', color: 'var(--ink)', fontWeight: '700', fontSize: '19px' },
+  sucFecha:     { fontFamily: 'var(--font-num)', color: 'var(--ink-muted)', fontSize: '13px' },
+  btnToggleAll: { display: 'inline-flex', alignItems: 'center', gap: '6px', minHeight: '36px', border: '1px solid', borderRadius: 'var(--radius)', fontSize: '14px', fontWeight: '600', padding: '0 12px', cursor: 'pointer' },
+  loteCard:     { background: 'var(--surface)', border: '1px solid', borderRadius: 'var(--radius)', padding: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' },
   loteInfo:     { flex: 1 },
-  loteNombre:   { color: 'var(--ink)', fontWeight: '700', fontSize: '14px', marginBottom: '6px' },
-  loteDatos:    { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', fontSize: '12px', color: 'var(--ink)' },
-  btnFraccionar:{ background: 'var(--ok)', border: 'none', borderRadius: '7px', color: 'var(--on-solid)', fontSize: '13px', fontWeight: '700', padding: '8px 20px', cursor: 'pointer', flexShrink: 0 },
-  btnRecargar:  { background: 'none', border: '1px solid var(--line)', borderRadius: '7px', color: 'var(--ink-2)', fontSize: '13px', fontWeight: '600', padding: '10px 20px', cursor: 'pointer' },
-  btnConfirmar: { background: 'var(--ok)', border: 'none', borderRadius: '7px', color: 'var(--on-solid)', fontSize: '13px', fontWeight: '700', padding: '10px 24px', cursor: 'pointer' },
-  toast:        { position: 'fixed', bottom: '24px', right: '24px', border: '1px solid', borderRadius: '8px', color: 'var(--ink)', fontSize: '13px', fontWeight: '600', padding: '12px 20px', zIndex: 200 },
+  loteNombre:   { fontFamily: 'var(--font-cond)', color: 'var(--ink)', fontWeight: '700', fontSize: '19px', marginBottom: '4px' },
+  loteDatos:    { display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center', fontSize: '14px', color: 'var(--ink)' },
+  btnFraccionar:{ display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: '44px', background: 'var(--ink)', border: 'none', borderRadius: 'var(--radius)', color: 'var(--on-solid)', fontSize: '15px', fontWeight: '600', padding: '0 20px', cursor: 'pointer', flexShrink: 0 },
+  btnRecargar:  { display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: '44px', background: 'var(--surface)', border: '1px solid var(--ink)', borderRadius: 'var(--radius)', color: 'var(--ink)', fontSize: '15px', fontWeight: '600', padding: '0 20px', cursor: 'pointer' },
+  btnConfirmar: { display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: '44px', background: 'var(--ink)', border: 'none', borderRadius: 'var(--radius)', color: 'var(--on-solid)', fontSize: '15px', fontWeight: '600', padding: '0 24px', cursor: 'pointer' },
+  toast:        { position: 'fixed', bottom: '24px', right: '24px', border: '2px solid', borderRadius: 'var(--radius)', color: 'var(--ink)', fontSize: '15px', fontWeight: '600', padding: '12px 20px', zIndex: 200 },
 }
