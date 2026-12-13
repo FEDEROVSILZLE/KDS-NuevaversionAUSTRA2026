@@ -39,7 +39,7 @@ function sigla(nombre) {
 }
 
 // ─── Generador de PDF del remito (abre ventana de impresión) ─────────────────
-function imprimirRemito(sucursal, items, fecha) {
+function imprimirRemito(sucursal, items, fecha, numero = '') {
   const filas = items.map((item, i) => `
     <tr>
       <td style="border:1px solid #ccc;padding:6px 8px;font-size:12px">${item.codigo_tango || ''}</td>
@@ -89,8 +89,9 @@ function imprimirRemito(sucursal, items, fecha) {
           <div class="letra">R</div>
           <div class="cod">COD. ${EMPRESA.cod}</div>
         </div>
-        <div class="header-titulo">
+        <div class="header-titulo" style="justify-content:space-between">
           <h1>REMITO</h1>
+          ${numero ? `<div style="font-size:16px;font-weight:700">N° ${numero}</div>` : ''}
         </div>
       </div>
 
@@ -145,6 +146,7 @@ export default function RemitosPage() {
   const [modo, setModo]               = useState('pedidos')   // pedidos | retiros
   const [sucursalActiva, setSucActiva]= useState(null)
   const [datos, setDatos]             = useState([])
+  const [emitidos, setEmitidos]       = useState([])
   const [retiros, setRetiros]         = useState([])
   const [loading, setLoading]         = useState(false)
   const [generando, setGenerando]     = useState(null)
@@ -166,7 +168,9 @@ export default function RemitosPage() {
     try {
       const res = await fetch(`/api/remitos/pedidos?fecha=${f || fecha}`)
       if (!res.ok) throw new Error()
-      setDatos(await res.json())
+      const data = await res.json()
+      setDatos(data.sucursales || [])
+      setEmitidos(data.emitidos || [])
     } catch {
       mostrarToast('Error al cargar pedidos', 'err')
     } finally {
@@ -206,33 +210,31 @@ export default function RemitosPage() {
     else cargarRetiros(nuevaFecha)
   }
 
-  // ── Generar remito y marcar como despachado ───────────────────────────────
+  // ── Generar remito (un remito por sucursal, puede juntar varios pedidos) ──
   const generarRemito = async (suc) => {
-    if (!(await pedirConfirmacion({ titulo: 'Generar remito', mensaje: `Se genera el remito para ${suc.branch_name || suc.branch_code} y los ítems quedan como despachados.`, textoConfirmar: 'Generar remito' }))) return
+    const ceros = suc.items.filter(i => Number(i.confirmed_quantity) <= 0).length
+    if (!(await pedirConfirmacion({
+      titulo: 'Generar remito',
+      mensaje: `Se genera el remito para ${suc.branch_name || suc.branch_code} con ${suc.items.length - ceros} ítem${suc.items.length - ceros !== 1 ? 's' : ''}. Quedan despachados y le aparecen a la sucursal para recibir.`
+        + (ceros ? ` ${ceros} ítem${ceros > 1 ? 's' : ''} en 0 queda${ceros > 1 ? 'n' : ''} como No se envía.` : ''),
+      textoConfirmar: 'Generar remito',
+    }))) return
 
     setGenerando(suc.branch_code)
     try {
       const res = await fetch('/api/remitos/pedidos', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          order_id:    suc.order_id,
-          branch_code: suc.branch_code,
-          items: suc.items.map(i => ({
-            item_id:    i.id,
-            product_id: i.product_id,
-            quantity:   i.confirmed_quantity,
-            unit:       i.unit,
-          })),
-        }),
+        body: JSON.stringify({ branch_code: suc.branch_code, item_ids: suc.items.map(i => i.id) }),
       })
-      if (!res.ok) throw new Error()
-      const { shipment_number } = await res.json()
-
-      // Imprimir PDF
-      imprimirRemito(suc, suc.items, fecha)
-
-      mostrarToast(`Remito ${shipment_number} generado ✓`)
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        mostrarToast(data.error || 'Error al generar remito', 'err')
+        cargarPedidos()
+        return
+      }
+      imprimirRemito(suc, data.items, fecha, data.shipment_number)
+      mostrarToast(`Remito ${data.shipment_number} generado ✓`)
       cargarPedidos()
     } catch {
       mostrarToast('Error al generar remito', 'err')
@@ -241,8 +243,11 @@ export default function RemitosPage() {
     }
   }
 
-  // ── Solo imprimir (si ya tiene remito) ────────────────────────────────────
-  const soloImprimir = (suc) => imprimirRemito(suc, suc.items, fecha)
+  // ── Reimprimir un remito ya emitido ──
+  const reimprimir = (r) => {
+    const suc = datos.find(d => d.branch_code === r.branch_code)
+    imprimirRemito({ branch_code: r.branch_code, branch_name: suc?.branch_name || r.branch_code }, r.items, fecha, r.shipment_number)
+  }
 
   if (status === 'loading') return (
     <div style={s.page}><p style={{ color: 'var(--ink-muted)', margin: 'auto' }}>Cargando...</p></div>
@@ -323,7 +328,7 @@ export default function RemitosPage() {
 
           {loading ? (
             <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--ink-muted)' }}>Cargando...</div>
-          ) : datos.length === 0 ? (
+          ) : datos.length === 0 && emitidos.length === 0 ? (
             <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--ink-muted)' }}>
               <p style={{ fontSize: '2rem', marginBottom: '1rem' }}>✓</p>
               <p>No hay pedidos listos para despachar en esta fecha</p>
@@ -333,6 +338,9 @@ export default function RemitosPage() {
 
               {/* Lista de sucursales */}
               <div style={s.listaSuc}>
+                {datos.length === 0 && (
+                  <div style={{ color: 'var(--ink-muted)', fontSize: '13px', padding: '8px 4px' }}>Nada pendiente de remitir</div>
+                )}
                 {datos.map(suc => (
                   <button
                     key={suc.branch_code}
@@ -352,17 +360,29 @@ export default function RemitosPage() {
                       </div>
                       <div style={{ color: 'var(--ink-muted)', fontSize: '11px' }}>
                         {suc.items.length} item{suc.items.length !== 1 ? 's' : ''}
-                        {suc.tiene_remito && (
-                          <span style={{ marginLeft: '6px', color: 'var(--ok)' }}>· Remito generado</span>
-                        )}
+                        {suc.pedidos.length > 1 && ` · ${suc.pedidos.length} pedidos`}
                       </div>
                     </div>
-                    {suc.tiene_remito
-                      ? <span style={{ color: 'var(--ok)', fontSize: '16px' }}>✓</span>
-                      : <span style={{ color: 'var(--warn-ink)', fontSize: '12px' }}>Pendiente</span>
-                    }
+                    <span style={{ color: 'var(--warn-ink)', fontSize: '12px' }}>Pendiente</span>
                   </button>
                 ))}
+
+                {emitidos.length > 0 && (
+                  <>
+                    <div style={s.emitidosTitulo}>Emitidos este día</div>
+                    {emitidos.map(r => (
+                      <div key={r.id} style={s.emitidoRow}>
+                        <div style={{ flex: 1, minWidth: 0 }}>
+                          <div style={{ color: 'var(--ink)', fontWeight: '700', fontSize: '12px', fontFamily: 'var(--font-num)' }}>{r.shipment_number}</div>
+                          <div style={{ color: 'var(--ink-muted)', fontSize: '11px' }}>
+                            {r.branch_code} · {r.items.length} ítem{r.items.length !== 1 ? 's' : ''} · {r.status === 'DELIVERED' ? 'recibido' : 'en tránsito'}
+                          </div>
+                        </div>
+                        <button style={s.btnReimprimir} onClick={() => reimprimir(r)} title="Reimprimir">🖨️</button>
+                      </div>
+                    ))}
+                  </>
+                )}
               </div>
 
               {/* Detalle de la sucursal seleccionada */}
@@ -374,12 +394,9 @@ export default function RemitosPage() {
                         {sucursalActiva.branch_name || sucursalActiva.branch_code}
                       </div>
                       <div style={{ color: 'var(--ink-muted)', fontSize: '12px' }}>
-                        Entrega: {fechaLegible(sucursalActiva.delivery_date)} · {sucursalActiva.order_number}
+                        Entrega: {fechaLegible(sucursalActiva.delivery_date)} · {sucursalActiva.pedidos.join(', ')}
                       </div>
                     </div>
-                    {sucursalActiva.tiene_remito && (
-                      <span style={s.remitoNumBadge}>{sucursalActiva.remito_number}</span>
-                    )}
                   </div>
 
                   {/* Tabla de items */}
@@ -389,6 +406,7 @@ export default function RemitosPage() {
                         <tr>
                           <th style={{ ...s.th, width: '80px' }}>Código</th>
                           <th style={s.th}>Producto</th>
+                          <th style={{ ...s.th, width: '100px' }}>De</th>
                           <th style={{ ...s.th, width: '100px', textAlign: 'center' }}>Cantidad</th>
                           <th style={{ ...s.th, width: '60px' }}>Un.</th>
                         </tr>
@@ -397,9 +415,18 @@ export default function RemitosPage() {
                         {sucursalActiva.items.map((item, i) => (
                           <tr key={item.id} style={{ background: i % 2 === 0 ? 'transparent' : 'var(--surface)' }}>
                             <td style={{ ...s.td, color: 'var(--ink-muted)', fontSize: '11px' }}>{item.codigo_tango || '—'}</td>
-                            <td style={s.td}>{item.product_name}</td>
-                            <td style={{ ...s.td, textAlign: 'center', fontWeight: '700', color: 'var(--info)' }}>
+                            <td style={s.td}>
+                              {item.product_name}
+                              {sucursalActiva.pedidos.length > 1 && (
+                                <div style={{ color: 'var(--ink-faint)', fontSize: '11px' }}>{item.order_number}</div>
+                              )}
+                            </td>
+                            <td style={{ ...s.td, color: 'var(--ink-muted)', fontSize: '11px', fontWeight: '600' }}>{item.sector}</td>
+                            <td style={{ ...s.td, textAlign: 'center', fontWeight: '700', color: Number(item.confirmed_quantity) <= 0 ? 'var(--danger)' : 'var(--info)' }}>
                               {item.confirmed_quantity}
+                              {Number(item.confirmed_quantity) !== item.requested_quantity && (
+                                <div style={{ color: 'var(--ink-faint)', fontSize: '10px', fontWeight: '400' }}>pedido {item.requested_quantity}</div>
+                              )}
                             </td>
                             <td style={{ ...s.td, color: 'var(--ink-muted)', fontSize: '12px' }}>{item.unit}</td>
                           </tr>
@@ -419,25 +446,19 @@ export default function RemitosPage() {
                       🏛️ Emisión oficial AFIP
                     </button>
 
-                    {sucursalActiva.tiene_remito ? (
-                      <button style={s.btnImprimir} onClick={() => soloImprimir(sucursalActiva)}>
-                        🖨️ Reimprimir remito
-                      </button>
-                    ) : (
-                      <button
-                        style={{
-                          ...s.btnGenerar,
-                          opacity: generando === sucursalActiva.branch_code ? 0.6 : 1,
-                          cursor:  generando === sucursalActiva.branch_code ? 'not-allowed' : 'pointer',
-                        }}
-                        disabled={generando === sucursalActiva.branch_code}
-                        onClick={() => generarRemito(sucursalActiva)}
-                      >
-                        {generando === sucursalActiva.branch_code
-                          ? 'Generando...'
-                          : '📄 Generar remito e imprimir'}
-                      </button>
-                    )}
+                    <button
+                      style={{
+                        ...s.btnGenerar,
+                        opacity: generando === sucursalActiva.branch_code ? 0.6 : 1,
+                        cursor:  generando === sucursalActiva.branch_code ? 'not-allowed' : 'pointer',
+                      }}
+                      disabled={generando === sucursalActiva.branch_code}
+                      onClick={() => generarRemito(sucursalActiva)}
+                    >
+                      {generando === sucursalActiva.branch_code
+                        ? 'Generando...'
+                        : '📄 Generar remito e imprimir'}
+                    </button>
                   </div>
                 </div>
               ) : (
@@ -546,6 +567,9 @@ const s = {
 
   detallePanel: { flex: 1, background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '10px', display: 'flex', flexDirection: 'column', overflow: 'hidden' },
   detalleTitulo:{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 16px', background: 'var(--bg)', borderBottom: '1px solid var(--line)', flexShrink: 0 },
+  emitidosTitulo:{ color: 'var(--ink-muted)', fontSize: '11px', fontWeight: '700', letterSpacing: '.06em', textTransform: 'uppercase', marginTop: '14px', padding: '0 4px' },
+  emitidoRow:   { display: 'flex', alignItems: 'center', gap: '8px', border: '1px solid var(--line-soft)', borderRadius: '8px', padding: '8px 10px', background: 'var(--surface-2)' },
+  btnReimprimir:{ background: 'none', border: '1px solid var(--line)', borderRadius: '6px', fontSize: '14px', padding: '4px 8px', cursor: 'pointer' },
   remitoNumBadge:{ background: 'var(--ok-bg)', color: 'var(--ok)', fontSize: '11px', fontWeight: '700', padding: '3px 10px', borderRadius: '6px', border: '1px solid var(--ok)' },
   detalleAcciones:{ display: 'flex', gap: '10px', justifyContent: 'flex-end', padding: '12px 16px', borderTop: '1px solid var(--line)', flexShrink: 0 },
 

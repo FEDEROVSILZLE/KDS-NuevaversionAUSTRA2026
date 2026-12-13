@@ -1,82 +1,106 @@
 // app/api/remitos/pedidos/route.js
+// Remitos por ítem (paso 22).
+//
+// A Remitos llega solo lo que tiene OK de carga y todavía no salió:
+//   - empanadas confirmadas por Armado y lo pickeado por Depósito (OK automático al confirmar)
+//   - lo de Fábrica / Fraccionado que Depósito controló en "Para cargar"
+// Se agrupa por sucursal, aunque venga de varios pedidos. Un remito por sucursal.
+// El número (REM-AAAA-NNNNN) lo pone la base. El estado del pedido lo calcula el trigger.
+//
+// GET  ?fecha=YYYY-MM-DD → { sucursales: [...], emitidos: [...] }
+//        sucursales: pendientes de remitir con entrega hasta esa fecha
+//        emitidos:   remitos generados ese día (para reimprimir)
+// POST { branch_code, item_ids: [...] } → genera el remito
 import { NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/app/api/auth/[...nextauth]/route'
 import { canAccess } from '@/lib/access'
 import { prisma } from '@/lib/prisma'
 
+function rangoDia(fecha) {
+  const base = fecha && /^\d{4}-\d{2}-\d{2}$/.test(fecha) ? new Date(fecha + 'T00:00:00') : new Date()
+  const ini = new Date(base); ini.setHours(0, 0, 0, 0)
+  const fin = new Date(base); fin.setHours(23, 59, 59, 999)
+  return { ini, fin }
+}
+
+const cantidadDeCarga = (it) => Number(it.load_quantity ?? it.confirmed_quantity ?? it.requested_quantity)
+const tango = (p) => (p?.codigo_tango ? String(p.codigo_tango) : '')
+
+// Ítems que se pueden remitir (mismo filtro en GET y POST)
+const remitible = {
+  item_status:     'READY_FOR_PICKUP',
+  load_checked_at: { not: null },
+  shipment_items:  { none: {} },
+  branch_orders:   { is_active: true, status: { notIn: ['CANCELLED'] } },
+}
+
 export async function GET(request) {
   const session = await getServerSession(authOptions)
   if (!session || !canAccess(session.user.sector, 'REMITOS')) {
     return NextResponse.json({ error: 'No autorizado' }, { status: 401 })
   }
-
-  const { searchParams } = new URL(request.url)
-  const fecha = searchParams.get('fecha')
-  const fechaFiltro = fecha ? new Date(fecha) : null
+  const { ini, fin } = rangoDia(new URL(request.url).searchParams.get('fecha'))
 
   try {
     const items = await prisma.branch_order_items.findMany({
       where: {
-        item_status: 'READY_FOR_PICKUP',
-        branch_orders: {
-          is_active: true,
-          status: { notIn: ['DISPATCHED', 'DELIVERED', 'CANCELLED'] },
-          ...(fechaFiltro && { requested_delivery_date: fechaFiltro }),
-        },
+        ...remitible,
+        branch_orders: { ...remitible.branch_orders, requested_delivery_date: { lte: fin } },
       },
       include: {
-        products: {
-          select: { id: true, official_name: true, base_unit: true, codigo_tango: true },
-        },
-        branch_orders: {
-          select: {
-            id: true, order_number: true, branch_code: true,
-            branch_name: true, requested_delivery_date: true, priority: true,
-          },
-        },
-        shipment_items: {
-          include: {
-            shipments: { select: { id: true, shipment_number: true, status: true } },
-          },
-          take: 1,
-        },
+        products:      { select: { official_name: true, codigo_tango: true } },
+        sectors:       { select: { code: true } },
+        branch_orders: { select: { order_number: true, branch_code: true, branch_name: true, requested_delivery_date: true, priority: true } },
       },
-      orderBy: [
-        { branch_orders: { priority: 'asc' } },
-        { branch_orders: { branch_code: 'asc' } },
-      ],
+      orderBy: [{ branch_orders: { branch_code: 'asc' } }, { products: { official_name: 'asc' } }],
     })
 
     const porSucursal = {}
-    items.forEach(item => {
-      const branch = item.branch_orders.branch_code
-      if (!porSucursal[branch]) {
-        porSucursal[branch] = {
-          branch_code: branch, branch_name: item.branch_orders.branch_name || branch,
-          order_number: item.branch_orders.order_number, order_id: item.branch_orders.id,
-          delivery_date: item.branch_orders.requested_delivery_date,
-          tiene_remito: false, remito_number: null, remito_status: null, items: [],
+    for (const it of items) {
+      const bo = it.branch_orders
+      if (!porSucursal[bo.branch_code]) {
+        porSucursal[bo.branch_code] = {
+          branch_code: bo.branch_code, branch_name: bo.branch_name || bo.branch_code,
+          delivery_date: bo.requested_delivery_date, pedidos: [], items: [],
         }
       }
-      const shipment = item.shipment_items[0]?.shipments
-      if (shipment) {
-        porSucursal[branch].tiene_remito  = true
-        porSucursal[branch].remito_number = shipment.shipment_number
-        porSucursal[branch].remito_status = shipment.status
-      }
-      porSucursal[branch].items.push({
-        id: item.id, product_id: item.product_id,
-        product_name: item.products.official_name,
-        codigo_tango: item.products.codigo_tango ? String(item.products.codigo_tango) : '',
-        confirmed_quantity: Number(item.confirmed_quantity || item.requested_quantity),
-        unit: item.unit,
+      const g = porSucursal[bo.branch_code]
+      if (!g.pedidos.includes(bo.order_number)) g.pedidos.push(bo.order_number)
+      if (bo.requested_delivery_date && (!g.delivery_date || bo.requested_delivery_date < g.delivery_date)) g.delivery_date = bo.requested_delivery_date
+      g.items.push({
+        id:                 it.id,
+        product_id:         it.product_id,
+        product_name:       it.products.official_name,
+        codigo_tango:       tango(it.products),
+        sector:             it.sectors?.code || '',
+        order_number:       bo.order_number,
+        requested_quantity: Number(it.requested_quantity),
+        confirmed_quantity: cantidadDeCarga(it),
+        unit:               it.unit,
       })
+    }
+
+    const emitidos = await prisma.shipments.findMany({
+      where: { shipment_type: 'STANDARD', created_at: { gte: ini, lte: fin }, status: { not: 'CANCELLED' } },
+      include: { shipment_items: { include: { products: { select: { official_name: true, codigo_tango: true } } } } },
+      orderBy: { created_at: 'desc' },
     })
 
-    return NextResponse.json(
-      Object.values(porSucursal).sort((a, b) => a.branch_code.localeCompare(b.branch_code))
-    )
+    return NextResponse.json({
+      sucursales: Object.values(porSucursal),
+      emitidos: emitidos.map(r => ({
+        id: r.id, shipment_number: r.shipment_number, branch_code: r.branch_code,
+        status: r.status, created_at: r.created_at, delivered_at: r.delivered_at,
+        items: r.shipment_items.map(i => ({
+          id:                 i.id,
+          product_name:       i.products?.official_name || '',
+          codigo_tango:       tango(i.products),
+          confirmed_quantity: Number(i.quantity_shipped),
+          unit:               i.unit,
+        })),
+      })),
+    })
   } catch (error) {
     console.error('Error cargando remitos:', error)
     return NextResponse.json({ error: 'Error interno' }, { status: 500 })
@@ -90,47 +114,91 @@ export async function POST(request) {
   }
 
   try {
-    const { order_id, branch_code, items } = await request.json()
-    if (!order_id || !items?.length) {
+    const { branch_code, item_ids } = await request.json()
+    const ids = [...new Set((item_ids || []).filter(Boolean))]
+    if (!branch_code || !ids.length) {
       return NextResponse.json({ error: 'Datos incompletos' }, { status: 400 })
     }
+    const usuario = session.user.name || 'REMITOS'
 
-    const shipment = await prisma.$transaction(async (tx) => {
-      const newShipment = await tx.shipments.create({
+    const resultado = await prisma.$transaction(async (tx) => {
+      const items = await tx.branch_order_items.findMany({
+        where: { id: { in: ids }, ...remitible, branch_orders: { ...remitible.branch_orders, branch_code } },
+        include: { products: { select: { official_name: true, codigo_tango: true } } },
+      })
+      if (items.length !== ids.length) {
+        return { conflicto: ids.length - items.length }
+      }
+
+      const salen = items.filter(it => cantidadDeCarga(it) > 0)
+      const ceros = items.filter(it => cantidadDeCarga(it) <= 0)
+      if (!salen.length) return { vacio: true }
+
+      const sector = await tx.sectors.findUnique({ where: { code: 'DEPOSITO' }, select: { id: true } })
+      const pedidos = [...new Set(salen.map(it => it.branch_order_id))]
+
+      const remito = await tx.shipments.create({
         data: {
-          shipment_number: `REM-TEMP-${Date.now()}`,
-          shipment_type: 'STANDARD',
-          branch_order_id: order_id,
+          shipment_number: '',                         // la base pone REM-AAAA-NNNNN
+          shipment_type:   'STANDARD',
           branch_code,
-          status: 'PRINTED',
-          created_by: session.user.name || 'REMITOS',
+          branch_order_id: pedidos.length === 1 ? pedidos[0] : null,
+          from_sector_id:  sector?.id ?? null,
+          status:          'IN_TRANSIT',
+          dispatched_at:   new Date(),
+          created_by:      usuario,
           shipment_items: {
-            create: items.map(item => ({
-              branch_order_item_id: item.item_id,
-              product_id:           item.product_id,
-              quantity_shipped:     item.quantity,
-              unit:                 item.unit,
+            create: salen.map(it => ({
+              branch_order_item_id: it.id,
+              product_id:           it.product_id,
+              quantity_shipped:     cantidadDeCarga(it),
+              unit:                 it.unit,
             })),
           },
         },
         select: { id: true, shipment_number: true },
       })
 
-      await tx.branch_orders.update({
-        where: { id: order_id },
-        data:  { status: 'DISPATCHED' },
-      })
-
       await tx.branch_order_items.updateMany({
-        where: { id: { in: items.map(i => i.item_id) } },
+        where: { id: { in: salen.map(it => it.id) }, item_status: 'READY_FOR_PICKUP' },
         data:  { item_status: 'DISPATCHED' },
       })
+      if (ceros.length) {
+        await tx.branch_order_items.updateMany({
+          where: { id: { in: ceros.map(it => it.id) }, item_status: 'READY_FOR_PICKUP' },
+          data:  { item_status: 'CANCELLED', confirmed_quantity: 0, item_notes: 'No se envía (cantidad 0)' },
+        })
+      }
 
-      return newShipment
+      return {
+        remito,
+        items: salen.map(it => ({
+          product_name:       it.products.official_name,
+          codigo_tango:       tango(it.products),
+          confirmed_quantity: cantidadDeCarga(it),
+          unit:               it.unit,
+        })),
+        sin_cantidad: ceros.length,
+      }
     })
 
-    return NextResponse.json({ ok: true, shipment_number: shipment.shipment_number })
+    if (resultado.conflicto) {
+      return NextResponse.json({ error: `${resultado.conflicto} ítem(s) ya no se pueden remitir (otra pantalla o ya salieron). Recargá.` }, { status: 409 })
+    }
+    if (resultado.vacio) {
+      return NextResponse.json({ error: 'Todos los ítems tienen cantidad 0' }, { status: 400 })
+    }
+    return NextResponse.json({
+      ok: true,
+      shipment_id:     resultado.remito.id,
+      shipment_number: resultado.remito.shipment_number,
+      items:           resultado.items,
+      sin_cantidad:    resultado.sin_cantidad,
+    })
   } catch (error) {
+    if (error?.code === 'P2002') {
+      return NextResponse.json({ error: 'Algún ítem ya salió en otro remito. Recargá.' }, { status: 409 })
+    }
     console.error('Error generando remito:', error)
     return NextResponse.json({ error: 'Error al generar remito' }, { status: 500 })
   }

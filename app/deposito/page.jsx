@@ -45,6 +45,10 @@ export default function DepositoPage() {
   // Default: mañana (pedidos hechos anoche)
   const [fechaSeleccionada, setFechaSeleccionada] = useState(fechaEnAR(1))
   const [sucursalSeleccionada, setSucursalSeleccionada] = useState('')
+  // "Para cargar": lo de Fábrica / Fraccionado que Depósito controla al subir al camión
+  const [carga, setCarga]                   = useState(null)
+  const [cantCarga, setCantCarga]           = useState({})
+  const [selCarga, setSelCarga]             = useState({})
 
   useEffect(() => {
     if (status === 'unauthenticated') router.push('/')
@@ -103,15 +107,97 @@ export default function DepositoPage() {
     }
   }, [fechaSeleccionada])
 
+  const cargarParaCargar = useCallback(async (fecha) => {
+    setLoading(true)
+    const f = fecha || fechaSeleccionada
+    try {
+      const res = await fetch(`/api/deposito/cargar?fecha=${f}`)
+      if (!res.ok) throw new Error()
+      const data = await res.json()
+      const init = {}
+      data.forEach(suc => suc.items.forEach(i => { init[i.id] = i.confirmed_quantity ?? i.requested_quantity }))
+      setCarga(data)
+      setCantCarga(init)
+      setSelCarga({})
+    } catch {
+      mostrarToast('Error al cargar lo de Fábrica y Fraccionado', 'err')
+    } finally {
+      setLoading(false)
+    }
+  }, [fechaSeleccionada])
+
   const cambiarFecha = (nuevaFecha) => {
     setFechaSeleccionada(nuevaFecha)
-    setDatos(null)
-    cargarPedidos(nuevaFecha)
+    if (vista === 'cargar') { setCarga(null); cargarParaCargar(nuevaFecha) }
+    else { setDatos(null); cargarPedidos(nuevaFecha) }
   }
 
   const irAPedidos = () => {
     setVista('pedidos')
     cargarPedidos()
+  }
+
+  const irACargar = () => {
+    setVista('cargar')
+    cargarParaCargar()
+  }
+
+  // ── "No se envía": el ítem no sale; el pedido se cierra igual ──
+  const noSeEnvia = async (items, recargar) => {
+    if (!items.length) return
+    const ok = await pedirConfirmacion({
+      titulo: 'No se envía',
+      mensaje: items.length === 1
+        ? `${items[0].product_name} no sale para la sucursal. Queda en 0 y el pedido se cierra sin ese ítem.`
+        : `${items.length} ítems no salen para la sucursal. Quedan en 0 y el pedido se cierra sin ellos.`,
+      detalle: items.length > 1 ? items.map(i => [i.product_name, `${i.requested_quantity} ${String(i.unit || '').toLowerCase()}`]) : undefined,
+      textoConfirmar: 'No se envía',
+      peligro: true,
+    })
+    if (!ok) return
+    try {
+      const res = await fetch('/api/pedidos/no-se-envia', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ como: 'DEPOSITO', item_ids: items.map(i => i.id) }),
+      })
+      if (!res.ok) throw new Error()
+      const { marcados, rechazados = 0 } = await res.json()
+      if (rechazados > 0) mostrarToast(`${marcados} marcado${marcados !== 1 ? 's' : ''} · ${rechazados} ya había${rechazados > 1 ? 'n' : ''} salido o cambiado. Se actualizó la lista.`, 'err')
+      else mostrarToast(`${marcados} ítem${marcados !== 1 ? 's' : ''} marcado${marcados !== 1 ? 's' : ''} como No se envía`)
+    } catch {
+      mostrarToast('Error al marcar No se envía', 'err')
+    }
+    recargar()
+  }
+
+  // ── OK de carga de lo que preparó Fábrica / Fraccionado ──
+  const okDeCarga = async () => {
+    const lista = (carga || []).flatMap(suc => suc.items).filter(i => i.listo && selCarga[i.id])
+    if (!lista.length) { mostrarToast('Marcá al menos un ítem cargado', 'err'); return }
+    if (!(await pedirConfirmacion({
+      titulo: 'OK de carga',
+      mensaje: `${lista.length} ítem${lista.length > 1 ? 's' : ''} pasa${lista.length > 1 ? 'n' : ''} a Remitos con estas cantidades:`,
+      detalle: lista.map(i => [i.product_name, `${cantCarga[i.id]} ${String(i.unit || '').toLowerCase()}`]),
+      textoConfirmar: 'Confirmar carga',
+    }))) return
+    setEnviando(true)
+    try {
+      const res = await fetch('/api/deposito/cargar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cargas: lista.map(i => ({ item_id: i.id, cantidad: Number(cantCarga[i.id]) })) }),
+      })
+      if (!res.ok) throw new Error()
+      const { cargados, rechazados = 0 } = await res.json()
+      if (rechazados > 0) mostrarToast(`${cargados} cargado${cargados !== 1 ? 's' : ''} · ${rechazados} ya no estaba${rechazados > 1 ? 'n' : ''} disponible${rechazados > 1 ? 's' : ''}. Se actualizó la lista.`, 'err')
+      else mostrarToast(`${cargados} ítem${cargados !== 1 ? 's' : ''} cargado${cargados !== 1 ? 's' : ''} ✓ — ya están en Remitos`)
+      cargarParaCargar()
+    } catch {
+      mostrarToast('Error al confirmar la carga', 'err')
+    } finally {
+      setEnviando(false)
+    }
   }
 
   const confirmar = async () => {
@@ -189,6 +275,11 @@ export default function DepositoPage() {
               <span style={{ fontSize: '2rem' }}>📦</span>
               <span>Pedidos del día</span>
               <span style={s.btnSub}>Ver y pickear mercadería</span>
+            </button>
+            <button style={s.btnLanding} onClick={irACargar}>
+              <span style={{ fontSize: '2rem' }}>🚚</span>
+              <span>Para cargar</span>
+              <span style={s.btnSub}>Fábrica y Fraccionado · OK de carga</span>
             </button>
           </div>
         </main>
@@ -322,6 +413,7 @@ export default function DepositoPage() {
                               <th style={{ ...s.th, width: '100px', textAlign: 'center' }}>Pedido</th>
                               <th style={{ ...s.th, width: '120px', textAlign: 'center' }}>Cantidad</th>
                               <th style={{ ...s.th, width: '80px', textAlign: 'center' }}>Pickeado</th>
+                              <th style={{ ...s.th, width: '110px', textAlign: 'center' }}>No envía</th>
                             </tr>
                           </thead>
                           <tbody>
@@ -357,6 +449,11 @@ export default function DepositoPage() {
                                       />
                                     )}
                                   </td>
+                                  <td style={{ ...s.td, textAlign: 'center' }}>
+                                    {!yaConfirmado && (
+                                      <button style={s.btnNoEnvia} onClick={() => noSeEnvia([item], () => cargarPedidos())}>No se envía</button>
+                                    )}
+                                  </td>
                                 </tr>
                               )
                             })}
@@ -380,6 +477,138 @@ export default function DepositoPage() {
                 </button>
               </div>
             </>
+          )}
+        </main>
+      )}
+
+      {/* ══ PARA CARGAR (Fábrica / Fraccionado) ══ */}
+      {vista === 'cargar' && (
+        <main style={s.main}>
+          <div style={s.fechaBar}>
+            <button
+              style={{ ...s.btnFechaShortcut, ...(fechaSeleccionada === fechaEnAR(0) ? s.btnFechaActivo : {}) }}
+              onClick={() => cambiarFecha(fechaEnAR(0))}
+            >
+              Hoy
+            </button>
+            <button
+              style={{ ...s.btnFechaShortcut, ...(fechaSeleccionada === fechaEnAR(1) ? s.btnFechaActivo : {}) }}
+              onClick={() => cambiarFecha(fechaEnAR(1))}
+            >
+              Mañana
+            </button>
+            <input type="date" value={fechaSeleccionada} onChange={e => cambiarFecha(e.target.value)} style={s.inputFecha} />
+            <span style={s.fechaLabel}>
+              Entregas hasta: <strong style={{ color: 'var(--info)' }}>{fechaLegible(fechaSeleccionada)}</strong>
+            </span>
+          </div>
+
+          <p style={s.subtitulo}>
+            Lo que confirmaron Fábrica y Fraccionado. Controlá la cantidad al subirlo al camión: con el OK de carga pasa a Remitos.
+          </p>
+
+          {loading ? (
+            <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--ink-muted)' }}>Cargando...</div>
+          ) : !carga ? null : carga.length === 0 ? (
+            <p style={{ textAlign: 'center', color: 'var(--ink-muted)', padding: '2rem' }}>Nada para cargar de Fábrica ni Fraccionado</p>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+              {carga.map(suc => {
+                const listos       = suc.items.filter(i => i.listo)
+                const todosMarcados = listos.length > 0 && listos.every(i => selCarga[i.id])
+                return (
+                  <div key={suc.branch_code} style={s.sucCard}>
+                    <div style={s.sucHeader}>
+                      <div style={s.sucSigla}>{sigla(suc.branch_name)}</div>
+                      <div style={{ flex: 1 }}>
+                        <div style={s.sucNombre}>{suc.branch_name || suc.branch_code}</div>
+                        <div style={s.sucFecha}>{listos.length} listo{listos.length !== 1 ? 's' : ''} · {suc.items.length - listos.length} en preparación</div>
+                      </div>
+                      {listos.length > 0 && (
+                        <button
+                          style={{ ...s.btnToggleAll, background: todosMarcados ? 'var(--ok-bg)' : 'var(--surface)', borderColor: todosMarcados ? 'var(--ok)' : 'var(--line)', color: todosMarcados ? 'var(--ok)' : 'var(--ink-2)' }}
+                          onClick={() => setSelCarga(prev => { const u = { ...prev }; listos.forEach(i => { u[i.id] = !todosMarcados }); return u })}
+                        >
+                          {todosMarcados ? '✓ Todo marcado' : 'Marcar todo'}
+                        </button>
+                      )}
+                    </div>
+                    <table style={s.tabla}>
+                      <thead>
+                        <tr>
+                          <th style={s.th}>Producto</th>
+                          <th style={{ ...s.th, width: '110px' }}>De</th>
+                          <th style={{ ...s.th, width: '90px', textAlign: 'center' }}>Pedido</th>
+                          <th style={{ ...s.th, width: '120px', textAlign: 'center' }}>Sale</th>
+                          <th style={{ ...s.th, width: '80px', textAlign: 'center' }}>Cargado</th>
+                          <th style={{ ...s.th, width: '110px', textAlign: 'center' }}>No envía</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {suc.items.map(item => {
+                          const marcado = !!selCarga[item.id]
+                          const cant    = cantCarga[item.id] ?? item.requested_quantity
+                          return (
+                            <tr key={item.id} style={{ background: marcado ? 'var(--ok-bg)' : 'transparent', opacity: item.listo ? 1 : 0.6 }}>
+                              <td style={s.td}>
+                                {item.product_name}
+                                <div style={{ color: 'var(--ink-faint)', fontSize: '11px' }}>{item.order_number}</div>
+                              </td>
+                              <td style={{ ...s.td, fontSize: '11px', fontWeight: '700', color: 'var(--ink-muted)' }}>
+                                {item.sector === 'FRACCIONADO' ? 'FRACCIONADO' : 'FÁBRICA'}
+                              </td>
+                              <td style={{ ...s.td, textAlign: 'center', color: 'var(--info)', fontWeight: '600' }}>
+                                {item.requested_quantity} {item.unit}
+                              </td>
+                              <td style={{ ...s.td, textAlign: 'center' }}>
+                                {item.listo ? (
+                                  <input
+                                    type="number" min="0" value={cant}
+                                    onChange={e => setCantCarga(prev => ({ ...prev, [item.id]: Math.max(0, parseFloat(e.target.value) || 0) }))}
+                                    onClick={e => e.target.select()}
+                                    style={{ ...s.inputCantidad, borderColor: Number(cant) !== item.requested_quantity ? 'var(--warn)' : 'var(--line)' }}
+                                  />
+                                ) : (
+                                  <span style={{ color: 'var(--ink-muted)', fontSize: '12px' }}>en preparación</span>
+                                )}
+                              </td>
+                              <td style={{ ...s.td, textAlign: 'center' }}>
+                                {item.listo && (
+                                  <input type="checkbox" checked={marcado}
+                                    onChange={e => setSelCarga(prev => ({ ...prev, [item.id]: e.target.checked }))}
+                                    style={{ width: '20px', height: '20px', cursor: 'pointer', accentColor: 'var(--ok)' }}
+                                  />
+                                )}
+                              </td>
+                              <td style={{ ...s.td, textAlign: 'center' }}>
+                                <button style={s.btnNoEnvia} onClick={() => noSeEnvia([item], () => cargarParaCargar())}>No se envía</button>
+                              </td>
+                            </tr>
+                          )
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+
+          {carga && (
+            <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap', marginTop: '1.5rem', paddingBottom: '2rem' }}>
+              <button style={s.btnRecargar} onClick={() => cargarParaCargar()}>↻ Recargar</button>
+              {(() => {
+                const n = carga.flatMap(x => x.items).filter(i => i.listo && selCarga[i.id]).length
+                return (
+                  <button
+                    style={{ ...s.btnConfirmar, opacity: (!n || enviando) ? 0.5 : 1, cursor: (!n || enviando) ? 'not-allowed' : 'pointer' }}
+                    onClick={okDeCarga} disabled={!n || enviando}
+                  >
+                    {enviando ? 'Confirmando...' : `✓ OK de carga${n ? ` (${n})` : ''}`}
+                  </button>
+                )
+              })()}
+            </div>
           )}
         </main>
       )}
@@ -424,6 +653,7 @@ const s = {
   sucFecha:          { color: 'var(--ink-muted)', fontSize: '11px' },
   btnToggleAll:      { border: '1px solid', borderRadius: '6px', fontSize: '12px', fontWeight: '600', padding: '5px 12px', cursor: 'pointer' },
   btnRecargar:       { background: 'none', border: '1px solid var(--line)', borderRadius: '7px', color: 'var(--ink-2)', fontSize: '13px', fontWeight: '600', padding: '10px 20px', cursor: 'pointer' },
+  btnNoEnvia:        { background: 'none', border: '1px solid var(--danger)', borderRadius: '6px', color: 'var(--danger)', fontSize: '12px', fontWeight: '600', padding: '5px 10px', cursor: 'pointer', whiteSpace: 'nowrap' },
   btnConfirmar:      { background: 'var(--ok)', border: 'none', borderRadius: '7px', color: 'var(--on-solid)', fontSize: '13px', fontWeight: '700', padding: '10px 24px', cursor: 'pointer' },
   toast:             { position: 'fixed', bottom: '24px', right: '24px', border: '1px solid', borderRadius: '8px', color: 'var(--ink)', fontSize: '13px', fontWeight: '600', padding: '12px 20px', zIndex: 200 },
 }

@@ -171,6 +171,30 @@ export default function ArmadoPage() {
   const irAPedidos = () => { setVista('pedidos'); cargarPedidos() }
   const irACocina  = () => { setVista('cocina');  cargarProductosCocina() }
 
+  // "No se envía": la empanada no sale para la sucursal; el pedido se cierra igual
+  const noSeEnvia = async (item) => {
+    if (!(await pedirConfirmacion({
+      titulo: 'No se envía',
+      mensaje: `${item.product_name} no sale para la sucursal. Queda en 0 y el pedido se cierra sin ese ítem.`,
+      textoConfirmar: 'No se envía',
+      peligro: true,
+    }))) return
+    try {
+      const res = await fetch('/api/pedidos/no-se-envia', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ como: 'ARMADO', item_ids: [item.id] }),
+      })
+      if (!res.ok) throw new Error()
+      const { marcados } = await res.json()
+      if (marcados) mostrarToast(`${item.product_name}: No se envía`)
+      else mostrarToast('Ese ítem ya había cambiado. Se actualizó la lista.', 'err')
+    } catch {
+      mostrarToast('Error al marcar No se envía', 'err')
+    }
+    cargarPedidos()
+  }
+
   const confirmar = async () => {
     const payload = Object.entries(confirmaciones)
       .map(([item_id, { listo, cantidad }]) => ({ item_id, listo, confirmed_quantity: cantidad }))
@@ -465,6 +489,7 @@ export default function ArmadoPage() {
                             <th style={{ ...s.th, width: '100px', textAlign: 'center' }}>Pedido</th>
                             <th style={{ ...s.th, width: '120px', textAlign: 'center' }}>Confirmar</th>
                             <th style={{ ...s.th, width: '70px', textAlign: 'center' }}>Listo</th>
+                            <th style={{ ...s.th, width: '120px', textAlign: 'center' }}>No envía</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -497,6 +522,9 @@ export default function ArmadoPage() {
                                     onChange={e => setConf(prev => ({ ...prev, [item.id]: { ...prev[item.id], listo: e.target.checked } }))}
                                     style={{ width: '20px', height: '20px', cursor: 'pointer', accentColor: 'var(--ok)' }}
                                   />
+                                </td>
+                                <td style={{ ...s.td, textAlign: 'center' }}>
+                                  <button style={s.btnNoEnvia} onClick={() => noSeEnvia(item)}>No se envía</button>
                                 </td>
                               </tr>
                             )
@@ -664,6 +692,7 @@ const s = {
   sucFecha:         { fontFamily: 'var(--font-num)', color: 'var(--ink-muted)', fontSize: '13px' },
   btnRecargar:      { display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: '44px', background: 'var(--surface)', border: '1px solid var(--ink)', borderRadius: 'var(--radius)', color: 'var(--ink)', fontSize: '15px', fontWeight: '600', padding: '0 20px', cursor: 'pointer' },
   btnImprimir:      { display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: '44px', background: 'var(--surface)', border: '1px solid var(--ink)', borderRadius: 'var(--radius)', color: 'var(--ink)', fontSize: '15px', fontWeight: '600', padding: '0 20px', cursor: 'pointer' },
+  btnNoEnvia:       { minHeight: '40px', background: 'var(--surface)', border: '1px solid var(--danger)', borderRadius: 'var(--radius)', color: 'var(--danger)', fontSize: '13px', fontWeight: '600', padding: '0 12px', cursor: 'pointer', whiteSpace: 'nowrap' },
   btnConfirmar:     { display: 'inline-flex', alignItems: 'center', gap: '8px', minHeight: '44px', background: 'var(--ink)', border: 'none', borderRadius: 'var(--radius)', color: 'var(--on-solid)', fontSize: '15px', fontWeight: '600', padding: '0 24px', cursor: 'pointer' },
   toast:            { position: 'fixed', bottom: '24px', right: '24px', border: '2px solid', borderRadius: 'var(--radius)', color: 'var(--ink)', fontSize: '15px', fontWeight: '600', padding: '12px 20px', zIndex: 200 },
 }

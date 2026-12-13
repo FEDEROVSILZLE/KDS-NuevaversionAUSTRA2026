@@ -4,6 +4,7 @@ import { useSession, signOut } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { BRANCHES } from '@/lib/access'
+import RemitosEnTransito from '@/components/RemitosEnTransito'
 
 // ─── Categorías del grid ───────────────────────────────────────────────────────
 // El campo id debe coincidir con sub_condition en core.products
@@ -349,6 +350,7 @@ export default function SucursalesPage() {
               <button style={s.btnSecundario} onClick={verUltimos}>
                 📋 Ver último pedido
               </button>
+              <RemitosEnTransito esAdmin={esAdmin} branchAdmin={branchAdmin} mostrarToast={mostrarToast} s={s} />
               <button
                 style={{ ...s.btnSecundario, borderColor: 'var(--danger)', color: 'var(--danger)' }}
                 onClick={iniciarRetiro}
