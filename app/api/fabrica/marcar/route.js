@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/app/api/auth/[...nextauth]/route'
 import { canAccess } from '@/lib/access'
 import { prisma } from '@/lib/prisma'
+import { marcarItemDeSector } from '@/lib/confirmarItems'
 
 export async function PATCH(request) {
   const session = await getServerSession(authOptions)
@@ -14,27 +15,11 @@ export async function PATCH(request) {
   try {
     const { item_id, marcado, cantidad } = await request.json()
     if (!item_id) return NextResponse.json({ error: 'item_id requerido' }, { status: 400 })
-
-    const item = await prisma.branch_order_items.findUnique({
-      where: { id: item_id },
-      select: { item_status: true, requested_quantity: true },
-    })
-
-    if (!item) return NextResponse.json({ error: 'Item no encontrado' }, { status: 404 })
-    if (item.item_status === 'READY_FOR_PICKUP') return NextResponse.json({ ok: true, skipped: true })
-
-    await prisma.branch_order_items.update({
-      where: { id: item_id },
-      data: {
-        item_status:        marcado ? 'IN_PRODUCTION' : 'PENDING_CONFIRMATION',
-        confirmed_quantity: marcado ? (cantidad ?? item.requested_quantity) : null,
-      },
-    })
-
-    return NextResponse.json({ ok: true })
-
+    // Solo ítems de FABRICA que sigan pendientes (lib/confirmarItems.js, pendiente A4)
+    const r = await marcarItemDeSector({ sectorCode: 'FABRICA', item_id, marcado, cantidad })
+    return NextResponse.json(r.body, { status: r.status })
   } catch (error) {
-    console.error('Error marcando item Fábrica:', error)
+    console.error('Error marcando item FABRICA:', error)
     return NextResponse.json({ error: 'Error interno' }, { status: 500 })
   }
 }

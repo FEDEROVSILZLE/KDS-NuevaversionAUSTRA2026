@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth'
 import { authOptions } from '@/app/api/auth/[...nextauth]/route'
 import { canAccess } from '@/lib/access'
 import { prisma } from '@/lib/prisma'
+import { confirmarItemsDeSector } from '@/lib/confirmarItems'
 
 // Mapeo de sub_condition a etiqueta legible y tipo de tapa
 const TIPOS = {
@@ -167,31 +168,23 @@ export async function POST(request) {
 
   try {
     const { confirmaciones } = await request.json()
+    // Solo ítems de ARMADO que sigan pendientes (lib/confirmarItems.js, pendiente A4)
+    const r = await confirmarItemsDeSector({
+      sectorCode:    'ARMADO',
+      confirmaciones,
+      usuario:       session.user.name || 'ARMADO',
+      soloEnProceso: false,
+    })
+    if (!r.listos) return NextResponse.json({ error: 'Sin items para confirmar' }, { status: 400 })
 
-    if (!confirmaciones?.length) {
-      return NextResponse.json({ error: 'Sin confirmaciones' }, { status: 400 })
-    }
-
-    await prisma.$transaction(
-      confirmaciones
-        .filter(c => c.listo)
-        .map(c =>
-          prisma.branch_order_items.update({
-            where: { id: c.item_id },
-            data: {
-              confirmed_quantity: c.confirmed_quantity,
-              item_status:        'READY_FOR_PICKUP',
-              confirmed_by:       session.user.name || 'ARMADO',
-              confirmed_at:       new Date(),
-            },
-          })
-        )
-    )
-
-    return NextResponse.json({ ok: true, confirmados: confirmaciones.filter(c => c.listo).length })
-
+    return NextResponse.json({
+      ok:              true,
+      confirmados:     r.confirmados,
+      rechazados:      r.rechazados.length,
+      rechazados_ids:  r.rechazados.map(x => x.item_id),
+    })
   } catch (error) {
-    console.error('Error confirmando items:', error)
+    console.error('Error confirmando items de ARMADO:', error)
     return NextResponse.json({ error: 'Error al confirmar' }, { status: 500 })
   }
 }

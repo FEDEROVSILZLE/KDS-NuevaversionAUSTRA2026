@@ -321,8 +321,12 @@ export default function FraccionadoPage() {
         }),
       })
       if (!res.ok) throw new Error()
-      const { confirmados } = await res.json()
-      mostrarToast(`${confirmados} item${confirmados > 1 ? 's' : ''} confirmado${confirmados > 1 ? 's' : ''} ✓`)
+      const { confirmados, rechazados = 0 } = await res.json()
+      if (rechazados > 0) {
+        mostrarToast(`${confirmados} confirmado${confirmados !== 1 ? 's' : ''} · ${rechazados} ya no estaba${rechazados > 1 ? 'n' : ''} pendiente${rechazados > 1 ? 's' : ''} (otra pantalla o ya despachado). Se actualizó la lista.`, 'err')
+      } else {
+        mostrarToast(`${confirmados} item${confirmados > 1 ? 's' : ''} confirmado${confirmados > 1 ? 's' : ''} ✓`)
+      }
       cargarPedidos()
     } catch {
       mostrarToast('Error al confirmar', 'err')
