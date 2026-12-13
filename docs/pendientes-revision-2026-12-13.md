@@ -5,14 +5,14 @@ Marcar con `[x]` a medida que se resuelven. "Verificar" = depende de la base, ha
 
 ## A. Críticos — pueden perder o duplicar mercadería
 
-- [ ] **A1. El remito marca todo el pedido como despachado** — `app/api/remitos/pedidos/route.js` (POST)
+- [x] **A1. El remito marca todo el pedido como despachado** — *resuelto 13/12 (paso 22): remitos por ítem; solo Armado + OK de carga de Depósito; "No se envía"; el estado del pedido lo calcula el trigger* — `app/api/remitos/pedidos/route.js` (POST)
   Pone `branch_orders.status = DISPATCHED`. Si Depósito ya pickeó y Armado confirma después ítems del mismo pedido, no vuelven a aparecer en Remitos.
   **Decidido (13/12):** Remitos trabaja por ítem, como la app vieja (empanadas confirmadas + pedidos confirmados salida): muestra solo lo confirmado por **Armado (empanadas)** y **Depósito**, que todavía no salió en un remito, agrupado por sucursal. El pedido pasa a despachado cuando salieron todos sus ítems.
   **Abierto:** qué pasa con ítems que no se pueden mandar (sin stock): hace falta "no se envía / faltante" para que el pedido se cierre. Triggers en la base: `update_order_status_after_item_change`, `generate_shipment_number_before_insert`, `sync_branch_stock_on_receipt` (pedir su código).
-- [ ] **A2. Varios pedidos de una sucursal quedan bajo uno solo** — `app/api/remitos/pedidos/route.js` (GET/POST)
+- [x] **A2. Varios pedidos de una sucursal quedan bajo uno solo** — *resuelto 13/12 (paso 22): un remito por sucursal junta varios pedidos; la sucursal lo recibe en "Remitos en tránsito" (bueno + dañado → stock)* — `app/api/remitos/pedidos/route.js` (GET/POST)
   La sucursal manda un pedido por categoría; Remitos agrupa por sucursal y usa el `order_id` del primer ítem. Los otros pedidos nunca pasan a despachado.
   **Decidido (13/12):** la sucursal no influye en el remito al pedir. Al generarse el remito le aparece "Remitos en tránsito"; lo acepta (con recibido / dañado) y suma al stock de su depósito. Va con el paso 19.
-- [ ] **A3. La impresión del remito puede fallar después de generarlo** — `app/remitos/page.jsx` (`generarRemito` → `imprimirRemito`)
+- [ ] **A3. La impresión del remito puede fallar después de generarlo** — *mitigado 13/12: lista "Emitidos este día" con reimprimir; plantilla preimpresa pendiente* — `app/remitos/page.jsx` (`generarRemito` → `imprimirRemito`)
   `window.open` después del `await` → el navegador puede bloquearlo; se muestra "Error al generar remito" aunque el remito ya quedó creado y los ítems despachados.
   **Postergado (13/12):** se trabaja junto con la plantilla preimpresa de la impresora.
 - [x] **A4. Una pantalla vieja puede pisar estados** — *resuelto 13/12 (`lib/confirmarItems.js`)* — POST de `armado/pedidos`, `deposito/pedidos`, `fabrica/pedidos`, `fraccionado/pedidos`; PATCH de `fabrica/marcar`, `fraccionado/marcar`
