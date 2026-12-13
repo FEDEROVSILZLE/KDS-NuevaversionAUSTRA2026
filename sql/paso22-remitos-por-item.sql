@@ -36,6 +36,19 @@ COMMENT ON COLUMN operations.branch_order_items.load_checked_at IS 'OK de carga:
 COMMENT ON COLUMN operations.branch_order_items.load_checked_by IS 'OK de carga: quién lo controló';
 COMMENT ON COLUMN operations.branch_order_items.load_quantity   IS 'OK de carga: cantidad que sale (puede ser mayor a la pedida)';
 
+-- 2b. Lo que Armado / Depósito ya confirmaron antes de este paso: OK de carga automático
+--     (si no, no aparecería en Remitos)
+UPDATE operations.branch_order_items i
+   SET load_checked_at = COALESCE(i.confirmed_at, NOW()),
+       load_checked_by = COALESCE(i.confirmed_by, 'paso22'),
+       load_quantity   = COALESCE(i.confirmed_quantity, i.requested_quantity)
+  FROM core.sectors s
+ WHERE s.id = i.assigned_sector_id
+   AND s.code IN ('ARMADO', 'DEPOSITO')
+   AND i.item_status = 'READY_FOR_PICKUP'
+   AND i.load_checked_at IS NULL
+   AND NOT EXISTS (SELECT 1 FROM operations.shipment_items si WHERE si.branch_order_item_id = i.id);
+
 -- 3. Un ítem de pedido no puede salir en dos remitos
 DO $$
 BEGIN
